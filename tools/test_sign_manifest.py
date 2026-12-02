@@ -1082,7 +1082,7 @@ class SignTests(ToolCase):
             "an outsider's id": ({"keyid": KEYS["C"]["id"]}, "not one of the pinned keys"),
             "a short sig": ({"sig": genuine["sig"][:-2]}, "malformed"),
             "an upper case sig": ({"sig": genuine["sig"].upper()}, "malformed"),
-            "an upper case keyid": ({"keyid": genuine["keyid"].upper()}, "malformed"),
+            "an upper case keyid": ({"keyid": genuine["keyid"][:-1] + "A"}, "malformed"),  # .upper() alone changes nothing when the random id has only digits (seen in CI on 2 Dec 2026)
             "a sig that is a number": ({"sig": 5}, "malformed"),
             "a control character in the notes": ({"notes": "a\nb"}, "control character"),
         }
