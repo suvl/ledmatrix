@@ -113,6 +113,7 @@ Tested on macOS on 26 Nov 2026. The same tests, with the same counts, also passe
 | `tools/test_protect.cpp` | panel protection: dimming, pixel drift, night blanking | C++ compiler | see 4.3 | `23 of 23 cases passed` |
 | `tools/test_otalogic.cpp` | firmware update logic: versions, the manifest rules, the code and its throttle, probation (the boot counter, kept in flash); with an image path it also checks that image | C++ compiler, ArduinoJson | see 4.3 | `147616 checks, 0 failed` |
 | `tools/test_devicename.cpp` | the display name: the rules for a name, how a name is tidied (capitals become lower case) and the plain sentences for a refused name | C++ compiler | see 4.3 | `1637 checks, 0 failed` |
+| `tools/test_setuppage.cpp` | the setup page's Wi-Fi form: the list ends with "Other network...", the box for a typed name belongs to that entry only, a typed value never replaces a network picked from the list, names are escaped | C++ compiler | see 4.3 | `45 checks, 0 failed` |
 | `tools/test_webguard.cpp` | the portal's protection: the Host check on every request, the Origin and Referer check on every request that changes something, the display's own names, the reason codes | C++ compiler | see 4.3 | `843 checks, 0 failed` |
 | `tools/test_swapstore.cpp` | the pattern the settings use so that saving to flash never delays a picture: a reader never sees a half-applied value (runs threads) | C++ compiler, `-pthread` | see 4.3 | `all swapstore checks passed` |
 | `tools/test_editions.cpp` | the list of Google News editions in `editions.h` | C++ compiler | see 4.3 | `6 of 6 cases passed` |
@@ -187,6 +188,7 @@ c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_cycle.cpp -o "$OUT/t
 c++ -std=c++17 -Iarduino/ledmatrix tools/test_protect.cpp arduino/ledmatrix/protect.cpp -o "$OUT/test_protect" && "$OUT/test_protect"
 c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix -I"$JSON" tools/test_otalogic.cpp -o "$OUT/test_otalogic" && "$OUT/test_otalogic"
 c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_devicename.cpp -o "$OUT/test_devicename" && "$OUT/test_devicename"
+c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_setuppage.cpp -o "$OUT/test_setuppage" && "$OUT/test_setuppage"
 c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_webguard.cpp -o "$OUT/test_webguard" && "$OUT/test_webguard"
 c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_swapstore.cpp -o "$OUT/test_swapstore" -pthread && "$OUT/test_swapstore"
 c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_editions.cpp -o "$OUT/test_editions" && "$OUT/test_editions"

@@ -129,6 +129,8 @@ jobs:
           "$out/test_otalogic"
           c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_devicename.cpp -o "$out/test_devicename"
           "$out/test_devicename"
+          c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_setuppage.cpp -o "$out/test_setuppage"
+          "$out/test_setuppage"
           c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_webguard.cpp -o "$out/test_webguard"
           "$out/test_webguard"
           c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_swapstore.cpp -o "$out/test_swapstore" -pthread

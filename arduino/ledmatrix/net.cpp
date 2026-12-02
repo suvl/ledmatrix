@@ -14,6 +14,7 @@
 #include "ota.h"
 #include "portal_page.h"
 #include "settings.h"
+#include "setuppage.h"
 #include "webguard.h"
 
 
@@ -102,14 +103,10 @@ String randomPassword() {
 }
 
 String setupForm(const std::vector<NetItem> &nets, const String &error) {
+  std::vector<std::string> ssids;
+  for (auto &n : nets) ssids.push_back(n.ssid.c_str());
   String h = pageStart("ledmatrix setup");
-  h += F("<h1>ledmatrix</h1><p>Choose the Wi-Fi network this display should use.</p>");
-  if (error.length()) h += "<p style='color:#ff7a45'>" + htmlEscape(error) + "</p>";
-  h += F("<form method=post action=/save><label for=ssid>Network</label><select name=ssid id=ssid>");
-  for (auto &n : nets) h += "<option value=\"" + htmlEscape(n.ssid) + "\">" + htmlEscape(n.ssid) + "</option>";
-  h += F("</select><label for=manual>Network not listed? Type its name</label><input name=manual id=manual maxlength=32 autocapitalize=off autocorrect=off>"
-         "<label for=pass>Password</label><input type=password name=pass id=pass maxlength=63 autocomplete=off>"
-         "<button type=submit>Save and connect</button></form>");
+  h += setuppage::body(ssids, error.c_str()).c_str();
   h += PAGE_END;
   return h;
 }
@@ -137,11 +134,11 @@ String setupForm(const std::vector<NetItem> &nets, const String &error) {
 
   server.on("/", HTTP_GET, [nets]() { server.send(200, "text/html", setupForm(nets, "")); });
   server.on("/save", HTTP_POST, [nets]() {
-    String ssid = server.arg("manual");
-    ssid.trim();
-    if (ssid.length() == 0) ssid = server.arg("ssid");
+    // The typed name counts only when "Other network..." was chosen (setuppage.h): a stray value in that box never replaces a network
+    // picked from the list.
+    String ssid = setuppage::chooseSsid(server.arg("ssid").c_str(), server.arg("manual").c_str()).c_str();
     String pw = server.arg("pass");
-    if (ssid.length() == 0 || ssid.length() > 32 || pw.length() > 63) {
+    if (ssid.length() == 0 || ssid.length() > setuppage::MAX_SSID || pw.length() > setuppage::MAX_PASS) {
       server.send(400, "text/html", setupForm(nets, "Enter a network name (up to 32 characters) and a password (up to 63)."));
       return;
     }
