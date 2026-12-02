@@ -822,7 +822,7 @@ Read [architecture.md](architecture.md), "Networks and time".
 
 ## Transition window
 
-The period while the flag `REQUIRE_SIGNING` at the top of `.github/workflows/service.yml` is `"0"`: if the signing secret is missing, a release goes out unsigned, with a warning.
+The period while the flag `REQUIRE_SIGNING` at the top of `.github/workflows/service.yml` is `"0"`: if the signing secret is missing, a release goes out unsigned, with a warning. The flag has been `"1"` since 2 Dec 2026, so this period is over.
 A display that runs a [signing build](#signing-build) refuses such a release; an older display does not check. The window ends when the [maintainer](#maintainer) sets the secret and changes the flag to `"1"`; after that an empty secret fails the run and nothing is published.
 Read [security.md](security.md), "Known limits" and [operations.md](operations.md), "The maintainer does this once".
 

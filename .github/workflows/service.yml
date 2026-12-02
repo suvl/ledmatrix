@@ -32,7 +32,7 @@ env:
   # Signing policy. "0": while the repository secret UPDATE_SIGNING_KEY is empty or missing, the release goes out UNSIGNED, with a
   # loud warning (a signed manifest must still verify). "1": an empty secret FAILS the run and nothing is published (fail closed).
   # Set to "1" once the secret UPDATE_SIGNING_KEY exists (gh secret set UPDATE_SIGNING_KEY < ledmatrix-update-A.github-secret.txt).
-  REQUIRE_SIGNING: "0"
+  REQUIRE_SIGNING: "1"
   # The toolchain, pinned. Change a pin here and the cache below (keyed on all of them) starts afresh.
   ARDUINO_CLI_VERSION: "1.6.0"
   # SHA-256 of arduino-cli_<version>_Linux_64bit.tar.gz, from the release's own checksums file.

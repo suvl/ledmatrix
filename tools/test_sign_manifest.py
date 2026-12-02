@@ -1457,7 +1457,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertGreater(self.text.index("actions/upload-artifact"), self.text.index("Check the signed manifest"))
 
     def test_the_transition_rule(self):
-        self.assertRegex(self.text, r'(?m)^env:\n(?:  .*\n)*?  REQUIRE_SIGNING: "0"\n')
+        self.assertRegex(self.text, r'(?m)^env:\n(?:  .*\n)*?  REQUIRE_SIGNING: "1"\n')
         self.assertIn("Set to \"1\" once the secret UPDATE_SIGNING_KEY exists", self.text)
         sign = "\n".join(self.lines[self.step_index("Sign the manifest"):self.step_index("Check the signed manifest (public keys only)")])
         self.assertIn("the manifest is NOT signed: UPDATE_SIGNING_KEY is not set; displays that enforce signatures will refuse this release", sign)
