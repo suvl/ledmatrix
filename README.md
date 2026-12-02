@@ -214,7 +214,7 @@ setup mode, the settings portal, live data from the service, signed requests, pa
 - While an update is written to flash the panel goes dark for about 13 seconds on purpose (writing to flash made the
   panel flicker badly); it lights again with "Restarting".
 - Name lookups on the display once or twice took about 27 seconds right after a settings change (seen in November
-  2026, not seen again in many tests in December). The display recovers by itself and the panel is never affected.
+  2026; not seen again, including in connection tests run right after settings changes on 2 December). The display recovers by itself and the panel is never affected.
 - Releases are signed in the build (the maintainer's key is a GitHub secret) and the build refuses to publish an
   unsigned one. The first release with the signature check, 0.11.0, went out unsigned during the changeover; every
   release from 0.11.1 on is signed. If you build your own firmware and service image, you must use your own keys
