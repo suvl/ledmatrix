@@ -134,7 +134,8 @@ line and links to the issue that holds the detail. Wi-Fi passwords and keys are 
 ## Status and honesty
 
 This is a personal project that has been built and run on one board in one home. The current firmware version is
-0.11.0 (`arduino/ledmatrix/version.h`). Here is what that does and does not mean.
+1.0.0 (`arduino/ledmatrix/version.h`). Version 1.0.0 means that everything this project set out to do is built, tested on the
+author's own display and documented, not that it has been tried in many homes. Here is what that does and does not mean.
 
 **Verified on the author's own display on 25 November 2026** (one Matrix Portal S3 with one Waveshare panel):
 
@@ -157,6 +158,19 @@ This is a personal project that has been built and run on one board in one home.
   minutes of starting.").
 - The uptime counter in `/status` counts from a 64-bit timer, and the settings gained only the new `deviceName` field.
 
+**Verified on the author's own display from 27 November to 2 December 2026:**
+
+- Signed updates: a release signed in the build was installed through the service several times (the signature is
+  checked in about a quarter of a second, before anything is downloaded), and tampered manifests were refused: a key the
+  display does not know, one flipped bit in the signature, edited notes, a changed size, a raised version, and a
+  manifest with no signature, both at "Check now" and after the code was typed. Nothing was written and the display did
+  not restart.
+- A real power cut during the first minutes after an update (both cables pulled): the boot counter kept the count and
+  the display came back.
+- The panel is dark while an update is written (about 13 seconds), then shows "Restarting" and restarts.
+- The setup form (hold UP for 5 seconds): choosing a network from the list, the box for a name that is not listed
+  appearing only for "Other network...", and the settings staying the same across a restart.
+
 **Checked by the author on a real board while building it** (not repeated for these guides): the screens, the Wi-Fi
 setup mode, the settings portal, live data from the service, signed requests, panel protection and the problem list.
 
@@ -170,14 +184,12 @@ setup mode, the settings portal, live data from the service, signed requests, pa
   a rented server and Google Cloud Run were not tested. Each section of [docs/hosting.md](docs/hosting.md) says what
   was run.
 - Any board or panel other than the two named above.
-- A real power cut during the first minutes after an update. The boot counter that decides a rollback is now kept in
-  flash and is covered by tests and by the crash test, but nobody pulled the plug.
 - Two displays with the same name on one network (the second answers as `<name>-2.local`), and setup mode with a long
   display name.
 - A web page on another site trying the portal in a real browser (the checks were tested with requests), the timing of
   frames while settings are saved, and reaching the portal by a raw IPv6 address.
 - Checked in the code and in tests on a computer only, not on a display: weather outside Portugal, the headline
-  edition menu, the update signature check with its refusal messages, development builds and the signing tools.
+  edition menu, development builds and the signing tools.
 
 **Licence:** Apache License 2.0, see [Licence](#licence) below.
 
@@ -195,9 +207,18 @@ setup mode, the settings portal, live data from the service, signed requests, pa
   only firmware whose manifest is signed with a key built into it, and an update still needs the six-digit code shown
   only on the panel; the `.bin` upload in the portal is guarded by that code alone. Read
   [docs/security.md](docs/security.md), "The update signing keys".
-- The 0.11.0 release is the first with signing, and it went out unsigned, because the maintainer has not set the GitHub
-  secret that signs releases yet. Displays on 0.10.x do not check signatures and accept it once. A display that checks
-  signatures refuses an unsigned release, so releases after 0.11.0 need that secret.
+- The TLS library in the display's core (mbedTLS 3.6.7 in arduino-esp32 3.3.13) has advisories published in November
+  2026 that no released core fixes yet. None of them can be reached on the display as built, and the project cannot
+  update the library on its own: it waits for a core that carries the fix
+  ([docs/security.md](docs/security.md), "The core, the TLS library and the certificate list").
+- While an update is written to flash the panel goes dark for about 13 seconds on purpose (writing to flash made the
+  panel flicker badly); it lights again with "Restarting".
+- Name lookups on the display once or twice took about 27 seconds right after a settings change (seen in November
+  2026, not seen again in many tests in December). The display recovers by itself and the panel is never affected.
+- Releases are signed in the build (the maintainer's key is a GitHub secret) and the build refuses to publish an
+  unsigned one. The first release with the signature check, 0.11.0, went out unsigned during the changeover; every
+  release from 0.11.1 on is signed. If you build your own firmware and service image, you must use your own keys
+  ([docs/install.md](docs/install.md)).
 - The automatic rollback does not catch a crash that happens before the program's `setup()` starts. Its boot counter
   is kept in flash and every start counts, so a display that is switched off and on again several times in the first
   minutes after an update can go back to the old firmware even if the new one is fine.

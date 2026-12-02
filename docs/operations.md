@@ -1149,13 +1149,13 @@ Making a release (raising the number in `arduino/ledmatrix/version.h`, pushing t
 - *Nothing is offered.* The number was not bumped, or it is not larger than the display's, or the displays' service has not been updated to the new image. Compare the manifest's `version` with the display's `/status`.
 - *The manifest answers 404 `no firmware is published`.* The image does not carry a valid firmware: it was not built by the workflow, or the manifest does not match the image. The service's log says why, in a line starting `firmware: nothing is published,`.
 - *A release is immutable.* `tools/make_manifest.py` refuses to write a different image under a version that already has one; the reason and the rules are in [development.md](development.md). Bump the number instead.
-- *Displays say `The service offers a firmware update that is not signed`.* The release went out unsigned. See "The maintainer does this once" below.
+- *Displays say `The service offers a firmware update that is not signed`.* The release went out unsigned (the public 0.11.0 image is the only one; on your own build the manifest was not signed). See "The maintainer does this once" below.
 
 ### The maintainer does this once
 
-*Labels: written from the workflow and the contract. **Not done yet**: as of 26 Nov 2026 the GitHub secret is not set and the flag below is still "0", which is why release 0.11.0 went out unsigned. Nothing here was run against GitHub.*
+*Labels: **Done** for the maintainer's own repository (secret set 26 Nov 2026, flag `"1"` since 2 Dec 2026; CI signed 0.11.1 to 0.11.5 and the signed releases were installed on a real display). This section is for anyone who publishes their own releases. Not tested on a fork.*
 
-Until it is done, a release goes out unsigned, with a yellow `Unsigned release` warning in the run, and a display that checks signatures refuses it. Do this before the first release that must be signed:
+Until it is done, a release from your repository goes out unsigned, with a yellow `Unsigned release` warning in the run, and a display that checks signatures refuses it. Do this before the first release that must be signed:
 
 1. Make sure both private keys exist outside the repository, mode 600, and are backed up offline in two places. The current key's private half goes to GitHub; the spare's stays offline and is never in CI. (`tools/gen_signing_key.py` made them; their public halves are pinned in `arduino/ledmatrix/update_keys.h`.)
 2. Set the secret from the current key's `.github-secret.txt` file (the key as one line of text):
