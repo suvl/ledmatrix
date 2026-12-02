@@ -409,7 +409,7 @@ A good result: the service logs `firmware: version 0.11.0 is published (1505024 
 
 Tested for the pin check (below); the rest is read from `.github/workflows/service.yml` and `.github/dependabot.yml`.
 
-**Every GitHub Action is pinned by hash.** Each `uses:` line in the workflow names a full 40-character commit hash, and a comment on the same line names the release, for example `uses: actions/checkout@11d5960a... # v4.4.0`. A tag such as `v4` can be moved by whoever owns the Action; a hash cannot. The tool versions (arduino-cli and its SHA-256, the esp32 core, the four libraries) are pinned in the `env:` block at the top of the same file.
+**Every GitHub Action is pinned by hash.** Each `uses:` line in the workflow names a full 40-character commit hash, and a comment on the same line names the release, for example `uses: actions/checkout@3d3c42e5... # v7.0.1`. A tag such as `v4` can be moved by whoever owns the Action; a hash cannot. The tool versions (arduino-cli and its SHA-256, the esp32 core, the four libraries) are pinned in the `env:` block at the top of the same file.
 
 **Dependabot proposes the updates.** `.github/dependabot.yml` asks for a weekly check, on Mondays, of three things: the Actions of the workflow (Dependabot moves the hash and the comment together), the Go modules of `service/` (there are none besides the standard library today) and the Docker base images of `service/` (the `golang` build image and the `distroless` image that ships). Minor and patch updates of the Actions come in one pull request and each major version by itself; a new release waits seven days before it is proposed; at most two pull requests per kind are open at once. Dependabot's separate "security updates" switch is in the repository settings and ignores those limits.
 
@@ -423,10 +423,10 @@ Two things to remember when you review one of these pull requests:
 **Pin an Action by hand** (a new Action, or a new release of one). Choose the release tag, then ask for the commit it points to:
 
 ```
-git ls-remote https://github.com/actions/checkout 'refs/tags/v4.4.0' 'refs/tags/v4.4.0^{}'
+git ls-remote https://github.com/actions/checkout 'refs/tags/v7.0.1' 'refs/tags/v7.0.1^{}'
 ```
 
-A good result is one line (`<40 hex> refs/tags/v4.4.0`), or two for an "annotated" tag, a tag that is an object of its own (the second line ends in `^{}`). Take the hash from the **last** line: it is the commit. Write it into the workflow as `uses: actions/checkout@<hash> # v4.4.0`. Tested: all seven pins of the workflow match their comments, and an annotated tag (`v2.45.0` of the `git/git` repository) prints the two lines. With the GitHub command-line tool, `gh api repos/actions/checkout/git/ref/tags/v4.4.0 --jq .object` gives the same answer: `"type":"commit"` means the `sha` is the commit; `"type":"tag"` means run `gh api repos/actions/checkout/git/tags/<that sha> --jq .object.sha` to get it (that last form was not tried on an annotated tag).
+A good result is one line (`<40 hex> refs/tags/v7.0.1`), or two for an "annotated" tag, a tag that is an object of its own (the second line ends in `^{}`). Take the hash from the **last** line: it is the commit. Write it into the workflow as `uses: actions/checkout@<hash> # v7.0.1`. Tested: all seven pins of the workflow match their comments, and an annotated tag (`v2.45.0` of the `git/git` repository) prints the two lines. With the GitHub command-line tool, `gh api repos/actions/checkout/git/ref/tags/v7.0.1 --jq .object` gives the same answer: `"type":"commit"` means the `sha` is the commit; `"type":"tag"` means run `gh api repos/actions/checkout/git/tags/<that sha> --jq .object.sha` to get it (that last form was not tried on an annotated tag).
 
 To check **every** pin against its comment in one go:
 
