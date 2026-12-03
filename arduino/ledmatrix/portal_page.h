@@ -79,6 +79,8 @@ code{background:#0b0d10;padding:2px 6px;border-radius:4px}
 <label class="switch"><input type="checkbox" id="showWeather"> Weather</label>
 <p class="note" id="wxCredit">Weather works anywhere in the world. In Portugal the data is from <a href="https://www.ipma.pt" target="_blank" rel="noopener noreferrer">IPMA</a>; elsewhere it is <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> (CC BY 4.0), rounded and shown as four icons. Snow shows as rain for now.</p>
 <label class="switch"><input type="checkbox" id="showNews"> Headlines</label>
+<label class="switch"><input type="checkbox" id="showXmas"> Christmas</label>
+<p class="note">Nine animated Christmas scenes (a village, Santa's sleigh, the tree, a snowman, a fireplace and more) play one after the other in the place of weather, headlines and the clock, with a countdown in Portuguese. The weather scene shows the real temperature. Planes still come first. While Christmas is on, weather, headlines and the clock and idle screens are not shown, and their settings are greyed out (they are kept for when it is off). Off by default.</p>
 <label for="dwell">Show each new plane for <b id="dwellVal">10</b> seconds</label>
 <input type="range" id="dwell" min="3" max="60" step="1" value="10">
 <label class="switch"><input type="checkbox" id="cyclePlanes"> Cycle every plane in range</label>
@@ -672,7 +674,7 @@ const nowifi = (fb, t, ctx) => {
   /* ---- settings <-> form ---- */
   function setStatus(msg, cls) { const s = $('status'); s.textContent = msg; s.className = cls || ''; }
   function apply(c) {
-    $('showFlights').checked = c.showFlights; $('showWeather').checked = c.showWeather; $('showNews').checked = c.showNews;
+    $('showFlights').checked = c.showFlights; $('showWeather').checked = c.showWeather; $('showNews').checked = c.showNews; $('showXmas').checked = !!c.showXmas;
     $('bright').value = c.brightness; $('brightVal').textContent = c.brightness; $('dwell').value = c.dwellSec; $('dwellVal').textContent = c.dwellSec;
     sel.flight = c.layouts.flight; sel.weather = c.layouts.weather; sel.news = c.layouts.news; sel.idle = c.layouts.idle;
     $('c24').checked = c.clock24h;
@@ -690,6 +692,7 @@ const nowifi = (fb, t, ctx) => {
     }
     $('edition').value = String(Number.isInteger(c.headlineEdition) ? c.headlineEdition : 0);  // the index in the board's list; an unknown one shows the first
     if ($('edition').selectedIndex < 0) $('edition').value = '0';
+    syncXmas();
     refreshGroups();
   }
   /* ---- panel protection: defaults are the device defaults, used when the board does not send a group ---- */
@@ -708,7 +711,18 @@ const nowifi = (fb, t, ctx) => {
     $('dimAfter').disabled = $('dimLevel').disabled = !$('dimOn').checked;
     $('nightStart').disabled = $('nightEnd').disabled = !$('nightOn').checked;
     $('rotateEvery').disabled = !$('rotateOn').checked;
+    syncXmas();
   }
+  /* Christmas on: weather, headlines and the idle clock are not shown (the board ignores their settings), so they are greyed out.
+     Their values stay as saved and come back when Christmas is switched off. */
+  function syncXmas() {
+    const x = $('showXmas').checked;
+    ['showWeather', 'showNews', 'rotateOn', 'edition'].forEach(id => { $(id).disabled = x; });
+    if (x) $('rotateEvery').disabled = true;
+    [...$('queries').querySelectorAll('input')].forEach(i => { i.disabled = x; });
+    ['weather', 'news', 'idle'].forEach(k => [...$('lay-' + k).children].forEach(b => { b.disabled = x; }));
+  }
+  $('showXmas').addEventListener('change', syncXmas);
   ['dimOn', 'nightOn', 'rotateOn'].forEach(id => $(id).addEventListener('change', syncProtection));
   PROT.forEach(id => $(id).addEventListener('input', () => $(id).removeAttribute('aria-invalid')));
   function protectionError() {  // the same ranges the display enforces; returns a message or '' when all is well
@@ -787,7 +801,7 @@ const nowifi = (fb, t, ctx) => {
     const q = []; for (let i = 0; i < 5; i++) q.push($('query' + i).value.trim());
     const [lat, lon] = currentLatLon();
     return {
-      showFlights: $('showFlights').checked, showWeather: $('showWeather').checked, showNews: $('showNews').checked,
+      showFlights: $('showFlights').checked, showWeather: $('showWeather').checked, showNews: $('showNews').checked, showXmas: $('showXmas').checked,
       layouts: { flight: sel.flight, weather: sel.weather, news: sel.news, idle: sel.idle },
       dwellSec: +$('dwell').value, cyclePlanes: $('cyclePlanes').checked, brightness: +$('bright').value, clock24h: $('c24').checked,
       deviceName: typedName(),

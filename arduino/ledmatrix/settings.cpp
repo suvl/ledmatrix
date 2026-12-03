@@ -100,6 +100,7 @@ static void loadAll() {
   cur.showFlights = prefs.getBool("sf", cur.showFlights);
   cur.showWeather = prefs.getBool("sw", cur.showWeather);
   cur.showNews = prefs.getBool("sn", cur.showNews);
+  cur.showXmas = prefs.getBool("sx", cur.showXmas);
   cur.flightLayout = prefs.getUChar("lf", cur.flightLayout);
   cur.weatherLayout = prefs.getUChar("lw", cur.weatherLayout);
   cur.newsLayout = prefs.getUChar("ln", cur.newsLayout);
@@ -153,6 +154,7 @@ static void saveAll(const Settings &s) {
   prefs.putBool("sf", s.showFlights);
   prefs.putBool("sw", s.showWeather);
   prefs.putBool("sn", s.showNews);
+  prefs.putBool("sx", s.showXmas);
   prefs.putUChar("lf", s.flightLayout);
   prefs.putUChar("lw", s.weatherLayout);
   prefs.putUChar("ln", s.newsLayout);
@@ -247,7 +249,8 @@ void clearWifi() {
   saveMu.unlock();
 }
 
-Settings get() { return store.get(); }
+Settings getSaved() { return store.get(); }
+Settings get() { return withChristmasRules(store.get()); }
 
 static String trimmed(const char *s) {
   String t(s);
@@ -267,6 +270,7 @@ static bool buildFromJson(const char *json, size_t len, Settings &n, String &err
   if (doc["showFlights"].is<bool>()) n.showFlights = doc["showFlights"];
   if (doc["showWeather"].is<bool>()) n.showWeather = doc["showWeather"];
   if (doc["showNews"].is<bool>()) n.showNews = doc["showNews"];
+  if (doc["showXmas"].is<bool>()) n.showXmas = doc["showXmas"];
   if (doc["clock24h"].is<bool>()) n.clock24h = doc["clock24h"];
 
   JsonObject lay = doc["layouts"];
@@ -406,11 +410,12 @@ bool setFromJson(const char *json, size_t len, String &error) {
 }
 
 String toJson() {
-  Settings s = get();
+  Settings s = getSaved();  // the portal shows what was saved, not what Christmas mode overrides
   JsonDocument doc;
   doc["showFlights"] = s.showFlights;
   doc["showWeather"] = s.showWeather;
   doc["showNews"] = s.showNews;
+  doc["showXmas"] = s.showXmas;
   JsonObject lay = doc["layouts"].to<JsonObject>();
   lay["flight"] = s.flightLayout;
   lay["weather"] = s.weatherLayout;

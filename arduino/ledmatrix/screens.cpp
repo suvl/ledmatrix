@@ -7,6 +7,7 @@
 #include "art.h"
 #include "display.h"
 #include "sample_data.h"
+#include "xmas.h"
 
 namespace {
 
@@ -452,6 +453,7 @@ void drawScreen(Screen s, uint8_t layout, uint32_t ms, int flightIdx, const UiSt
     case Screen::NoWifi: noWifiScreen(); break;
     case Screen::Problem: problemScreen(ui); break;
     case Screen::UpdateCode: if (ui.update) updateCodeScreen(*ui.update); break;
+    case Screen::Xmas: xmas::draw(layout, ms, ui.clock, ui.wx); break;
     case Screen::UpdateProgress: if (ui.update) updateProgressScreen(*ui.update); break;
   }
 }

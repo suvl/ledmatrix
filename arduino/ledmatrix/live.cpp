@@ -607,7 +607,7 @@ bool fetchNews(const Settings &cfg, bool &refused) {
 uint32_t settingsKey(const Settings &c) {
   char buf[200];
   // the headline edition is in the key: another language or region refreshes the headlines at once
-  snprintf(buf, sizeof(buf), "%s|%d%d%d|%.4f|%.4f|%u|%d|%d|%u", c.serviceHost, c.showFlights, c.showWeather, c.showNews, c.lat, c.lon, c.radiusKm, (int)c.altMinFt, (int)c.altMaxFt, (unsigned)c.headlineEdition);
+  snprintf(buf, sizeof(buf), "%s|%d%d%d%d|%.4f|%.4f|%u|%d|%d|%u", c.serviceHost, c.showFlights, c.showWeather, c.showNews, c.showXmas, c.lat, c.lon, c.radiusKm, (int)c.altMinFt, (int)c.altMaxFt, (unsigned)c.headlineEdition);
   uint32_t h = fnv(buf);
   for (int i = 0; i < 5; i++) h ^= fnv(c.queries[i]) + i;
   return h;
@@ -686,7 +686,7 @@ void dataTask(void *) {
         nextF = now + (ok ? FLIGHTS_EVERY_MS : devauth::retryDelayMs(refused, 15000));
         Serial.printf("LIVE flights %s\n", ok ? "ok" : "failed");
       }
-      if (cfg.showWeather && cfg.hasLocation && (int32_t)(now - nextW) >= 0) {
+      if ((cfg.showWeather || cfg.showXmas) && cfg.hasLocation && (int32_t)(now - nextW) >= 0) {  // the Christmas weather scene needs it too
         bool refused = false;
         bool ok = fetchWeather(cfg, refused);
         nextW = now + (ok ? WEATHER_EVERY_MS : devauth::retryDelayMs(refused, RETRY_WEATHER_MS));
@@ -889,7 +889,7 @@ LiveView liveView(uint32_t now, const Settings &cfg) {
   }
   v.wx = wx;
   bool flightsStale = cfg.showFlights && cfg.hasLocation && cfg.serviceHost[0] && ((st.flightsOkAt && now - st.flightsOkAt > 5UL * 60 * 1000) || (!st.flightsOkAt && now > 3UL * 60 * 1000));
-  bool weatherStale = cfg.showWeather && cfg.hasLocation && cfg.serviceHost[0] && ((st.weatherOkAt && now - st.weatherOkAt > 2UL * 3600 * 1000) || (!st.weatherOkAt && now > 5UL * 60 * 1000));
+  bool weatherStale = (cfg.showWeather || cfg.showXmas) && cfg.hasLocation && cfg.serviceHost[0] && ((st.weatherOkAt && now - st.weatherOkAt > 2UL * 3600 * 1000) || (!st.weatherOkAt && now > 5UL * 60 * 1000));
   v.stale = flightsStale || weatherStale;
   v.problemMessage = pwatch.longFailure(millis());  // read under the lock: a failure noted before we got it is never "in the future"
   unlock();

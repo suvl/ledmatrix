@@ -2,7 +2,8 @@
 
 LedMatrix is a smart flight tracker for your window. A small LED panel shows each new plane that flies near your
 home, once, with its airline, route, aircraft type, height and speed. Between planes it shows the weather, news
-headlines and a clock. You set it up on a web page that the display serves itself on your home network, at
+headlines and a clock, or, in the optional Christmas mode, nine animated Christmas scenes (in Portuguese, with a countdown
+to 25 December). You set it up on a web page that the display serves itself on your home network, at
 `http://ledmatrix.local` (the default name; you can give each display its own). It has three parts: the [firmware](docs/glossary.md#firmware) on the display's
 [ESP32](docs/glossary.md#esp32) board, a small [service](docs/glossary.md#service) you run that fetches the flight,
 weather and headline data, and the settings page (the [portal](docs/glossary.md#portal)).

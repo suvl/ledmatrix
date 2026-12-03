@@ -137,6 +137,8 @@ jobs:
           "$out/test_swapstore"
           c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_editions.cpp -o "$out/test_editions"
           "$out/test_editions"
+          c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix -Itools/xmas_host tools/test_xmas.cpp -o "$out/test_xmas"
+          "$out/test_xmas"
           # The portable half of the signature checks (the manifest rules, the canonical bytes, the policy). The half that runs the
           # board's own mbedTLS code needs a host mbedTLS 3.6 (the runner's is older): run it on a development machine, see the test's header.
           c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix -I"$json" tools/test_updatesig.cpp -o "$out/test_updatesig"

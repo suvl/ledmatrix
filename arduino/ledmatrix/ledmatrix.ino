@@ -28,6 +28,7 @@
 #include "protect.h"
 #include "screens.h"
 #include "settings.h"
+#include "xmas.h"
 
 // ---- panel wiring (Matrix Portal S3), 64x32 uses address lines A-D --------------------------
 static uint8_t rgbPins[] = {42, 41, 40, 38, 39, 37};
@@ -48,10 +49,16 @@ struct Item {
   uint8_t layout;
   const char *name;
 };
-static int buildPlaylist(const Settings &s, Item out[4]) {
+static const int PLAYLIST_MAX = 3 + xmas::COUNT;
+// The Christmas scenes (xmas.h) stand in for weather and the clock: with them on, the nine scenes play where the weather screen was.
+static int buildPlaylist(const Settings &s, Item out[PLAYLIST_MAX]) {
   int n = 0;
   if (s.showFlights) out[n++] = {Screen::Flight, s.flightLayout, "flight"};
-  if (s.showWeather) out[n++] = {Screen::Weather, s.weatherLayout, "weather"};
+  if (s.showXmas) {
+    for (int i = 0; i < xmas::COUNT; i++) out[n++] = {Screen::Xmas, (uint8_t)i, xmas::name(i)};
+  } else if (s.showWeather) {
+    out[n++] = {Screen::Weather, s.weatherLayout, "weather"};
+  }
   if (s.showNews) out[n++] = {Screen::News, s.newsLayout, "headlines"};
   if (n == 0) out[n++] = {Screen::Idle, (uint8_t)(s.idleClock ? 0 : 1), "idle"};
   return n;
@@ -118,7 +125,8 @@ static ProtectConfig protectConfigOf(const Settings &s) {
 static PictureKind pictureKindOf(Screen s) {
   switch (s) {
     case Screen::Flight: return PictureKind::Plane;
-    case Screen::News: return PictureKind::Headline;
+    case Screen::News:
+    case Screen::Xmas: return PictureKind::Headline;  // the Christmas scenes are animated and meant to be seen: owner's brightness, no dimming or drift
     case Screen::Weather:
     case Screen::Idle: return PictureKind::Static;
     default: return PictureKind::Other;
@@ -166,7 +174,7 @@ static void logShown(Screen s, const char *callsign) {
   first = false;
   lastScreen = s;
   strlcpy(lastCs, callsign, sizeof(lastCs));
-  static const char *const names[] = {"flight", "weather", "news", "idle", "setup", "boot", "connected", "nowifi", "problem", "update code", "update progress"};
+  static const char *const names[] = {"flight", "weather", "news", "idle", "setup", "boot", "connected", "nowifi", "problem", "update code", "christmas", "update progress"};
   static_assert(sizeof(names) / sizeof(names[0]) == SCREEN_COUNT, "names must list every Screen value, in enum order (screens.h)");
   Serial.printf("SHOW %s %s\n", names[(int)s], callsign);
 }
@@ -236,12 +244,13 @@ static void renderTask(void *) {
       } else if (now - onlineSince < CONNECTED_SCREEN_MS) {
         screen = Screen::Connected;
       } else if (!lv.configured) {
-        Item list[4];  // no data service saved: example data
+        Item list[PLAYLIST_MAX];  // no data service saved: example data
         int n = buildPlaylist(cfg, list);
         const Item &it = list[gIndex % n];
         screen = it.screen;
         layout = it.layout;
         flightIdx = gPass;
+        if (screen == Screen::Xmas && lv.timeValid) ui.clock = &lv.now;
       } else {
         live = true;
         if (lv.showPlane) {
@@ -255,6 +264,11 @@ static void renderTask(void *) {
           ui.headlineAgeMs = lv.newsAgeMs;
           screen = Screen::News;
           layout = cfg.newsLayout;
+        } else if (cfg.showXmas) {
+          // the scenes play one after the other, each for its own time; the weather scene shows the real weather and temperature
+          if (lv.wx.valid) ui.wx = &lv.wx;
+          screen = Screen::Xmas;
+          layout = (uint8_t)xmas::sceneAt(now);
         } else if (cfg.showWeather && lv.wx.valid && (!cfg.rotateOn || protectWeatherTurn(pcfg, now))) {
           // with rotation on, weather only has the even slots; the clock (or black) idle screen has the others
           ui.wx = &lv.wx;
@@ -295,10 +309,10 @@ static void renderTask(void *) {
       // A plane card or a headline is never replaced, and it stays dark during night blanking (a button press, which opens the
       // 30 s NightAwake window, may show it).
       // The decision itself is problemMessageWanted() (problems.h), which the laptop tests cover.
-      if (problemMessageWanted(live, lv.problemMessage, now, screen == Screen::Weather || screen == Screen::Idle,
+      if (problemMessageWanted(live, lv.problemMessage, now, screen == Screen::Weather || screen == Screen::Idle || screen == Screen::Xmas,
                                out.mode == PanelMode::Night))
         screen = Screen::Problem;
-      logShown(screen, live && screen == Screen::Flight ? lv.plane.cs : "");
+      logShown(screen, screen == Screen::Xmas ? xmas::name(layout) : (live && screen == Screen::Flight ? lv.plane.cs : ""));
 
       matrix.fillScreen(0);
       drawScreen(screen, layout, now, flightIdx, ui);
@@ -322,7 +336,7 @@ static void renderTask(void *) {
 }
 
 static void goTo(int index) {
-  Item list[4];
+  Item list[PLAYLIST_MAX];
   int n = buildPlaylist(settings::get(), list);
   int next = ((index % n) + n) % n;
   if (next == 0 && index > gIndex) gPass = gPass + 1;
@@ -373,7 +387,12 @@ void loop() {
   }
   upWas = up;
   downWas = down;
-  if (millis() - lastChange >= (uint32_t)settings::get().dwellSec * 1000) {
+  Item dwellList[PLAYLIST_MAX];
+  int dwellN = buildPlaylist(settings::get(), dwellList);
+  const Item &dwellCur = dwellList[gIndex % dwellN];
+  // a Christmas scene stays for about one cycle of its animation; every other demo screen for the dwell time
+  uint32_t dwell = dwellCur.screen == Screen::Xmas ? xmas::dwellMs(dwellCur.layout) : (uint32_t)settings::get().dwellSec * 1000;
+  if (millis() - lastChange >= dwell) {
     goTo(gIndex + 1);
     lastChange = millis();
   }

@@ -1014,7 +1014,7 @@ void probationTask(void *) {
       bool topics = false;
       for (int i = 0; i < 5; i++) topics = topics || c.queries[i][0];
       in.serviceExpected = otalogic::serviceCheckApplies(c.serviceHost[0] != 0, identity::status() == devauth::Identity::Ok,
-                                                         otalogic::anythingToFetch(c.showFlights, c.showWeather, c.showNews, c.hasLocation, topics));
+                                                         otalogic::anythingToFetch(c.showFlights, c.showWeather || c.showXmas, c.showNews, c.hasLocation, topics));
     }
     otalogic::HealthVerdict v = health.evaluate(millis(), in);
     if (v == otalogic::HealthVerdict::Good) {

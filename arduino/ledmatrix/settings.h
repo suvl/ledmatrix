@@ -15,6 +15,7 @@ struct Settings {
   bool showFlights = true;
   bool showWeather = true;
   bool showNews = true;
+  bool showXmas = false;      // the Christmas scenes (xmas.h) take the place of weather and the clock whenever no plane or headline is showing
   uint8_t flightLayout = 0;   // 0..2 = A..C
   uint8_t weatherLayout = 0;  // 0..2 = A..C
   uint8_t newsLayout = 0;     // 0..1 = A..B
@@ -47,6 +48,18 @@ struct Settings {
   bool cyclePlanes = false;       // cycle every plane inside the radar for the dwell time while it stays in range
 };
 
+// What the board acts on, from what the owner saved. With Christmas on, only flights and the Christmas scenes are shown: weather,
+// headlines, the clock/idle screen and the weather-clock swap are ignored (the portal greys them out; their saved values stay, and come
+// back when Christmas is switched off).
+inline Settings withChristmasRules(Settings s) {
+  if (s.showXmas) {
+    s.showWeather = false;
+    s.showNews = false;
+    s.rotateOn = false;
+  }
+  return s;
+}
+
 namespace settings {
 void begin();  // idempotent; call once from setup() before anything reads settings
 
@@ -54,7 +67,8 @@ WifiCreds loadWifi();
 void saveWifi(const String &ssid, const String &pass);
 void clearWifi();  // forgets the Wi-Fi network only; everything else is kept
 
-Settings get();                                                       // thread-safe copy
+Settings get();                                                       // thread-safe copy of what the board acts on (withChristmasRules applied)
+Settings getSaved();                                                  // thread-safe copy of what the owner saved, for the portal
 bool setFromJson(const char *json, size_t len, String &error);       // validate, save, apply
 String toJson();
 }  // namespace settings
