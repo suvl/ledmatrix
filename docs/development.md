@@ -92,7 +92,7 @@ shasum -a 256 ne_10m_admin_0_countries.zip
 python3 -I tools/make_pt_outline.py ne_10m_admin_0_countries.zip --fetched 2026-11-26
 ```
 
-The script writes `service/pt_outline.go` (`--out PATH` writes elsewhere). Use the 1:10m file named here and not a coarser one: the script's own notes say why. The other tools in `tools/`: `provision.py` and `burn_key/` give a board its identity ([install.md](install.md)); `make_logos.py` builds the private airline logo set ([hosting.md](hosting.md)). `gen_signing_key.py`, `sign_manifest.py` and `make_test_manifests.py` (with `update_signing.py`, their shared code, which is not a program) are the update-signing tools of [5.8](#58-signing-keys-and-signing-a-release).
+The script writes `service/pt_outline.go` (`--out PATH` writes elsewhere). Use the 1:10m file named here and not a coarser one: the script's own notes say why. The other tools in `tools/`: `provision.py` and `burn_key/` give a board its identity ([install.md](install.md)); `make_logos.py` builds the private airline logo set ([hosting.md](hosting.md)). `make_screen_images.py` redraws the pictures in `docs/images/screens/` and `docs/images/christmas/` that [screens.md](screens.md) shows: the Christmas scenes from the firmware's own scene code compiled on your computer, the other screens from `preview/index.html` in headless Chrome (needs Pillow, numpy, a C++17 compiler and Chrome; run `python3 tools/make_screen_images.py` from the repository root after a change to a screen, and commit the pictures). `gen_signing_key.py`, `sign_manifest.py` and `make_test_manifests.py` (with `update_signing.py`, their shared code, which is not a program) are the update-signing tools of [5.8](#58-signing-keys-and-signing-a-release).
 
 ## 4. The tests
 

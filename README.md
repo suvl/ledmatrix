@@ -24,7 +24,8 @@ weather and headline data, and the settings page (the [portal](docs/glossary.md#
 headline text is made-up example data. Airline logos are trademarks and are not part of this repository.*
 
 You can see every screen before you buy anything: open `preview/index.html`, from a copy of the repository, in any
-web browser.
+web browser. The picture book, [docs/screens.md](docs/screens.md), shows every screen, including the nine animated
+Christmas scenes, and says which one is on the panel when.
 
 ## What you need
 
@@ -102,6 +103,7 @@ the architecture page to build a display.
 | Document | What it covers |
 | --- | --- |
 | [README.md](README.md) | This page: what the project is, what you need, where to start, where to get help. |
+| [docs/screens.md](docs/screens.md) | Every screen the display can show, with pictures (and animations for the nine Christmas scenes): the layouts, how each is switched on, which one wins when several want the panel, and what panel protection does to each. |
 | [docs/architecture.md](docs/architecture.md) | Read it later, to understand the system: who talks to whom, how a plane gets from a radio signal to the panel, how the display proves who it is, how updates and rollback work, and why it is built this way. |
 | [docs/build.md](docs/build.md) | Build the firmware: the tools, the code, compiling, and what a good result looks like. This is all you need to build for a working display. |
 | [docs/development.md](docs/development.md) | For people who change the code or publish releases: tests, the margin check, release build and CI, signing keys, local image build and run. |
@@ -119,7 +121,7 @@ the architecture page to build a display.
 | `service/` | `ledmatrix-api`, the Go service that gives the display compact JSON for flights, weather and headlines, and serves firmware images. |
 | `portal/`, `preview/` | The source of the settings page and of the screen preview page. |
 | `shared/` | What the portal, the preview page and the firmware share: the pixel renderer and fonts, the time zone table, and the written contracts for [signed requests](shared/device-auth.md), [firmware updates](shared/firmware-update.md) and [signed update manifests](shared/manifest-signing.md). |
-| `tools/` | Helper scripts: `build_web.py` builds the portal and preview pages, `provision.py` gives a board its key, `burn_key/` burns the key into the chip, `make_manifest.py` writes the update list, `sign_manifest.py` and `gen_signing_key.py` sign it, plus the tests that run on your computer. |
+| `tools/` | Helper scripts: `build_web.py` builds the portal and preview pages, `make_screen_images.py` draws the pictures of [docs/screens.md](docs/screens.md), `provision.py` gives a board its key, `burn_key/` burns the key into the chip, `make_manifest.py` writes the update list, `sign_manifest.py` and `gen_signing_key.py` sign it, plus the tests that run on your computer. |
 | `deploy/compose/` | Example files for running the service on a home or rented server: a Docker Compose file and a Caddy configuration (see [docs/hosting.md](docs/hosting.md)). |
 | `.github/` | The build workflow (tests, firmware build, service image) and the Dependabot configuration. |
 | `docs/` | The documents listed above. |
@@ -135,8 +137,9 @@ line and links to the issue that holds the detail. Wi-Fi passwords and keys are 
 ## Status and honesty
 
 This is a personal project that has been built and run on one board in one home. The current firmware version is
-1.0.0 (`arduino/ledmatrix/version.h`). Version 1.0.0 means that everything this project set out to do is built, tested on the
-author's own display and documented, not that it has been tried in many homes. Here is what that does and does not mean.
+1.1.0 (`arduino/ledmatrix/version.h`). Version 1.0.0 meant that everything this project set out to do was built, tested on the
+author's own display and documented, not that it has been tried in many homes (1.1.0 added the optional Christmas mode, see
+[docs/screens.md](docs/screens.md)). Here is what that does and does not mean.
 
 **Verified on the author's own display on 25 November 2026** (one Matrix Portal S3 with one Waveshare panel):
 

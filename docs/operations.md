@@ -234,7 +234,7 @@ Each display has its own ID and key; the same master secret serves all of them, 
 
 ### The screens and when each appears
 
-The display shows one picture at a time. This table lists every picture, what it looks like, and when it appears. In normal use with live data, the order of priority is: a **plane** first, then a **headline**, then **weather**, then the **clock**.
+The display shows one picture at a time. This table lists every picture, what it looks like, and when it appears. In normal use with live data, the order of priority is: a **plane** first, then a **headline**, then **weather**, then the **clock**. With **Christmas mode** on it is a plane, then the nine Christmas scenes. Every screen is shown with a picture in [screens.md](screens.md).
 
 | Screen | What it shows | When it appears |
 | --- | --- | --- |
@@ -246,7 +246,8 @@ The display shows one picture at a time. This table lists every picture, what it
 | Flight (layouts A, B, C) | Airline, route, aircraft type, altitude and speed, and the airline's logo if the service has it | When a plane is new in your radius. It stays for the "show each new plane for" time (10 seconds by default). The same plane is not shown again for 30 minutes. |
 | Headlines (layouts A, B) | One headline and its source | When a new headline has arrived and no plane is showing. Layout A scrolls it across; layout B shows it in pages. |
 | Weather (layouts A, B, C) | Temperature, icon, high and low, chance of rain; layout C shows now, +3 hours and +6 hours. Layout B shows the place name, or `WEATHER` when the data has none (outside Portugal). The icons are sun, part cloud, cloud and rain: snow, sleet, thunderstorms and hail all show as the rain icon, because there is no snow icon yet | Whenever nothing more urgent is showing and weather data has arrived. |
-| Idle | The clock and date, or a black screen (your choice under "Layouts") | When there is nothing else to show. |
+| Idle | The clock and date, or a black screen (your choice under "Layouts") | When there is nothing else to show. Not shown while Christmas mode is on. |
+| Christmas (nine scenes) | Animated scenes in Portuguese: a village, Santa's sleigh, the tree, a snowman, a fireplace, Santa on the roof, greetings with a countdown to 25 December, a weather scene and a present. See [screens.md](screens.md#christmas-mode) | Only when you switch on **Christmas** under "What to show" (off by default). They take the place of weather, headlines and the clock and play one after the other; a plane still comes first. |
 | Stale-data dot | A small orange square flashing in the top right corner of any live picture | When live data is old. See below. |
 | Problem message | `PROBLEM`, `Data is failing`, `See the portal:`, `<name>.local` | After one kind of data has failed for an hour and is still failing. It replaces weather or the clock for 5 seconds at the start of every minute. Never over a plane or a headline, and not while the panel is dark at night. |
 | Update code | `UPDATE`, a countdown, a 6-digit code in two groups, `Type it in portal` | While you are authorising a firmware update. See "Firmware updates". |
@@ -276,7 +277,7 @@ The sections appear in this order. Nothing is sent to the display until you pres
 | Section | What it is for |
 | --- | --- |
 | Banner at the top | Appears only when new firmware is available or an update is under way. It links to "Firmware". |
-| What to show | Switches for flights, weather and headlines; how long each new plane stays; and "Cycle every plane in range" (off by default: it shows each plane in range in turn instead of only new ones). |
+| What to show | Switches for flights, weather, headlines and **Christmas** (while Christmas is on, weather, headlines, the idle screen, the swap and the headline topics are greyed out and ignored, and their saved values are kept); how long each new plane stays; and "Cycle every plane in range" (off by default: it shows each plane in range in turn instead of only new ones). |
 | Display | Brightness, 10 to 100 percent. |
 | Panel protection | Pixel drift, dimming, night blanking, and swapping weather and clock. See below. |
 | Layouts | The layout for each screen, drawn at the panel's real size with example data, and the 24-hour clock switch. |
@@ -337,7 +338,7 @@ An LED panel that shows the same picture for hours can wear the same LEDs. Four 
 | Pixel drift | On | Moves static pictures one pixel every 3 minutes, in a loop of four positions. Applies to plane cards and static pictures, not to headlines. |
 | Dim when nothing new | On, after 2 minutes, to 10 percent | After this many minutes with no new plane, the clock, weather and idle screens dim to the level you set, never above your brightness setting. A new plane or a button press brings the brightness back. Planes and headlines are never dimmed. |
 | Night blanking | On, from 00:00 to 06:00 | The panel is dark between these local times. See below. |
-| Swap weather and clock | Off; every 15 minutes when on | Alternates the weather and clock screens when nothing else is showing. |
+| Swap weather and clock | Off; every 15 minutes when on | Alternates the weather and clock screens when nothing else is showing. Not used while Christmas mode is on. |
 
 Other settings: **Brightness** sets full brightness (10 to 100 percent). **Cycle every plane in range** is off by default.
 
@@ -348,7 +349,7 @@ The line "Panel now:" under these settings says what the panel is doing right no
 - The times are local times in the display's time zone (the one under "Time zone"). A start later than the end runs past midnight (22:00 to 06:00). Equal times mean no blanking.
 - Planes and headlines do not wake the panel. A short press of UP or DOWN lights it for 30 seconds.
 - Until the display has set its clock (it uses internet time), nothing is blanked.
-- The setup, boot, connected, NO WIFI and firmware update screens are never blanked, dimmed or drifted: if you are standing at the panel for one of those, you can read it. The one exception is the update itself: from version 0.11.2 the panel is off for the few seconds in which the new firmware is written, after saying `Screen off`.
+- The Christmas scenes are never dimmed or drifted (they are shown at your brightness, like a headline), but night blanking applies to them. The setup, boot, connected, NO WIFI and firmware update screens are never blanked, dimmed or drifted: if you are standing at the panel for one of those, you can read it. The one exception is the update itself: from version 0.11.2 the panel is off for the few seconds in which the new firmware is written, after saying `Screen off`.
 - If the panel is dark at the wrong hours, the time zone is almost always the reason. Look at the "Time zone" section: it shows `The display's clock reads ...`. If that is wrong, pick the right zone and Save.
 
 ### The plane log
