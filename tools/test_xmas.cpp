@@ -66,7 +66,7 @@ int main() {
   // the schedule: each scene gets its own dwell, in order, and the round repeats
   uint32_t total = 0;
   for (int s = 0; s < SCENES; s++) total += sceneDwellMs(s);
-  CHECK(total == 141000);
+  CHECK(total == 211000);
   uint32_t at = 0;
   for (int s = 0; s < SCENES; s++) {
     CHECK(sceneAtMs(at) == s);

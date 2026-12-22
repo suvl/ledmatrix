@@ -111,7 +111,7 @@ Tested on macOS on 26 Nov 2026. The same tests, with the same counts, also passe
 | `tools/test_problems.cpp` | the problem list, its plain-English text and the one-hour rule | C++ compiler | see 4.3 | `43172 checks, 0 failed` |
 | `tools/test_cycle.cpp` | which plane is shown: the one-shot queue and cycle mode | C++ compiler | see 4.3 | `2088 checks, 0 failed` |
 | `tools/test_protect.cpp` | panel protection: dimming, pixel drift, night blanking | C++ compiler | see 4.3 | `23 of 23 cases passed` |
-| `tools/test_xmas.cpp` | the Christmas scenes: every scene draws, the same time gives the same picture, the schedule, the days to Christmas | C++ compiler | see 4.3 | `147 checks, 0 failed` |
+| `tools/test_xmas.cpp` | the Christmas scenes: every scene draws, the same time gives the same picture, the schedule, the days to Christmas | C++ compiler | see 4.3 | `207 checks, 0 failed` |
 | `tools/test_otalogic.cpp` | firmware update logic: versions, the manifest rules, the code and its throttle, probation (the boot counter, kept in flash); with an image path it also checks that image | C++ compiler, ArduinoJson | see 4.3 | `147616 checks, 0 failed` |
 | `tools/test_devicename.cpp` | the display name: the rules for a name, how a name is tidied (capitals become lower case) and the plain sentences for a refused name | C++ compiler | see 4.3 | `1637 checks, 0 failed` |
 | `tools/test_setuppage.cpp` | the setup page's Wi-Fi form: the list ends with "Other network...", the box for a typed name belongs to that entry only, a typed value never replaces a network picked from the list, names are escaped | C++ compiler | see 4.3 | `45 checks, 0 failed` |

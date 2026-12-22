@@ -1,7 +1,7 @@
 // Renders the Christmas scenes (arduino/ledmatrix/xmascore.h) on a computer to 64x32 PPM files, for comparing with the browser drafts.
 // Build and run from the repository root:
 //   c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix -Itools/xmas_host tools/xmas_host/xmas_dump.cpp -o <scratch>/xmas_dump
-//   <scratch>/xmas_dump <outdir> scene:ms[:visit] ...        scene is 0..8 (xmascore::sceneName); files <outdir>/s<scene>_<ms>.ppm
+//   <scratch>/xmas_dump <outdir> scene:ms[:visit] ...        scene is 0..12 (xmascore::sceneName); files <outdir>/s<scene>_<ms>.ppm
 // Optional environment: DAYS (days left, default 23), WXKIND (-1..3), TEMP (degrees).
 #include <stdio.h>
 #include <stdlib.h>

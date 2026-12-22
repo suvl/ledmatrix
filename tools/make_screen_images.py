@@ -18,9 +18,9 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H = 64, 32
-SCENES = ["village", "sleigh", "tree", "snowman", "fireplace", "roof", "greetings", "weather", "present"]
-DWELL = [20000, 15000, 18000, 12000, 16000, 18000, 14000, 15000, 13000]   # xmascore.h sceneDwellMs
-STILL_MS = [9000, 6500, 9000, 6000, 6000, 8000, 1800, 3000, 6500]          # a good moment for each still picture
+SCENES = ["village", "sleigh", "tree", "snowman", "fireplace", "roof", "greetings", "weather", "present", "nativity", "kings", "advent", "mass"]
+DWELL = [20000, 15000, 18000, 12000, 16000, 18000, 14000, 15000, 13000, 20000, 18000, 16000, 16000]   # xmascore.h sceneDwellMs
+STILL_MS = [9000, 6500, 9000, 6000, 6000, 8000, 1800, 3000, 6500, 9500, 9500, 11000, 8000]   # a good moment for each still picture
 GIF_MS = 10000          # each animation shows the first 10 seconds of its scene (or all of it, if shorter)
 GIF_FPS = 10
 
