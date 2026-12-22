@@ -137,8 +137,8 @@ line and links to the issue that holds the detail. Wi-Fi passwords and keys are 
 ## Status and honesty
 
 This is a personal project that has been built and run on one board in one home. The current firmware version is
-1.1.0 (`arduino/ledmatrix/version.h`). Version 1.0.0 meant that everything this project set out to do was built, tested on the
-author's own display and documented, not that it has been tried in many homes (1.1.0 added the optional Christmas mode, see
+1.2.0 (`arduino/ledmatrix/version.h`). Version 1.0.0 meant that everything this project set out to do was built, tested on the
+author's own display and documented, not that it has been tried in many homes (1.1.0 added the optional Christmas mode and 1.2.0 four Catholic scenes to it, see
 [docs/screens.md](docs/screens.md)). Here is what that does and does not mean.
 
 **Verified on the author's own display on 25 November 2026** (one Matrix Portal S3 with one Waveshare panel):
