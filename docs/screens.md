@@ -24,7 +24,7 @@ The display shows one picture at a time. With live data, **a plane always comes 
 | Mode | Order of priority (highest first) |
 | --- | --- |
 | Normal (the default) | a new **plane**, then a new **headline**, then **weather**, then the **clock** or a black screen |
-| **Christmas mode** switched on | a new **plane**, then the nine **Christmas scenes**, one after the other. Weather, headlines and the clock are not shown |
+| **Christmas mode** switched on | a new **plane**, then the thirteen **Christmas scenes**, one after the other. Weather, headlines and the clock are not shown |
 
 Two rules keep the choice simple:
 
@@ -78,11 +78,11 @@ The preview page (`preview/index.html`) also draws a radar sweep and three pulsi
 
 ## Christmas mode
 
-Switch on **Christmas** under "What to show" and nine animated scenes play, one after the other, where weather, headlines and the clock would be. It is **off by default**. The text on the scenes is in Portuguese. A plane still comes first and holds the panel for its turn; the scenes then start again from the scene that was due.
+Switch on **Christmas** under "What to show" and thirteen animated scenes play, one after the other, where weather, headlines and the clock would be. It is **off by default**. The text on the scenes is in Portuguese. A plane still comes first and holds the panel for its turn; the scenes then start again from the scene that was due.
 
 The scenes are never dimmed after stillness and never drift (they move all the time anyway), so they keep full colour, at the brightness you set. Night blanking still applies, so a panel set to be dark from 23:30 to 07:30 is dark then. Click a picture to see it move.
 
-The scenes run in this order, round and round, about 2 minutes 20 seconds for the nine. A plane in between does not restart the round.
+The scenes run in this order, round and round, about 3 minutes 30 seconds for the thirteen. A plane in between does not restart the round.
 
 ### 1. Snow village (20 s)
 
@@ -145,6 +145,30 @@ The weather comes from the same service as the normal weather screen, so a displ
 
 A gift drops in, shakes, opens, and a small toy pops out and bounces. It is a different toy on each round.
 
+### 10. The nativity, Presépio (20 s)
+
+![The nativity](images/christmas/nativity.gif)
+
+The stable at Bethlehem under the Star of Bethlehem, which twinkles with long rays. Mary kneels in blue, Joseph stands with his staff, and the ox and the donkey stand by, nodding now and then. The Child in the manger glows, rings of light spread out from him and sparks rise from the hay. A shooting star crosses the sky, and for a few seconds `GLORIA A DEUS` fades in over the roof in gold.
+
+### 11. The three kings, Reis Magos (18 s)
+
+![The three kings](images/christmas/kings.gif)
+
+A caravan of three kings in red, blue and green, with gold crowns and a gift each, crosses a desert night on camels, following the Star of Bethlehem and its faint beam. The dunes drift slowly and the gifts glint in turn. `REIS MAGOS` fades in while they pass.
+
+### 12. The Advent wreath, Coroa do Advento (16 s)
+
+![The Advent wreath](images/christmas/advent.gif)
+
+A wreath of evergreen with red berries and a bow, and four candles: three purple and one pink (the rose candle of the third week). They are lit one after another, and the word `ADVENTO` turns from lilac to gold as the light grows. When all four burn they are put out with a wisp of smoke and the wreath starts again. The scene always plays the same cycle; it does not follow the real week of Advent.
+
+### 13. Midnight Mass, Missa do Galo (16 s)
+
+![Midnight Mass](images/christmas/mass.gif)
+
+A snowy village church at night, with a stained-glass rose window, a glowing door and a bell tower. The bell swings and its sound spreads in rings, the rooster weathervane on the spire turns with the wind, and villagers in coloured coats walk to the door one by one and go in. `MISSA DO GALO` fades in at the left, in gold.
+
 ### Switch it on, and off
 
 1. Open the portal (`http://ledmatrix.local`).
@@ -206,7 +230,7 @@ Details and the exact wording of each setting are in [operations.md](operations.
 | Weather from IPMA (Portugal) and Open-Meteo; three layouts | [Weather](#weather) |
 | Headlines from Google News, 12 editions, up to five topics; two layouts | [Headlines](#headlines) |
 | Clock and date, a black screen, and swapping weather and clock | [Clock and the quiet screen](#clock-and-the-quiet-screen) |
-| Christmas mode: nine animated scenes, a countdown, and the weather scene | [Christmas mode](#christmas-mode) |
+| Christmas mode: thirteen animated scenes (four of them Catholic), a countdown, and the weather scene | [Christmas mode](#christmas-mode) |
 | Panel protection: pixel drift, dimming, night blanking | [Protection](#what-panel-protection-does-to-a-picture) |
 | Settings page on your home network (`<name>.local`), a name for each display | [operations.md](operations.md) |
 | Signed, code-protected firmware updates, rollback and a forced `.bin` upload | [operations.md](operations.md), [security.md](security.md) |

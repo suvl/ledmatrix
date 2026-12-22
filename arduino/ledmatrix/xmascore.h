@@ -512,18 +512,208 @@ inline void sceneGift(FB &fb, const Env &e) {
   if (c < 3500 && c > 1300) for (int k = 0; k < 4; k++) fb.add(bx + 14 * rnd(k + floorf(t / 200.f)), restY + 11 * rnd(k + 30 + floorf(t / 200.f)), C(255, 240, 150), 0.7f);
 }
 
+// ---- 11. The Star of Bethlehem (shared by the nativity and the kings) ------------------------------------------------------------------
+inline void bethlehemStar(FB &fb, float cx, float cy, float t, int len, int tail) {
+  float tw = 0.75f + 0.25f * sinf(t / 330.f);
+  for (int r = 5; r >= 1; r--) fb.disc(cx, cy, (float)r, GOLD, 0.045f * (7 - r) * tw);
+  for (int k = 1; k <= len; k++) {
+    float a = (1.f - (float)(k - 1) / (float)len) * tw; RGB c = mixc(WHITE, GOLD, (float)k / (float)len);
+    fb.px(cx - k, cy, c, a); fb.px(cx + k, cy, c, a); fb.px(cx, cy - k, c, a);
+  }
+  for (int k = 1; k <= tail; k++) fb.px(cx, cy + k, mixc(WHITE, GOLD, (float)k / (float)tail), (1.f - (float)(k - 1) / (float)tail) * tw);
+  fb.px(cx - 1, cy - 1, YEL, 0.5f * tw); fb.px(cx + 1, cy - 1, YEL, 0.5f * tw); fb.px(cx - 1, cy + 1, YEL, 0.5f * tw); fb.px(cx + 1, cy + 1, YEL, 0.5f * tw);
+  fb.px(cx, cy, WHITE);
+}
+inline void halo(FB &fb, float cx, float cy, int w, float k = 1.f) {  // a flat golden ring over a head, w pixels wide
+  for (int i = 0; i < w; i++) fb.px(cx + i, cy - (i == 0 || i == w - 1 ? 0 : 1), GOLD, 0.85f * k);
+}
+
+// ---- 12. The nativity (presépio) ------------------------------------------------------------------------------------------------------
+inline void sceneNativity(FB &fb, Text &tx, const Env &e) {
+  float t = (float)e.t, c = fmodf(t, 20000.f);
+  sky(fb, C(2, 4, 22), C(22, 32, 80)); stars(fb, t, 16, 10, 51, true);
+  if (c > 3000 && c < 3800) { float q = (c - 3000) / 800.f; for (int k = 0; k < 8; k++) fb.px(6 + q * 22 - k * 1.2f, 2 + q * 8 - k * 0.5f, WHITE, (1 - k / 8.f) * (1 - q)); }
+  for (int x = 0; x < W; x++) {  // the hills of Judea, dark under the stable
+    float hy = 23 + 2 * sinf(x * 0.11f + 1) + 1.2f * sinf(x * 0.29f);
+    for (int y = FB::rd(hy); y < H; y++) fb.px(x, y, mixc(C(18, 24, 60), C(8, 12, 36), (y - hy) / 9.f));
+  }
+  bethlehemStar(fb, 32, 3, t, 6, 5);
+  float pulse = 0.85f + 0.15f * sinf(t / 240.f);
+  // the stable: back wall lit from the manger, hay on the floor, thatched roof, two posts
+  for (int y = 17; y < 28; y++) for (int x = 9; x < 55; x++) {
+    float d = hypotf((x - 32) / 1.5f, (float)(y - 24)), g = clampf(1 - d / 15.f, 0, 1) * pulse;
+    fb.px(x, y, mixc(C(30, 22, 32), C(160, 108, 52), g * 0.9f));
+  }
+  for (int y = 28; y < H; y++) for (int x = 6; x < 58; x++) fb.px(x, y, mixc(C(132, 100, 48), C(70, 50, 28), (y - 28) / 4.f + 0.25f * rnd(x * 7 + y)));
+  for (int r = 0; r < 9; r++) {
+    float half = (r + 1) / 9.f * 27.f;
+    for (int x = FB::rd(32 - half); x <= FB::rd(32 + half); x++) fb.px(x, 8 + r, mixc(C(176, 130, 58), C(108, 74, 34), r / 8.f) , rnd(x * 3 + r * 11) > 0.72f ? 0.75f : 1.f);
+  }
+  fb.fill(5, 17, 54, 1, C(70, 44, 22)); fb.fill(8, 18, 2, 10, C(96, 62, 32)); fb.fill(54, 18, 2, 10, C(96, 62, 32));
+  for (int k = 0; k < 2; k++) {  // light spreading from the child
+    float ph = modp(t / 3600.f + k * 0.5f, 1.f), r = 2 + ph * 15;
+    for (float a = 0; a < 6.283f; a += 0.22f) fb.px(32 + cosf(a) * r * 1.4f, 23 + sinf(a) * r * 0.75f, GOLD, (1 - ph) * 0.3f);
+  }
+  // the ox and the donkey, nodding a little
+  int nod = sinf(t / 1500.f) > 0.5f ? 1 : 0;
+  fb.fill(11, 23, 7, 4, C(112, 92, 80)); fb.fill(18, 23 + nod, 3, 3, C(120, 100, 86)); fb.px(18, 22 + nod, C(214, 194, 150)); fb.px(20, 22 + nod, C(214, 194, 150));
+  fb.px(12, 27, C(70, 56, 48)); fb.px(16, 27, C(70, 56, 48)); fb.px(10, 24 + (sinf(t / 600.f) > 0.4f ? 1 : 0), C(90, 72, 62));
+  fb.fill(48, 23, 6, 4, C(150, 150, 162)); fb.fill(45, 23 + nod, 3, 3, C(160, 160, 172)); fb.px(45, 21 + nod, C(150, 150, 162)); fb.px(47, 21 + nod, C(150, 150, 162)); fb.px(45, 22 + nod, C(150, 150, 162)); fb.px(47, 22 + nod, C(150, 150, 162));
+  fb.px(49, 27, C(100, 100, 112)); fb.px(53, 27, C(100, 100, 112));
+  // Mary (blue, kneeling) and Joseph (staff in hand), both with a halo
+  int bow = sinf(t / 2000.f) > 0.6f ? 1 : 0;
+  fb.fill(21, 24, 8, 4, C(48, 88, 200)); fb.fill(23, 20, 4, 4, C(56, 100, 215)); fb.fill(23, 17 + bow, 2, 2, SKIN); fb.fill(22, 16 + bow, 4, 1, C(48, 88, 200)); fb.px(22, 17 + bow, C(48, 88, 200)); fb.px(25, 17 + bow, C(48, 88, 200));
+  fb.px(27, 22, SKIN); fb.px(28, 23, SKIN); fb.fill(24, 21, 1, 2, WHITE, 0.6f);
+  halo(fb, 22, 14 + bow, 4, pulse);
+  fb.fill(36, 21, 5, 7, C(60, 110, 72)); fb.fill(37, 17, 3, 4, C(84, 138, 92)); fb.fill(37, 15, 2, 2, SKIN); fb.px(37, 14, C(90, 60, 30)); fb.px(38, 14, C(90, 60, 30)); fb.px(37, 17, C(110, 80, 50)); fb.px(36, 22, SKIN);
+  fb.line(43, 16, 43, 27, C(214, 164, 92)); fb.px(42, 16, C(214, 164, 92));
+  halo(fb, 36, 12, 4, pulse);
+  // the manger and the child, glowing
+  for (int r = 6; r > 0; r--) fb.disc(32, 23, (float)r, GOLD, 0.05f * (8 - r) * pulse);
+  fb.fill(29, 25, 7, 3, C(122, 78, 38)); fb.px(29, 27, C(90, 56, 28)); fb.px(35, 27, C(90, 56, 28)); fb.fill(29, 24, 7, 1, C(236, 190, 90));
+  fb.fill(30, 23, 2, 2, SKIN); fb.fill(32, 23, 4, 2, WHITE);
+  halo(fb, 30, 21, 4, pulse);
+  for (int i = 0; i < 6; i++) { float ph = modp(t / 2200.f + i * 0.17f, 1.f); fb.px(28 + rnd((float)i) * 8 + sinf(ph * 6 + i) * 1.2f, 23 - ph * 14, YEL, (1 - ph) * 0.9f); }
+  // "Glória a Deus", fading in over the roof
+  float a = ease((c - 8500) / 700.f) * (1 - ease((c - 14800) / 700.f));
+  if (a > 0.01f) { tiny(fb, tx, 3, 8, "GLORIA", scalec(GOLD, a), 1); tiny(fb, tx, 39, 8, "A DEUS", scalec(GOLD, a), 1); }
+}
+
+// ---- 13. The three kings (Reis Magos) --------------------------------------------------------------------------------------------------
+inline void camelKing(FB &fb, float x, int y, int f, RGB robe, float t, int seed) {
+  RGB hide = C(130, 94, 60), dark = C(92, 64, 42);
+  fb.fill(x + 1, y + 3, 8, 2, hide); fb.fill(x + 6, y + 2, 2, 1, hide); fb.fill(x + 3, y + 3, 3, 1, mixc(robe, WHITE, 0.25f));
+  fb.px(x + 9, y + 2, hide); fb.px(x + 9, y + 1, hide); fb.fill(x + 10, y, 2, 1, hide); fb.px(x + 11, y + 1, hide); fb.px(x, y + 3, dark); fb.px(x, y + 4, dark);
+  static const int lx[4] = {1, 2, 7, 8};
+  for (int i = 0; i < 4; i++) {
+    int off = ((i % 2) ^ f) ? 1 : -1; RGB lc = i % 2 ? hide : dark;
+    fb.px(x + lx[i], y + 5, lc); fb.px(x + lx[i] + off * 0.5f, y + 6, lc); fb.px(x + lx[i] + off, y + 7, dark);
+  }
+  fb.fill(x + 3, y - 1, 3, 4, robe); fb.px(x + 4, y - 2, SKIN); fb.fill(x + 3, y - 3, 3, 1, GOLD); fb.px(x + 3, y - 4, GOLD); fb.px(x + 5, y - 4, GOLD);
+  fb.px(x + 6, y + 1, SKIN); fb.fill(x + 7, y - 1, 2, 2, GOLD);
+  if (fmodf(t / 1000.f + seed * 0.9f, 3.f) < 0.25f) { fb.px(x + 9, y - 2, WHITE); fb.px(x + 7, y - 2, WHITE, 0.6f); fb.px(x + 8, y - 3, WHITE, 0.8f); }
+}
+inline void sceneKings(FB &fb, Text &tx, const Env &e) {
+  float t = (float)e.t, c = fmodf(t, 18000.f);
+  sky(fb, C(4, 4, 30), C(44, 26, 74)); stars(fb, t, 24, 18, 71, true);
+  bethlehemStar(fb, 50, 6, t, 6, 7);
+  float pulse = 0.7f + 0.3f * sinf(t / 500.f);
+  for (int y = 8; y < 25; y++) for (int x = FB::rd(50 - (y - 6) * 0.5f); x <= FB::rd(50 + (y - 6) * 0.5f); x++) fb.px(x, y, GOLD, 0.04f * pulse);
+  float drift = c / 1000.f;
+  for (int x = 0; x < W; x++) {
+    float fy = 20 + 2 * sinf(x * 0.09f + drift * 0.18f) + 1.2f * sinf(x * 0.23f + drift * 0.3f), my = 23 + 1.5f * sinf(x * 0.07f + 2 + drift * 0.5f) + sinf(x * 0.19f + drift * 0.8f) * 0.8f;
+    for (int y = FB::rd(fy); y < H; y++) fb.px(x, y, mixc(C(46, 30, 70), C(34, 24, 58), (y - fy) / 10.f));
+    for (int y = FB::rd(my); y < H; y++) fb.px(x, y, mixc(C(76, 48, 66), C(50, 34, 52), (y - my) / 8.f));
+  }
+  for (int x = 0; x < W; x++) for (int y = 25; y < H; y++) fb.px(x, y, mixc(C(104, 68, 56), C(58, 38, 44), (y - 25) / 7.f + 0.12f * rnd(x * 5 + y * 3)));
+  static const RGB robes[3] = {C(214, 44, 54), C(64, 108, 236), C(34, 176, 96)};
+  float x0 = -14 + 116.f * (c / 18000.f);
+  int f = ((int)(t / 240.f)) % 2;
+  for (int k = 2; k >= 0; k--) {
+    float x = x0 - k * 19; if (x < -13 || x > W) continue;
+    camelKing(fb, x, 17 + FB::rd(0.5f * sinf(t / 240.f + k)), (f + k) % 2, robes[k], t, k);
+  }
+  float a = ease((c - 6500) / 700.f) * (1 - ease((c - 11800) / 700.f));
+  if (a > 0.01f) tiny(fb, tx, 3, 8, "REIS MAGOS", scalec(GOLD, a), 1);
+}
+
+// ---- 14. The Advent wreath (Coroa do Advento) ------------------------------------------------------------------------------------------------
+inline void adventCandle(FB &fb, float t, int x, int baseY, int h, RGB wax, float lit, int seed) {
+  fb.fill(x - 1, baseY - h, 3, h, wax); fb.fill(x - 1, baseY - h, 1, h, scalec(wax, 1.3f)); fb.fill(x + 1, baseY - h, 1, h, scalec(wax, 0.65f));
+  fb.px(x, baseY - h - 1, C(30, 24, 24));
+  if (lit <= 0.01f) return;
+  int fy = baseY - h - 2; float fl = sinf(t / 85.f + seed * 2.f) + sinf(t / 47.f + seed);
+  fb.disc(x, fy - 1, 8, GOLD, 0.05f * lit); fb.disc(x, fy - 1, 5, GOLD, 0.08f * lit); fb.disc(x, fy - 1, 2.5f, YEL, 0.18f * lit);
+  fb.px(x, fy + 1, ORANGE, lit * 0.7f); fb.px(x, fy, WHITE, lit); fb.px(x, fy - 1, YEL, lit); fb.px(x + (fl > 0.8f ? 1 : fl < -0.8f ? -1 : 0), fy - 2, ORANGE, lit * 0.85f);
+}
+inline void sceneAdvent(FB &fb, Text &tx, const Env &e) {
+  float t = (float)e.t, c = fmodf(t, 16000.f);
+  sky(fb, C(10, 6, 26), C(36, 16, 56));
+  for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if ((x + y) % 10 == 0) fb.px(x, y, C(52, 26, 82), 0.5f);
+  static const int cx[4] = {12, 23, 41, 52}, by[4] = {23, 21, 21, 23};
+  static const RGB wax[4] = {C(150, 90, 215), C(150, 90, 215), C(246, 140, 186), C(150, 90, 215)};
+  float lit[4]; int count = 0;
+  for (int i = 0; i < 4; i++) {
+    float s = 1200.f + 2600.f * i;
+    lit[i] = ease((c - s) / 400.f) * (1 - ease((c - 14000.f - i * 150.f) / 500.f));
+    if (lit[i] > 0.5f) count++;
+  }
+  // the wreath: a ring of greenery seen a little from above, berries, a red bow at the front
+  for (float a = 0; a < 6.2832f; a += 0.07f) {
+    float x = 32 + 23 * cosf(a), y = 25 + 4.6f * sinf(a);
+    fb.disc(x, y, 2.1f, mixc(C(16, 92, 46), C(44, 156, 74), rnd(a * 9.f)));
+    if (rnd(a * 5.f + 3) > 0.8f) fb.px(x + (rnd(a * 3.f) - 0.5f) * 3, y - 2, C(30, 120, 58));
+  }
+  for (int k = 0; k < 9; k++) { float a = 0.35f + k * 0.7f; fb.px(32 + 23 * cosf(a), 25 + 4.6f * sinf(a) - 0.5f, RED); }
+  for (int i = 0; i < 4; i++) adventCandle(fb, t, cx[i], by[i], 7, wax[i], lit[i], i);
+  fb.fill(29, 29, 3, 2, RED); fb.fill(33, 29, 3, 2, RED); fb.px(32, 29, C(150, 20, 30)); fb.px(32, 30, C(150, 20, 30)); fb.px(30, 31, C(170, 24, 34)); fb.px(34, 31, C(170, 24, 34));
+  for (int i = 0; i < 4; i++) {  // a flash as each one is lit, smoke when they are put out
+    float s = 1200.f + 2600.f * i, q = (c - s) / 450.f;
+    if (q > 0 && q < 1) fb.disc(cx[i], by[i] - 9, 1 + q * 4, WHITE, (1 - q) * 0.5f);
+    float so = (c - 14000.f - i * 150.f) / 1300.f;
+    if (so > 0.1f && so < 1) for (int k = 0; k < 3; k++) { float ph = so + k * 0.07f; fb.px(cx[i] + sinf(ph * 9 + k) * 1.5f, by[i] - 9 - ph * 8, C(200, 190, 215), (1 - so) * 0.6f); }
+  }
+  RGB lil = C(190, 150, 255);
+  const char *msg = "ADVENTO";
+  tiny(fb, tx, (W - tx.tinyWidth(msg, 1)) / 2, 7, msg, mixc(lil, GOLD, count / 4.f), 1);
+}
+
+// ---- 15. Midnight Mass (Missa do Galo) ------------------------------------------------------------------------------------------------------
+inline void sceneMass(FB &fb, Text &tx, const Env &e) {
+  float t = (float)e.t, c = fmodf(t, 16000.f), o = 2;
+  sky(fb, C(3, 5, 26), C(20, 28, 72)); stars(fb, t, 16, 14, 61, true); moon(fb, 6, 4, 3);
+  RGB stone = C(112, 104, 124), slate = C(52, 62, 100), snowc = C(236, 242, 255);
+  float flick = 0.85f + 0.15f * sinf(t / 130.f) * sinf(t / 290.f + 1);
+  RGB warm = mixc(C(255, 170, 60), C(255, 220, 120), flick - 0.7f);
+  // the nave and its gable
+  fb.fill(28 + o, 17, 19, 11, stone);
+  for (int r = 0; r < 7; r++) { float half = (r + 1) / 7.f * 11.f; for (int x = FB::rd(37 + o - half); x <= FB::rd(37 + o + half); x++) fb.px(x, 10 + r, r < 2 ? snowc : slate); }
+  for (int y = 7; y < 10; y++) fb.px(37 + o, y, GOLD); fb.px(36 + o, 8, GOLD); fb.px(38 + o, 8, GOLD);
+  fb.px(37 + o, 14, YEL); fb.px(36 + o, 14, mixc(RED, WHITE, 0.2f)); fb.px(38 + o, 14, BLUE); fb.px(37 + o, 13, BLUE); fb.px(37 + o, 15, mixc(RED, WHITE, 0.2f));
+  for (int i = 0; i < 2; i++) { int wx = (i ? 43 : 30) + (int)o; fb.fill(wx, 20, 2, 4, warm); fb.px(wx, 19, warm); fb.px(wx + 1, 19, warm, 0.5f); }
+  fb.fill(34 + o, 22, 1, 6, C(60, 40, 30)); fb.fill(40 + o, 22, 1, 6, C(60, 40, 30)); fb.fill(35 + o, 22, 5, 6, warm); fb.fill(36 + o, 21, 3, 1, warm); fb.fill(37 + o, 22, 1, 6, C(150, 90, 40));
+  // the bell tower, with the bell swinging, and the rooster on top
+  fb.fill(49 + o, 10, 11, 18, mixc(stone, C(40, 40, 70), 0.2f));
+  fb.fill(51 + o, 12, 7, 6, C(12, 10, 22)); fb.fill(52 + o, 11, 5, 1, C(12, 10, 22));
+  float sw = sinf(t / 400.f); float bx = 54 + o + sw * 1.4f;
+  fb.fill(bx - 1, 14, 3, 2, GOLD); fb.px(bx - 2, 16, GOLD); fb.px(bx + 2, 16, GOLD); fb.fill(bx - 1, 16, 3, 1, mixc(GOLD, C(160, 110, 30), 0.4f)); fb.px(bx - sw * 0.9f, 17, C(150, 100, 30));
+  fb.line(54 + o, 12, bx, 14, C(90, 70, 40));
+  fb.fill(53 + o, 21, 2, 3, warm); fb.px(53 + o, 20, warm);
+  for (int r = 0; r < 7; r++) { float half = (r + 1) / 7.f * 6.5f; for (int x = FB::rd(54.5f + o - half); x <= FB::rd(54.5f + o + half); x++) fb.px(x, 3 + r, r < 2 ? snowc : slate); }
+  fb.px(54 + o, 2, C(110, 110, 130)); int dir = sinf(t / 2600.f) > 0 ? 1 : -1;
+  fb.px(54 + o, 1, GOLD); fb.px(54 + o + dir, 1, GOLD); fb.px(54 + o - dir, 0, GOLD); fb.px(54 + o + dir * 2, 0, GOLD);
+  ground(fb, 28);
+  for (int y = 28; y < H; y++) for (int x = 34 + (int)o - (y - 27) * 2; x <= 40 + (int)o + (y - 27) * 2; x++) fb.add(x, y, GOLD, 0.22f - (y - 28) * 0.04f);
+  // the bell's sound
+  float sp = modp(t / 1250.f, 1.f);
+  for (float a = 0; a < 6.283f; a += 0.12f) fb.px(54 + o + cosf(a) * (4 + sp * 17), 15 + sinf(a) * (3 + sp * 13), C(255, 230, 150), (1 - sp) * 0.35f);
+  // the people of the village walking to the door and going in
+  static const RGB coat[5] = {C(200, 50, 60), C(60, 130, 90), C(230, 190, 70), C(90, 120, 220), C(180, 90, 170)};
+  for (int i = 0; i < 5; i++) {
+    float s = 500.f + 1700.f * i, x = -3 + (c - s) / 1000.f * 4.6f;
+    if (c < s || x >= 38.5f) continue;
+    float al = x > 36.5f ? clampf((38.5f - x) / 2.f, 0, 1) : 1.f; int st = ((int)(t / 200.f + i)) % 2;
+    fb.px(x, 23, SKIN, al); fb.px(x + 1, 23, SKIN, al); fb.fill(x, 24, 2, 3, coat[i], al);
+    fb.px(x + st, 27, C(30, 28, 44), al); fb.px(x + 1 - st, 27, C(30, 28, 44), al);
+  }
+  static const SnowLayer sl[2] = {{5, 6, 90}, {4, 12, 160}};
+  snowfall(fb, t, 0, sl, 2, 27);
+  float a = ease((c - 4000) / 700.f) * (1 - ease((c - 11600) / 700.f));
+  if (a > 0.01f) { tiny(fb, tx, 1, 15, "MISSA", scalec(GOLD, a), 1); tiny(fb, tx, 1, 21, "DO GALO", scalec(GOLD, a), 1); }
+}
+
 // ---- the list ------------------------------------------------------------------------------------------------------------------------
-constexpr int SCENES = 9;
+constexpr int SCENES = 13;
 inline const char *sceneName(int i) {
-  static const char *const n[SCENES] = {"village", "sleigh", "tree", "snowman", "fireplace", "roof", "greetings", "weather", "present"};
+  static const char *const n[SCENES] = {"village", "sleigh", "tree", "snowman", "fireplace", "roof", "greetings", "weather", "present", "nativity", "kings", "advent", "mass"};
   return n[((i % SCENES) + SCENES) % SCENES];
 }
 // How long each scene stays: about one full cycle of its animation.
 inline uint32_t sceneDwellMs(int i) {
-  static const uint32_t ms[SCENES] = {20000, 15000, 18000, 12000, 16000, 18000, 14000, 15000, 13000};
+  static const uint32_t ms[SCENES] = {20000, 15000, 18000, 12000, 16000, 18000, 14000, 15000, 13000, 20000, 18000, 16000, 16000};
   return ms[((i % SCENES) + SCENES) % SCENES];
 }
-// Which scene is up when the nine play one after the other, each for its dwell time, round and round (the sketch's resting screen).
+// Which scene is up when they all play one after the other, each for its dwell time, round and round (the sketch's resting screen).
 inline int sceneAtMs(uint32_t nowMs) {
   uint32_t total = 0;
   for (int i = 0; i < SCENES; i++) total += sceneDwellMs(i);
@@ -545,7 +735,11 @@ inline void renderScene(int i, FB &fb, Text &tx, const Env &e) {
     case 5: sceneRoof(fb, e); break;
     case 6: sceneGreetings(fb, tx, e); break;
     case 7: sceneWeather(fb, tx, e); break;
-    default: sceneGift(fb, e); break;
+    case 8: sceneGift(fb, e); break;
+    case 9: sceneNativity(fb, tx, e); break;
+    case 10: sceneKings(fb, tx, e); break;
+    case 11: sceneAdvent(fb, tx, e); break;
+    default: sceneMass(fb, tx, e); break;
   }
 }
 

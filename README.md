@@ -2,7 +2,7 @@
 
 LedMatrix is a smart flight tracker for your window. A small LED panel shows each new plane that flies near your
 home, once, with its airline, route, aircraft type, height and speed. Between planes it shows the weather, news
-headlines and a clock, or, in the optional Christmas mode, nine animated Christmas scenes (in Portuguese, with a countdown
+headlines and a clock, or, in the optional Christmas mode, thirteen animated Christmas scenes (in Portuguese, nine festive and four Catholic, with a countdown
 to 25 December). You set it up on a web page that the display serves itself on your home network, at
 `http://ledmatrix.local` (the default name; you can give each display its own). It has three parts: the [firmware](docs/glossary.md#firmware) on the display's
 [ESP32](docs/glossary.md#esp32) board, a small [service](docs/glossary.md#service) you run that fetches the flight,
@@ -24,7 +24,7 @@ weather and headline data, and the settings page (the [portal](docs/glossary.md#
 headline text is made-up example data. Airline logos are trademarks and are not part of this repository.*
 
 You can see every screen before you buy anything: open `preview/index.html`, from a copy of the repository, in any
-web browser. The picture book, [docs/screens.md](docs/screens.md), shows every screen, including the nine animated
+web browser. The picture book, [docs/screens.md](docs/screens.md), shows every screen, including the thirteen animated
 Christmas scenes, and says which one is on the panel when.
 
 ## What you need
@@ -103,7 +103,7 @@ the architecture page to build a display.
 | Document | What it covers |
 | --- | --- |
 | [README.md](README.md) | This page: what the project is, what you need, where to start, where to get help. |
-| [docs/screens.md](docs/screens.md) | Every screen the display can show, with pictures (and animations for the nine Christmas scenes): the layouts, how each is switched on, which one wins when several want the panel, and what panel protection does to each. |
+| [docs/screens.md](docs/screens.md) | Every screen the display can show, with pictures (and animations for the thirteen Christmas scenes): the layouts, how each is switched on, which one wins when several want the panel, and what panel protection does to each. |
 | [docs/architecture.md](docs/architecture.md) | Read it later, to understand the system: who talks to whom, how a plane gets from a radio signal to the panel, how the display proves who it is, how updates and rollback work, and why it is built this way. |
 | [docs/build.md](docs/build.md) | Build the firmware: the tools, the code, compiling, and what a good result looks like. This is all you need to build for a working display. |
 | [docs/development.md](docs/development.md) | For people who change the code or publish releases: tests, the margin check, release build and CI, signing keys, local image build and run. |
@@ -137,8 +137,8 @@ line and links to the issue that holds the detail. Wi-Fi passwords and keys are 
 ## Status and honesty
 
 This is a personal project that has been built and run on one board in one home. The current firmware version is
-1.1.0 (`arduino/ledmatrix/version.h`). Version 1.0.0 meant that everything this project set out to do was built, tested on the
-author's own display and documented, not that it has been tried in many homes (1.1.0 added the optional Christmas mode, see
+1.2.0 (`arduino/ledmatrix/version.h`). Version 1.0.0 meant that everything this project set out to do was built, tested on the
+author's own display and documented, not that it has been tried in many homes (1.1.0 added the optional Christmas mode and 1.2.0 four Catholic scenes to it, see
 [docs/screens.md](docs/screens.md)). Here is what that does and does not mean.
 
 **Verified on the author's own display on 25 November 2026** (one Matrix Portal S3 with one Waveshare panel):
