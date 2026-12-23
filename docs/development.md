@@ -61,19 +61,21 @@ python3 tools/build_web.py
 A good result, in well under a second:
 
 ```
-preview/index.html 40543 bytes; portal_page.h 108092 bytes
+preview/index.html 49960 bytes; portal_page.h 204339 bytes
 ```
 
 | Reads | Writes |
 | --- | --- |
 | `preview/index.template.html`, `portal/portal.template.html` | `preview/index.html` (a plain HTML file: open it by double-click, no web server needed) |
 | `shared/renderer.js`, `shared/fonts.json` (put in place of `__RENDERER__` and `__FONTS__`) | `arduino/ledmatrix/portal_page.h` (the portal page wrapped as a C++ header, so the firmware contains it) |
+| `shared/panel_strings.json`, `shared/panel_glyphs.json` (the panel's words in each language, and the accented letters the fonts lack) | `arduino/ledmatrix/panel_strings.h` (the same words and letters for the firmware) |
+| `portal/i18n/pt.json`, `portal/i18n/fr.json` (the portal's translations) | |
 | `shared/tz_zones.json` (put in place of `__TZ_TABLE__`) | |
 | `arduino/ledmatrix/editions.h` (the list of Google News editions, written as `<option>` elements in place of `__EDITION_OPTIONS__`) | |
 
-**Edit the templates and the files in `shared/`, never the two generated files.** After a change, run the script and commit the templates and the two generated files together.
+**Edit the templates and the files in `shared/`, never the three generated files.** After a change, run the script and commit the templates and the generated files together.
 
-**Why the generated files are committed.** The Arduino build only sees the sketch folder and cannot run Python, so `portal_page.h` has to be there already. That is also why a fresh clone builds with no extra step (the clone in build.md compiled without running this script).
+**Why the generated files are committed.** The Arduino build only sees the sketch folder and cannot run Python, so `portal_page.h` and `panel_strings.h` have to be there already. That is also why a fresh clone builds with no extra step (the clone in build.md compiled without running this script).
 
 **Check that the generated files are current.** Run the script on a clean checkout:
 
@@ -82,7 +84,7 @@ python3 tools/build_web.py
 git status --short
 ```
 
-A good result: `git status` prints nothing. If it lists `preview/index.html` or `portal_page.h`, a template was changed without regenerating, or a generated file was edited by hand. `python3 -I tools/test_editions_portal.py` makes the same check (it runs `build_web.py` on a copy of its inputs and compares with the committed files) and also checks the portal's list of editions against `editions.h`. The CI workflow does **not** run this script or that test, so the check is yours. A change that touches only `portal/` or `preview/` does not start the workflow either ([5.2](#52-when-it-runs)).
+A good result: `git status` prints nothing. If it lists `preview/index.html`, `portal_page.h` or `panel_strings.h`, a template was changed without regenerating, or a generated file was edited by hand. `python3 -I tools/test_editions_portal.py` makes the same check (it runs `build_web.py` on a copy of its inputs and compares with the committed files) and also checks the portal's list of editions against `editions.h`. The CI workflow does **not** run this script or that test, so the check is yours. A change that touches only `portal/` or `preview/` does not start the workflow either ([5.2](#52-when-it-runs)).
 
 Three more scripts regenerate files, rarely. `python3 -I tools/extract_fonts.py <folder of the Adafruit GFX library>` rewrites `shared/fonts.json` from the library (Tested in a fresh clone: it rewrote the file identically). `python3 -m pip install tzdata && python3 tools/make_tz.py` rewrites the time zone table `shared/tz_zones.json` (Not tested here). `tools/make_pt_outline.py` rewrites `service/pt_outline.go`, Portugal's outline, which the service uses to decide whether a position is answered by IPMA (inside the outline) or by Open-Meteo (outside). Download the Natural Earth countries file (public domain; its SHA-256 is written in the header of `pt_outline.go`), then run the script on it, giving the day you downloaded it (Tested: the download's SHA-256 matched the header and the script reproduced `service/pt_outline.go` byte for byte; the offline test is `test_make_pt_outline.py`):
 
@@ -92,7 +94,18 @@ shasum -a 256 ne_10m_admin_0_countries.zip
 python3 -I tools/make_pt_outline.py ne_10m_admin_0_countries.zip --fetched 2026-11-26
 ```
 
-The script writes `service/pt_outline.go` (`--out PATH` writes elsewhere). Use the 1:10m file named here and not a coarser one: the script's own notes say why. The other tools in `tools/`: `provision.py` and `burn_key/` give a board its identity ([install.md](install.md)); `make_logos.py` builds the private airline logo set ([hosting.md](hosting.md)). `make_screen_images.py` redraws the pictures in `docs/images/screens/` and `docs/images/christmas/` that [screens.md](screens.md) shows: the Christmas scenes from the firmware's own scene code compiled on your computer, the other screens from `preview/index.html` in headless Chrome (needs Pillow, numpy, a C++17 compiler and Chrome; run `python3 tools/make_screen_images.py` from the repository root after a change to a screen, and commit the pictures). `gen_signing_key.py`, `sign_manifest.py` and `make_test_manifests.py` (with `update_signing.py`, their shared code, which is not a program) are the update-signing tools of [5.8](#58-signing-keys-and-signing-a-release).
+The script writes `service/pt_outline.go` (`--out PATH` writes elsewhere). Use the 1:10m file named here and not a coarser one: the script's own notes say why. The other tools in `tools/`: `provision.py` and `burn_key/` give a board its identity ([install.md](install.md)); `make_logos.py` builds the private airline logo set ([hosting.md](hosting.md)). `make_screen_images.py` redraws the pictures in `docs/images/screens/` and `docs/images/christmas/` that [screens.md](screens.md) shows: the Christmas scenes from the firmware's own scene code compiled on your computer, the other screens from `preview/index.html` in headless Chrome (needs Pillow, numpy, a C++17 compiler and Chrome; run `python3 tools/make_screen_images.py` from the repository root after a change to a screen, and commit the pictures; `--lang en|pt|fr` picks the language). `gen_signing_key.py`, `sign_manifest.py` and `make_test_manifests.py` (with `update_signing.py`, their shared code, which is not a program) are the update-signing tools of [5.8](#58-signing-keys-and-signing-a-release).
+
+### 3.1 The texts in three languages
+
+| Where the words appear | Where they are kept |
+| --- | --- |
+| The panel, Christmas scenes included | `shared/panel_strings.json`: one key for each text, in `en`, `pt` and `fr` |
+| The portal | English in `portal/portal.template.html`; `portal/i18n/pt.json` and `fr.json` are keyed by that English text |
+| The setup page | `arduino/ledmatrix/setuppage.h` |
+| Sentences the display sends (problems, refusals) | English in the firmware; the portal translates them from the same two dictionaries |
+
+Portuguese is European Portuguese, French is the French of France. After any change run `python3 tools/build_web.py` and the tests. **If you change or add an English sentence**, in the page or in the firmware, add it to both dictionaries: `tools/test_portal_i18n.py` fails and names the sentence until you do. The build stops if a panel text is missing in a language or holds a letter that no font can draw, and `tools/check_margins.py` fails if a text does not fit the panel.
 
 ## 4. The tests
 
@@ -106,22 +119,24 @@ Tested on macOS on 26 Nov 2026. The same tests, with the same counts, also passe
 | `tools/test_provision.py` | `provision.py` against the shared known-answer vectors; no serial port is touched | Python 3.10+ | `python3 -I tools/test_provision.py` | `Ran 66 tests`, `OK` |
 | `tools/test_burn_key.py` | the one-off burn sketch's folder: same `partitions.csv`, dry run by default, every [eFuse](glossary.md#efuse) write guarded, no key printed | Python | `python3 -I tools/test_burn_key.py` | `Ran 12 tests`, `OK` |
 | `tools/test_editions_portal.py` | the portal's list of headline editions equals the one in `editions.h`; the committed generated web files are current; the portal's script sends and shows the setting | Python | `python3 -I tools/test_editions_portal.py` | `Ran 6 tests`, `OK` |
+| `tools/test_portal_i18n.py` | the portal's translations: no text of the page and no sentence of the firmware without its Portuguese and French, no unused entry, placeholders and links the same in each language | Python | `python3 -I tools/test_portal_i18n.py` | `Ran 18 tests`, `OK` |
 | `tools/test_make_pt_outline.py` | `make_pt_outline.py` (builds Portugal's outline for the weather service), offline, with a faked map file | Python | `python3 -I tools/test_make_pt_outline.py` | `Ran 22 tests`, `OK` |
 | `tools/test_deviceauth.cpp` | the board's request signing, against `shared/device-auth-vectors.json` | C++ compiler, ArduinoJson | see 4.3 | `1504 checks, 0 failed` |
 | `tools/test_problems.cpp` | the problem list, its plain-English text and the one-hour rule | C++ compiler | see 4.3 | `43172 checks, 0 failed` |
 | `tools/test_cycle.cpp` | which plane is shown: the one-shot queue and cycle mode | C++ compiler | see 4.3 | `2088 checks, 0 failed` |
 | `tools/test_protect.cpp` | panel protection: dimming, pixel drift, night blanking | C++ compiler | see 4.3 | `23 of 23 cases passed` |
-| `tools/test_xmas.cpp` | the Christmas scenes: every scene draws, the same time gives the same picture, the schedule, the days to Christmas | C++ compiler | see 4.3 | `207 checks, 0 failed` |
-| `tools/test_otalogic.cpp` | firmware update logic: versions, the manifest rules, the code and its throttle, probation (the boot counter, kept in flash); with an image path it also checks that image | C++ compiler, ArduinoJson | see 4.3 | `147616 checks, 0 failed` |
+| `tools/test_xmas.cpp` | the Christmas scenes: every scene draws, the same time gives the same picture, the schedule, the days to Christmas, every text fits in each language | C++ compiler | see 4.3 | `26845 checks, 0 failed` |
+| `tools/test_otalogic.cpp` | firmware update logic: versions, the manifest rules, the code and its throttle, probation (the boot counter, kept in flash); with an image path it also checks that image | C++ compiler, ArduinoJson | see 4.3 | `147660 checks, 0 failed` |
 | `tools/test_devicename.cpp` | the display name: the rules for a name, how a name is tidied (capitals become lower case) and the plain sentences for a refused name | C++ compiler | see 4.3 | `1637 checks, 0 failed` |
-| `tools/test_setuppage.cpp` | the setup page's Wi-Fi form: the list ends with "Other network...", the box for a typed name belongs to that entry only, a typed value never replaces a network picked from the list, names are escaped | C++ compiler | see 4.3 | `45 checks, 0 failed` |
+| `tools/test_setuppage.cpp` | the setup page's Wi-Fi form: the list ends with "Other network...", the box for a typed name belongs to that entry only, a typed value never replaces a network picked from the list, names are escaped; every page in all three languages | C++ compiler | see 4.3 | `700 checks, 0 failed` |
+| `tools/test_lang.cpp` | the language codes, the `Accept-Language` header (order, q values, hostile input) and which language the setup page speaks | C++ compiler | see 4.3 | `105 checks, 0 failed` |
 | `tools/test_webguard.cpp` | the portal's protection: the Host check on every request, the Origin and Referer check on every request that changes something, the display's own names, the reason codes | C++ compiler | see 4.3 | `843 checks, 0 failed` |
 | `tools/test_swapstore.cpp` | the pattern the settings use so that saving to flash never delays a picture: a reader never sees a half-applied value (runs threads) | C++ compiler, `-pthread` | see 4.3 | `all swapstore checks passed` |
 | `tools/test_editions.cpp` | the list of Google News editions in `editions.h` | C++ compiler | see 4.3 | `6 of 6 cases passed` |
 | `tools/test_updatesig.cpp` | the signed firmware manifest on the board's side: the manifest rules, the canonical bytes, the key ids, the order of the checks and the policy, against `shared/manifest-signing-vectors.json`. The portable variant uses a stand-in for the cryptography; the mbedTLS variant runs the board's own verifier | C++ compiler, ArduinoJson; the second variant also mbedTLS 3 | see 4.3 | `595 checks, 0 failed` (portable), `691 checks, 0 failed` (mbedTLS) |
-| `tools/check_margins.py` | the margin rule on every screen (the problem message and the Connected and setup screens are drawn with display names up to 24 characters), and that the board and the preview draw the same pixels | C++ compiler, GFX library, Chrome | see 4.4 | `OK: column 63 and row 31 stay black` |
+| `tools/check_margins.py` | the margin rule on every screen (the problem message and the Connected and setup screens are drawn with display names up to 24 characters), in three languages, with no fixed text cut, and that the board and the preview draw the same pixels | C++ compiler, GFX library, Chrome | see 4.4 | `OK: column 63 and row 31 stay black` |
 
-CI runs the Go tests (with `go vet`), all six Python tests, all the C++ host tests in their portable form, and the firmware compile (read from `.github/workflows/service.yml`). It does **not** run `check_margins.py` (it needs Chrome), and it does **not** run the mbedTLS variant of `test_updatesig`: that needs a host mbedTLS 3.6, and the CI machine's is older. Run both by hand on your computer before you push a change that touches the update code or the screens.
+CI runs the Go tests (with `go vet`), all seven Python tests, all the C++ host tests in their portable form, and the firmware compile (read from `.github/workflows/service.yml`). It does **not** run `check_margins.py` (it needs Chrome), and it does **not** run the mbedTLS variant of `test_updatesig`: that needs a host mbedTLS 3.6, and the CI machine's is older. Run both by hand on your computer before you push a change that touches the update code or the screens.
 
 ### 4.1 The Go service tests
 
@@ -164,6 +179,7 @@ python3 -I tools/test_provision.py
 python3 -I tools/test_burn_key.py
 python3 -I tools/test_make_pt_outline.py
 python3 -I tools/test_editions_portal.py
+python3 -I tools/test_portal_i18n.py
 ```
 
 `-I` runs Python in isolated mode: it ignores your environment variables and the current folder, so the run does not depend on your setup (CI uses it too). A good result for each is a row of dots, then:
@@ -174,11 +190,11 @@ Ran 69 tests in 1.633s
 OK
 ```
 
-(88 tests in 27 s for `test_sign_manifest.py`, 66 in 6 s, 12 in 0.1 s, 22 in 0.01 s and 6 in 0.1 s for the others.) A failure ends with `FAILED (failures=1)` or `(errors=1)` and a Traceback above it.
+(88 tests in 27 s for `test_sign_manifest.py`, 66 in 6 s, 12 in 0.1 s, 22 in 0.01 s, 6 in 0.1 s and 18 in 0.7 s for the others.) A failure ends with `FAILED (failures=1)` or `(errors=1)` and a Traceback above it.
 
 ### 4.3 The C++ host tests
 
-A **host test** compiles part of the firmware's own code as an ordinary program for your computer and runs it. The code under test is the plain logic in the header files, so no board is needed. Two tests include the ArduinoJson library installed in build.md; the first lines below find it. Run all ten (each compiles in 1 to 2 seconds):
+A **host test** compiles part of the firmware's own code as an ordinary program for your computer and runs it. The code under test is the plain logic in the header files, so no board is needed. Two tests include the ArduinoJson library installed in build.md; the first lines below find it. Run them all (each compiles in 1 to 2 seconds):
 
 ```
 OUT="$(mktemp -d)"
@@ -192,6 +208,7 @@ c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix -I"$JSON" tools/test_otalogic.c
 c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_devicename.cpp -o "$OUT/test_devicename" && "$OUT/test_devicename"
 c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_setuppage.cpp -o "$OUT/test_setuppage" && "$OUT/test_setuppage"
 c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_webguard.cpp -o "$OUT/test_webguard" && "$OUT/test_webguard"
+c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_lang.cpp -o "$OUT/test_lang" && "$OUT/test_lang"
 c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_swapstore.cpp -o "$OUT/test_swapstore" -pthread && "$OUT/test_swapstore"
 c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_editions.cpp -o "$OUT/test_editions" && "$OUT/test_editions"
 c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix -I"$JSON" tools/test_updatesig.cpp -o "$OUT/test_updatesig" && "$OUT/test_updatesig" shared/manifest-signing-vectors.json
@@ -199,14 +216,14 @@ c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix -I"$JSON" tools/test_updatesig.
 
 `-std=c++17` is the language version, `-Wall -Wextra` turn on warnings (the compile should print none), `-I<folder>` says where header files are, `-o` names the program that is made, `-pthread` links the thread support that `test_swapstore` needs (the test's own header asks for it on Linux; on the Mac it also built and passed without the flag), and `mktemp -d` makes an empty temporary folder so nothing lands in the repository.
 
-A good result: each test prints section names and a last line (look at the last line): `1504 checks, 0 failed`, `43172 checks, 0 failed`, `2088 checks, 0 failed`, `23 of 23 cases passed`, `147616 checks, 0 failed`, `1637 checks, 0 failed`, `843 checks, 0 failed`, `all swapstore checks passed`, `6 of 6 cases passed` and `595 checks, 0 failed`. A failing check prints its line number and the check itself, then a count, and the program exits with status 1 (so `&&` chains stop and CI fails):
+A good result: each test prints section names and a last line (look at the last line): `1504 checks, 0 failed`, `43172 checks, 0 failed`, `2088 checks, 0 failed`, `23 of 23 cases passed`, `26845 checks, 0 failed`, `147660 checks, 0 failed`, `1637 checks, 0 failed`, `700 checks, 0 failed`, `843 checks, 0 failed`, `105 checks, 0 failed`, `all swapstore checks passed`, `6 of 6 cases passed` and `595 checks, 0 failed`. A failing check prints its line number and the check itself, then a count, and the program exits with status 1 (so `&&` chains stop and CI fails):
 
 ```
     FAIL line 1865: strcmp(sc.text(), FIRMWARE_VERSION) == 0
 147620 checks, 1 failed
 ```
 
-All ten also passed on Linux in the CI run of 26 Nov 2026 with exactly these counts (`test_swapstore` built with `-pthread` there, `test_updatesig` in its portable form).
+The tests that existed then also passed on Linux in the CI run of 26 Nov 2026, with the counts of that day (`test_swapstore` built with `-pthread` there, `test_updatesig` in its portable form).
 
 `test_otalogic` can also check a real build. Give it the firmware image as its one argument:
 
@@ -261,7 +278,7 @@ Preview and portal renderer (shared/renderer.js, headless Chrome):
   ...
   Update code         403 pictures, lit up to column 61 and row 31: ok (may use column 63 and row 31)
   ...
-  same pixels as the board on the 841 example and made-up screens: yes
+  same pixels as the board on the 1043 example and made-up screens: yes
 OK: column 63 and row 31 stay black
 ```
 
@@ -336,7 +353,7 @@ On GitHub: **Actions**, then **ledmatrix-api image**, then the run. A green tick
 | Step | What it does | If it is red |
 | --- | --- | --- |
 | Test | `go vet` and `go test` for `service/` | a service test failed: the failing test's name is printed |
-| Python tests | the six `python3 -I tools/test_*.py` of [4.2](#42-the-python-tests) | same |
+| Python tests | the seven `python3 -I tools/test_*.py` of [4.2](#42-the-python-tests) | same |
 | Arduino settings, Cache | sets the folders and restores the cache | rare; re-run the job |
 | Install arduino-cli | downloads 1.6.0 and checks its [SHA-256](glossary.md#sha-256) | the download failed or the file changed: re-run; if it fails again, check the pinned checksum in the workflow |
 | Install the esp32 core and the libraries | the commands of build.md | a pin no longer exists: fix the version in the workflow's `env:` block |

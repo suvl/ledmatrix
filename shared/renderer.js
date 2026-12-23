@@ -1,4 +1,10 @@
 const FONTS = __FONTS__;
+// The panel's texts, {en: {key: text}, pt: ..., fr: ...}, and its letters beyond ASCII: glyphs {char: 5 columns}
+// for the 6x8 font, small {char: [w, h, advance, x offset, y offset, rows]} for the 4x6 font (shared/panel_strings.json and panel_glyphs.json).
+const PANEL = __PANEL_STRINGS__;
+// The panel's text for a key, in the language of state.lang (the firmware's panelstr::get).
+const accented = s => [...s].some(ch => ch.charCodeAt(0) > 127);  // such a text also uses the row above the 4x6 letters
+function tr(key) { return (PANEL.texts[state.lang] || PANEL.texts.en)[key]; }
 const W = 64, H = 32, S = 8;
 
 /* ---------- framebuffer and fonts ---------- */
@@ -19,13 +25,13 @@ function glcdCode(ch) { return ch === '°' ? 248 : ch.charCodeAt(0) & 255; }
 function w6(s, size) { return s.length * 6 * (size || 1); }
 // Pixel width of a 4x6 string, as the panel's ttWidth(): every glyph's advance, minus the empty column after the last glyph
 // (a trailing degree ring keeps its gap there, like the panel).
-function wTT(s) { let w = 0; for (const ch of s) { const g = FONTS.tt.glyphs[ch.charCodeAt(0)]; w += g ? g[3] : 4; } return s.length && s[s.length - 1] !== '°' ? w - 1 : w; }
+function wTT(s) { let w = 0; for (const ch of s) { const own = PANEL.small[ch], g = FONTS.tt.glyphs[ch.charCodeAt(0)]; w += own ? own[2] : g ? g[3] : 4; } return s.length && s[s.length - 1] !== '°' ? w - 1 : w; }
 function drawGlcd(fb, x, y, s, c, size) {
   size = size || 1;
   for (const ch of s) {
-    const code = glcdCode(ch);
+    const code = glcdCode(ch), own = PANEL.glyphs[ch];  // letters beyond ASCII come from the table the firmware uses too
     for (let col = 0; col < 5; col++) {
-      const b = FONTS.glcd[code * 5 + col];
+      const b = own ? own[col] : FONTS.glcd[code * 5 + col];
       for (let row = 0; row < 8; row++) if (b & (1 << row)) fb.fill(x + col * size, y + row * size, size, size, c);
     }
     x += 6 * size;
@@ -33,7 +39,12 @@ function drawGlcd(fb, x, y, s, c, size) {
 }
 function drawTT(fb, x, base, s, c) {
   for (const ch of s) {
-    const g = FONTS.tt.glyphs[ch.charCodeAt(0)];
+    const own = PANEL.small[ch], g = FONTS.tt.glyphs[ch.charCodeAt(0)];
+    if (own) {
+      const [w, h, adv, xo, yo, rows] = own;
+      for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) if (rows[yy] & (0x80 >> xx)) fb.px(x + xo + xx, base + yo + yy, c);
+      x += adv; continue;
+    }
     if (!g) { x += 4; continue; }
     const [off, w, h, adv, xo, yo] = g; let bit = 0;
     for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
@@ -122,10 +133,10 @@ const FLIGHTS = [
   { chip: 'United · GUA-LAX', air: 'United', route: 'GUA-LAX', type: '737 MAX 8', from: 'Guatemala Aurora', to: 'Los Angeles Intl', alt: '9812ft', spd: '367mph', trk: '279°', vr: '-7ft/s', logo: 'orb' },
   { chip: 'Pan Am · JFK>SEA', air: 'PAN AM', route: 'JFK>SEA', type: 'B787-8', from: 'John F Kennedy Intl', to: 'Seattle Tacoma Intl', alt: '12240ft', spd: '380mph', trk: '301°', vr: '+9ft/s', logo: 'globe' },
 ];
-// Example weather the three weather layouts show (same values as the panel's demo weather).
-const WX = { loc: 'HOME', temp: '18', text: 'Partly cloudy', line: 'H21 L12 10%', icon: 'part', cols: [['21h', 'part', '18'], ['00h', 'sun', '21'], ['03h', 'rain', '15']] };
-const HEADLINES = ['City council approves new tram line for the riverside', 'Local bakery wins national bread award', 'Heavy rain expected across the north tonight'];
-const state = { flight: 0, style: 'dots', bright: 1, paused: false };
+// Example weather the three weather layouts show (same values as the panel's demo weather). loc null is the example place, '' is no place.
+const WX = { loc: null, temp: '18', hi: '21', lo: '12', pop: '10', icon: 'part', cols: [['21h', 'part', '18'], ['00h', 'sun', '21'], ['03h', 'rain', '15']] };
+const headline = i => tr('news_' + (i % 3 + 1));  // the example headlines
+const state = { lang: 'en', flight: 0, style: 'dots', bright: 1, paused: false };
 // The display name (the Display name setting, up to 24 characters of a-z, 0-9 and hyphens): the display is reached at <name>.local and its
 // setup Wi-Fi has the same name. The Connected screen and the problem message show "<name>.local" (screens.cpp portalHost): a long one is
 // cut by TT() like any text. The setup screen shows the name as the network name (screens.cpp setupScreen).
@@ -147,7 +158,9 @@ const flightB = (fb, t, ctx) => {
   T6(fb, ctx, 19, 1, f.air, WHITE, 44);
   T6(fb, ctx, 19, 9, f.route, CYAN, 44);
   TT(fb, ctx, 1, 23, f.type, AMBER, 62);
-  TT(fb, ctx, 1, 30, 'to ' + f.to, GREY, 62);
+  // Portuguese and French leave "para" / "vers" out when the line does not fit with it, so the place gets all of it (screens.cpp flightB).
+  const line = tr('flight_to') + ' ' + f.to;
+  TT(fb, ctx, 1, 30, state.lang === 'en' || wTT(line) <= 62 ? line : f.to, GREY, 62);
 };
 const flightC = (fb, t, ctx) => {
   const f = FLIGHTS[state.flight];
@@ -157,17 +170,26 @@ const flightC = (fb, t, ctx) => {
   TT(fb, ctx, 2, 26, f.alt + ' ' + f.spd, GREY, 60);
   TT(fb, ctx, 2, 31, f.trk + ' ' + f.vr, GREY, 60);
 };
+const wxText = () => tr('wx_' + WX.icon);
+// High, low and chance of rain. Labels that do not fit next to very cold values and 100 % make way for plain "high/low".
+const wxLine = () => {
+  const pop = WX.pop === '' ? '' : ' ' + WX.pop + '%', line = tr('wx_high') + WX.hi + ' ' + tr('wx_low') + WX.lo + pop;
+  return wTT(line) <= 60 ? line : WX.hi + '/' + WX.lo + pop;
+};
 const wxA = (fb, t, ctx) => {
   wxIcon(fb, 1, 2, WX.icon, 16);
-  T6(fb, ctx, WX.temp.length === 1 ? 27 : 21, 3, WX.temp, WHITE, 26, 2); drawGlcd(fb, 45, 3, '°', WHITE, 1); drawGlcd(fb, 51, 3, 'C', WHITE, 1);
-  TT(fb, ctx, 2, 25, WX.text, AMBER, 60);
-  TT(fb, ctx, 2, 31, WX.line, GREY, 60);
+  // -10 and colder: three characters of 12 px do not fit beside the icon, so the minus is a short bar and the rest moves 3 px right.
+  const cold = /^-..$/.test(WX.temp), temp = cold ? WX.temp.slice(1) : WX.temp, shift = cold ? 3 : 0;
+  if (cold) fb.fill(18, 9, 4, 2, WHITE);
+  T6(fb, ctx, (temp.length === 1 ? 27 : 21) + shift, 3, temp, WHITE, 26, 2); drawGlcd(fb, 45 + shift, 3, '°', WHITE, 1); drawGlcd(fb, 51 + shift, 3, 'C', WHITE, 1);
+  TT(fb, ctx, 2, 25, wxText(), AMBER, 60);
+  TT(fb, ctx, 2, 31, wxLine(), GREY, 60);
 };
 const wxB = (fb, t, ctx) => {
   const big = WX.temp + '°C';
-  TT(fb, ctx, 2, 7, (WX.loc || 'WEATHER').toUpperCase(), AMBER, 60);
-  T6(fb, ctx, centerX(w6(big, 2)), 10, big, WHITE, 62, 2);
-  TT(fb, ctx, centerX(wTT(WX.text)), 30, WX.text, GREY, 62);  // baseline 30: a 'y' descender reaches the baseline row, row 31 stays black
+  TT(fb, ctx, 2, 7, WX.loc === null ? tr('wx_home') : (WX.loc || tr('wx_weather')).toUpperCase(), AMBER, 60);
+  T6(fb, ctx, centerX(w6(big, 2)), accented(wxText()) ? 9 : 10, big, WHITE, 62, 2);
+  TT(fb, ctx, centerX(wTT(wxText())), 30, wxText(), GREY, 62);  // baseline 30: a 'y' descender reaches the baseline row, row 31 stays black
 };
 const wxC = (fb, t, ctx) => {
   WX.cols.forEach(([lab, ic, tmp], i) => {
@@ -178,16 +200,16 @@ const wxC = (fb, t, ctx) => {
   });
 };
 const newsA = (fb, t, ctx) => {
-  const h = HEADLINES[Math.floor(t / 14) % HEADLINES.length];
-  fb.fill(0, 0, W, 8, [0, 40, 90]); TT(fb, ctx, 2, 6, 'NEWS', WHITE, 60);
+  const h = headline(Math.floor(t / 14));
+  fb.fill(0, 0, W, 8, [0, 40, 90]); TT(fb, ctx, 2, 6, tr('news'), WHITE, 60);
   const wpx = w6(h, 1), x = W - ((t % 14) / 14) * (W + wpx);
   drawGlcd(fb, Math.round(x), 16, h, AMBER, 1);
   fb.fill(0, 0, 1, H, [0, 0, 0]);
 };
 const wrap = (s, maxChars) => { const out = []; let cur = ''; s.split(' ').forEach(w => { if ((cur + ' ' + w).trim().length > maxChars) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); out.push(cur); return out; };
 const newsB = (fb, t, ctx) => {
-  const h = HEADLINES[Math.floor(t / 4) % HEADLINES.length];
-  TT(fb, ctx, 2, 6, 'NEWS', BLUE, 60);
+  const h = headline(Math.floor(t / 4));
+  TT(fb, ctx, 2, 6, tr('news'), BLUE, 60);
   wrap(h, 15).slice(0, 4).forEach((l, i) => TT(fb, ctx, 2, 13 + i * 6, l, WHITE, 62));
 };
 const idleA = (fb, t, ctx) => {
@@ -195,11 +217,12 @@ const idleA = (fb, t, ctx) => {
   const colon = Math.floor(t * 2) % 2 === 0 ? ':' : ' ';
   const s = hh + colon + mm;
   T6(fb, ctx, centerX(w6(s, 2)), 4, s, WHITE, 64, 2);
-  const date = d.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).replace(',', '').toUpperCase();
+  const day = String(d.getDate()).padStart(state.lang === 'en' ? 2 : 1, '0');  // Portuguese and French write 5 NOV, not 05 NOV
+  const date = tr('day_' + d.getDay()) + ' ' + day + ' ' + tr('month_' + d.getMonth());
   TT(fb, ctx, centerX(wTT(date)), 29, date, GREY, 62);
 };
 const idleB = (fb, t, ctx) => {
-  TT(fb, ctx, centerX(wTT('NO FLIGHTS')), 6, 'NO FLIGHTS', GREY, 62);
+  TT(fb, ctx, centerX(wTT(tr('draft_no_flights'))), 6, tr('draft_no_flights'), GREY, 62);
   const cx = 31.5, cy = 20, R = 10, ang = (t * 1.4) % (Math.PI * 2);
   for (let a = 0; a < 40; a++) { const aa = ang - a * 0.05, br = Math.max(0, 1 - a / 40); for (let r = 1; r <= R; r++) fb.px(cx + Math.cos(aa) * r, cy + Math.sin(aa) * r, [0, 120 * br, 40 * br]); }
   for (let a = 0; a < 40; a++) fb.px(cx + Math.cos(a / 40 * 6.283) * R, cy + Math.sin(a / 40 * 6.283) * R, [20, 60, 30]);
@@ -209,10 +232,10 @@ const idleC = (fb, t) => {
   for (let i = 0; i < 3; i++) { const v = 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.5 - i * 0.9)); fb.fill(24 + i * 8, 15, 3, 3, [255 * v, 176 * v, 0]); }
 };
 const setupA = (fb, t, ctx) => {
-  TT(fb, ctx, 2, 6, 'SETUP MODE', AMBER, 62);
+  TT(fb, ctx, 2, 6, tr('draft_setup'), AMBER, 62);
   TT(fb, ctx, 2, 14, 'WIFI ' + DEVICE.name, WHITE, 62);
-  TT(fb, ctx, 2, 21, 'PASS 7K3PQ9XM', WHITE, 62);
-  TT(fb, ctx, 2, 28, 'OPEN 192.168.4.1', CYAN, 62);
+  TT(fb, ctx, 2, 21, tr('draft_pass') + ' 7K3PQ9XM', WHITE, 62);
+  TT(fb, ctx, 2, 28, tr('draft_open') + ' 192.168.4.1', CYAN, 62);
 };
 // The layout in use (screens.cpp setupScreen). A network name of up to 10 characters is drawn big; a longer one in the 4x6 font on up to two
 // lines of 15 characters, so the whole name (up to 24) can be read, and the rest moves down a little.
@@ -220,13 +243,13 @@ const setupB = (fb, t, ctx) => {
   const ssid = DEVICE.name;
   if (ssid.length <= 10) {
     T6(fb, ctx, 2, 0, ssid, AMBER, 62);
-    TT(fb, ctx, 2, 14, 'WIFI PASSWORD', GREY, 62);
+    TT(fb, ctx, 2, 14, tr('setup_password'), GREY, 62);
     T6(fb, ctx, 2, 16, '7K3PQ9XM', WHITE, 62);
     TT(fb, ctx, 2, 30, '192.168.4.1', CYAN, 62);
   } else {
     TT(fb, ctx, 2, 5, ssid.slice(0, 15), AMBER, 62);
     if (ssid.length > 15) TT(fb, ctx, 2, 11, ssid.slice(15, 30), AMBER, 62);
-    TT(fb, ctx, 2, 18, 'WIFI PASSWORD', GREY, 62);
+    TT(fb, ctx, 2, 18, tr('setup_password'), GREY, 62);
     T6(fb, ctx, 2, 19, '7K3PQ9XM', WHITE, 62);
     TT(fb, ctx, 2, 31, '192.168.4.1', CYAN, 62);
   }
@@ -234,50 +257,59 @@ const setupB = (fb, t, ctx) => {
 const boot = (fb, t, ctx) => {
   T6(fb, ctx, centerX(w6('ledmatrix', 1)), 7, 'ledmatrix', WHITE, 62);
   const dots = '.'.repeat(1 + Math.floor(t * 2) % 3);
-  TT(fb, ctx, 14, 24, 'connecting' + dots, GREY, 50);
+  TT(fb, ctx, centerX(wTT(tr('connecting'))) + 1, 24, tr('connecting') + dots, GREY, 50);
 };
 const connected = (fb, t, ctx) => {
-  TT(fb, ctx, 2, 8, 'WIFI OK', GREEN, 60); TT(fb, ctx, 2, 16, '192.168.1.100', WHITE, 62); TT(fb, ctx, 2, 24, portalHost(), CYAN, 62);
+  TT(fb, ctx, 2, 8, tr('wifi_ok'), GREEN, 60); TT(fb, ctx, 2, 16, '192.168.1.100', WHITE, 62); TT(fb, ctx, 2, 24, portalHost(), CYAN, 62);
 };
 // The message that points to the portal after an hour of failure (screens.cpp problemScreen). Named problemMsg because the
 // portal page shares this scope and lists problems of its own.
 const problemMsg = (fb, t, ctx) => {
-  T6(fb, ctx, 2, 1, 'PROBLEM', AMBER, 62);
-  TT(fb, ctx, 2, 15, 'Data is failing', WHITE, 60);
-  TT(fb, ctx, 2, 22, 'See the portal:', GREY, 60);
+  T6(fb, ctx, 2, 1, tr('problem_1'), AMBER, 62);
+  TT(fb, ctx, 2, 15, tr('problem_2'), WHITE, 60);
+  TT(fb, ctx, 2, 22, tr('problem_3'), GREY, 60);
   TT(fb, ctx, 2, 29, portalHost(), CYAN, 60);
 };
 // The two firmware-update screens (screens.cpp updateCodeScreen and updateProgressScreen). They are drawn instead of the normal
 // screens, never dimmed or drifted, so they may use column 63 and row 31 (the countdown bar uses row 31). UPD is the panel's
 // UpdateView, with an example in it: a code with 150 s left, then a download of 0.10.1 at 42 %.
-const UPD = { code: '012345', secondsLeft: 150, version: '0.10.1', percent: 42, line: 'Downloading' };
+const UPD = { code: '012345', secondsLeft: 150, version: '0.10.1', percent: 42, line: 'upd_downloading' };  // line: the key of a text
 const UPDATE_CODE_SECONDS = 180;  // how long a code is valid: the countdown bar's full length
 const clampN = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+// The title of both screens: in the 6x8 font when it has at most 6 letters, else in the 4x6 font. Returns whether it is small.
+const updateTitle = (fb, ctx) => {
+  const s = tr('upd_title'), small = s.length > 6;
+  if (small) TT(fb, ctx, 2, 6, s, AMBER, 44); else T6(fb, ctx, 2, 0, s, AMBER, 36);
+  return small;
+};
 const updateCode = (fb, t, ctx) => {
-  T6(fb, ctx, 2, 0, 'UPDATE', AMBER, 36);
+  updateTitle(fb, ctx);
   const left = clampN(UPD.secondsLeft, 0, 5999), clockText = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
   TT(fb, ctx, 62 - wTT(clockText), 6, clockText, left <= 30 ? RED : GREY, 30);  // m:ss, its last pixel in column 61
   const a = UPD.code.slice(0, 3), b = UPD.code.slice(3), gap = b.length ? 6 : 0;  // six digits: two groups of three
   const wa = wTTn(a, 2), x0 = centerX(wa + gap + (b.length ? wTTn(b, 2) : 0));
   drawTTn(fb, x0, 19, a, WHITE, 2);
   if (b.length) drawTTn(fb, x0 + wa + gap, 19, b, WHITE, 2);
-  TT(fb, ctx, centerX(wTT('Type it in portal')), 27, 'Type it in portal', GREY, 62);
+  TT(fb, ctx, centerX(wTT(tr('upd_type'))), 27, tr('upd_type'), GREY, 62);
   fb.fill(2, H - 1, 60, 1, [40, 40, 50]);
   const fill = Math.floor(clampN(left, 0, UPDATE_CODE_SECONDS) * 60 / UPDATE_CODE_SECONDS);
   if (fill > 0) fb.fill(2, H - 1, fill, 1, left <= 30 ? RED : AMBER);
 };
 const updateProgress = (fb, t, ctx) => {
-  T6(fb, ctx, 2, 0, 'UPDATE', AMBER, 36);
-  const pct = clampN(UPD.percent, 0, 100), p = pct + '%';
-  T6(fb, ctx, 63 - p.length * 6, 0, p, WHITE, 26);  // right-aligned: its last pixel in column 61
+  const pct = clampN(UPD.percent, 0, 100), p = pct + '%', line = tr(UPD.line);
+  if (updateTitle(fb, ctx)) TT(fb, ctx, 62 - wTT(p), 6, p, WHITE, 16);  // right-aligned: its last pixel in column 61
+  else T6(fb, ctx, 63 - p.length * 6, 0, p, WHITE, 26);
   let barY;
-  if (UPD.version) { T6(fb, ctx, 2, 9, 'v' + UPD.version, WHITE, 60); TT(fb, ctx, 2, 30, UPD.line, CYAN, 60); barY = 18; }
-  else { T6(fb, ctx, 2, 10, UPD.line, WHITE, 60); barY = 20; }  // an uploaded file of unknown version: the status word takes the number's place
+  if (UPD.version) { T6(fb, ctx, 2, 9, 'v' + UPD.version, WHITE, 60); TT(fb, ctx, 2, accented(line) ? 31 : 30, line, CYAN, 60); barY = 18; }
+  else {  // an uploaded file of unknown version: the status word takes the number's place, in the small font when it is long
+    if (line.length <= 10) T6(fb, ctx, 2, 10, line, WHITE, 60); else TT(fb, ctx, 2, 16, line, WHITE, 60);
+    barY = 20;
+  }
   fb.rect(2, barY, 60, 6, GREY);
   const fill = Math.floor(pct * 58 / 100);
   if (fill > 0) fb.fill(3, barY + 1, fill, 4, GREEN);
 };
 const nowifi = (fb, t, ctx) => {
   for (let i = 0; i < 12; i++) { fb.px(3 + i, 9 + i, RED); fb.px(14 - i, 9 + i, RED); fb.px(4 + i, 9 + i, RED); fb.px(13 - i, 9 + i, RED); }
-  TT(fb, ctx, 20, 10, 'NO WIFI', RED, 44); TT(fb, ctx, 20, 17, 'hold UP 5s', WHITE, 44); TT(fb, ctx, 20, 24, 'to set up', GREY, 44);
+  TT(fb, ctx, 20, 10, tr('nowifi_1'), RED, 44); TT(fb, ctx, 20, 17, tr('nowifi_2'), WHITE, 44); TT(fb, ctx, 20, 24, tr('nowifi_3'), GREY, 44);
 };

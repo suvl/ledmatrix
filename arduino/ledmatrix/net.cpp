@@ -7,6 +7,7 @@
 #include <esp_random.h>
 #include <esp_timer.h>
 
+#include <string>
 #include <vector>
 
 #include "identity.h"
@@ -39,34 +40,11 @@ void setState(NetState s) {
   xSemaphoreGive(lockHandle);
 }
 
-String htmlEscape(const String &s) {
-  String o;
-  for (size_t i = 0; i < s.length(); i++) {
-    char c = s[i];
-    switch (c) {
-      case '&': o += "&amp;"; break;
-      case '<': o += "&lt;"; break;
-      case '>': o += "&gt;"; break;
-      case '"': o += "&quot;"; break;
-      case '\'': o += "&#39;"; break;
-      default: o += c;
-    }
-  }
-  return o;
+// The pages the display serves itself (setuppage.h). They are UTF-8: said in the header as well as in the page.
+void sendPage(int status, const std::string &html) {
+  server.sendHeader("Cache-Control", "no-store");  // the same address answers in different languages
+  server.send(status, "text/html; charset=utf-8", html.c_str());
 }
-
-String pageStart(const char *title) {
-  String h = F("<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>");
-  h += title;
-  h += F("</title><style>body{font-family:system-ui,sans-serif;background:#0d0f12;color:#e6e8ec;margin:0;padding:20px}"
-         "main{max-width:420px;margin:0 auto}h1{font-size:22px;margin:0 0 4px}p{color:#8d96a3}"
-         "label{display:block;margin:16px 0 4px;font-size:14px;color:#8d96a3}"
-         "input,select,button{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:8px;border:1px solid #232830;background:#14171c;color:#e6e8ec}"
-         "button{background:#ffb000;color:#1a1300;border:0;font-weight:600;margin-top:20px;cursor:pointer}"
-         "code{background:#14171c;padding:2px 6px;border-radius:4px}</style></head><body><main>");
-  return h;
-}
-const char *const PAGE_END = "</main></body></html>";
 
 // ---- setup mode ------------------------------------------------------------------------------------------
 struct NetItem {
@@ -102,13 +80,11 @@ String randomPassword() {
   return p;
 }
 
-String setupForm(const std::vector<NetItem> &nets, const String &error) {
-  std::vector<std::string> ssids;
-  for (auto &n : nets) ssids.push_back(n.ssid.c_str());
-  String h = pageStart("ledmatrix setup");
-  h += setuppage::body(ssids, error.c_str()).c_str();
-  h += PAGE_END;
-  return h;
+// The language of the setup page for the request being answered (the order of the choices is lang::pageLanguage).
+lang::Id setupLanguage() {
+  const Settings s = settings::getSaved();
+  String query = server.arg("lang"), accept = server.header("Accept-Language");
+  return lang::pageLanguage(query.c_str(), s.languageChosen, s.language, accept.c_str(), accept.length());
 }
 
 [[noreturn]] void runSetup() {
@@ -116,7 +92,8 @@ String setupForm(const std::vector<NetItem> &nets, const String &error) {
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
   vTaskDelay(pdMS_TO_TICKS(100));
-  std::vector<NetItem> nets = scanNetworks();
+  std::vector<std::string> ssids;  // scanned once: switching the page's language shows the same list again
+  for (auto &n : scanNetworks()) ssids.push_back(n.ssid.c_str());
 
   String pass = randomPassword();
   WiFi.mode(WIFI_AP);
@@ -132,24 +109,24 @@ String setupForm(const std::vector<NetItem> &nets, const String &error) {
   xSemaphoreGive(lockHandle);
   Serial.printf("SETUP network \"%s\" password %s at %s\n", deviceName, pass.c_str(), ip.toString().c_str());
 
-  server.on("/", HTTP_GET, [nets]() { server.send(200, "text/html", setupForm(nets, "")); });
-  server.on("/save", HTTP_POST, [nets]() {
+  server.on("/", HTTP_GET, [ssids]() { sendPage(200, setuppage::setupPage(setupLanguage(), ssids, false)); });
+  server.on("/save", HTTP_POST, [ssids]() {
+    const lang::Id language = setupLanguage();  // the form carries the page's language in "lang"
     // The typed name counts only when "Other network..." was chosen (setuppage.h): a stray value in that box never replaces a network
     // picked from the list.
     String ssid = setuppage::chooseSsid(server.arg("ssid").c_str(), server.arg("manual").c_str()).c_str();
     String pw = server.arg("pass");
     if (ssid.length() == 0 || ssid.length() > setuppage::MAX_SSID || pw.length() > setuppage::MAX_PASS) {
-      server.send(400, "text/html", setupForm(nets, "Enter a network name (up to 32 characters) and a password (up to 63)."));
+      sendPage(400, setuppage::setupPage(language, ssids, true));
       return;
     }
+    // The page's language becomes the display's, so the panel and the portal come up in it. Only when the form named it: a request without
+    // a valid "lang" (a script) does not turn a guess from the browser's header into a choice.
+    lang::Id chosen;
+    if (lang::parse(server.arg("lang").c_str(), chosen)) settings::saveLanguage(chosen);
     settings::saveWifi(ssid, pw);
     Serial.printf("SETUP saved network \"%s\"\n", ssid.c_str());
-    String h = pageStart("ledmatrix saved");
-    h += "<h1>Saved</h1><p>The display is restarting and will join <b>" + htmlEscape(ssid) +
-         "</b>. Reconnect your phone to your usual Wi-Fi, then open <code>http://" + String(deviceName) + ".local</code>. "
-         "If the panel shows NO WIFI, hold the UP button for 5 seconds and try again.</p>";
-    h += PAGE_END;
-    server.send(200, "text/html", h);
+    sendPage(200, setuppage::savedPage(language, ssid.c_str(), deviceName));
     vTaskDelay(pdMS_TO_TICKS(2500));
     ESP.restart();
   });
@@ -219,9 +196,9 @@ bool portalGuard(WebServer &, Middleware::Callback next) {
 }
 
 void portalGuardInstall(bool setup) {  // before server.begin(), once
-  static const char *keys[] = {"Host", "Origin", "Referer"};
+  static const char *keys[] = {"Host", "Origin", "Referer", "Accept-Language"};  // Accept-Language: the setup page's first guess
   portalSetupMode = setup;
-  server.collectHeaders(keys, 3);
+  server.collectHeaders(keys, 4);
   server.addMiddleware(portalGuard);
 }
 
@@ -332,10 +309,7 @@ void registerStationRoutes() {
         }
       });
   server.on("/forget", HTTP_POST, []() {
-    String h = pageStart("ledmatrix");
-    h += "<h1>Forgotten</h1><p>The display is restarting in setup mode. Join the network <b>" + String(deviceName) + "</b> using the password shown on the panel.</p>";
-    h += PAGE_END;
-    server.send(200, "text/html", h);
+    sendPage(200, setuppage::forgottenPage(settings::getSaved().language, deviceName));  // in the portal's language: this is where its button leads
     vTaskDelay(pdMS_TO_TICKS(1500));
     netWipeAndRestart();
   });

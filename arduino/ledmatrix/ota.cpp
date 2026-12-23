@@ -739,8 +739,8 @@ PanelScreen panel(uint32_t now, UpdateView &out) {
     strlcpy(out.version, flow.source == Source::Service ? panelVersion : "", sizeof(out.version));
     out.percent = flow.base == State::Downloading ? otalogic::progressPercent(flow.done, flow.total) : 100;
     if (out.percent > 99 && flow.base == State::Downloading) out.percent = 99;  // 100 is for when everything has arrived
-    strlcpy(out.line, otalogic::progressWord(flow.base, flow.source, fetchingManifest), sizeof(out.line));
-    if (quietGate.notice()) strlcpy(out.line, "Screen off", sizeof(out.line));  // the next few seconds are dark: say so while it is still lit
+    out.line = otalogic::progressWord(flow.base, flow.source, fetchingManifest);
+    if (quietGate.notice()) out.line = panelstr::Key::UpdScreenOff;  // the next few seconds are dark: say so while it is still lit
   }
   unlock();
   return s;

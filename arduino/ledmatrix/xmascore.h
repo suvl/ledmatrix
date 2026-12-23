@@ -8,7 +8,10 @@
 #pragma once
 #include <math.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
+
+#include "paneltext.h"
 
 namespace xmascore {
 
@@ -69,7 +72,7 @@ struct FB {
 
 // ---- text: the firmware and the harness each implement this -----------------------------------------------------------
 // pixels(): calls cb(ctx, x, y) for every lit pixel of the string. The default 5x7 font (tiny=false) takes y as the top of the cell, the
-// 4x6 Tom Thumb font (tiny=true) takes y as the baseline, both scaled by `size`, as Adafruit GFX does.
+// 4x6 Tom Thumb font (tiny=true) takes y as the baseline, both scaled by `size`, as Adafruit GFX does. The strings are UTF-8 (paneltext.h).
 struct Text {
   virtual ~Text() {}
   virtual void pixels(const char *s, int x, int y, bool tiny, int size, void (*cb)(void *, int, int), void *ctx) = 0;
@@ -81,7 +84,15 @@ template <class F> void drawText(FB &fb, Text &tx, int x, int y, const char *s, 
 }
 inline void glcd(FB &fb, Text &tx, int x, int y, const char *s, RGB c, int size = 1) { drawText(fb, tx, x, y, s, false, size, [&](int) { return c; }); }
 inline void tiny(FB &fb, Text &tx, int x, int base, const char *s, RGB c, int size = 1) { drawText(fb, tx, x, base, s, true, size, [&](int) { return c; }); }
-inline int glcdW(const char *s, int size = 1) { return (int)strlen(s) * 6 * size - size; }
+inline int glcdW(const char *s, int size = 1) { return paneltext::length(s) * 6 * size - size; }
+
+using panelstr::Key;
+// Copies a text into `out`, with the number `n` in the place of its '#' ("FALTAM # DIAS").
+inline void withNumber(char *out, size_t cap, const char *text, int n) {
+  const char *mark = strchr(text, '#');
+  if (!mark) snprintf(out, cap, "%s", text);
+  else snprintf(out, cap, "%.*s%d%s", (int)(mark - text), text, n, mark + 1);
+}
 
 // ---- what the scenes need from the outside ------------------------------------------------------------------------------
 struct Env {
@@ -90,6 +101,8 @@ struct Env {
   int daysLeft = -1;    // days until 25 December from the real date; -1 when the clock is not set
   int wxKind = -1;      // -1 no weather (the scene steps through its examples), else WX_RAIN.. below
   bool hasTemp = false; int temp = 0;
+  lang::Id language = lang::DEFAULT_ID;
+  const char *say(Key k) const { return panelstr::get(language, k); }  // a text of the scenes, UTF-8
 };
 enum { WX_RAIN = 0, WX_CLEAR = 1, WX_PART = 2, WX_CLOUD = 3 };
 
@@ -232,7 +245,7 @@ inline void sceneSleigh(FB &fb, Text &tx, const Env &e) {
   }
   float q = (c - 9000) / 6000.f, a = clampf(ease(q * 5), 0, 1) * (1 - ease((q - 0.85f) * 6.5f));
   RGB col = ((int)(t / 600.f)) % 2 ? RED : WHITE;
-  glcd(fb, tx, 5, 12, "HO HO HO!", scalec(col, 0.15f + 0.85f * a), 1);
+  glcd(fb, tx, 5, 12, e.say(Key::XmasHoho), scalec(col, 0.15f + 0.85f * a), 1);
   for (int k = 0; k < 8; k++) fb.add(8 + rnd(k) * 48, 8 + rnd(k + 9) * 17, GOLD, a * fmaxf(0.f, sinf(t / 220.f + k * 2)) * 0.9f);
 }
 
@@ -412,21 +425,20 @@ inline void sceneRoof(FB &fb, const Env &e) {
 
 // ---- 8. Greetings (and the days left) ------------------------------------------------------------------------------------------
 inline void sceneGreetings(FB &fb, Text &tx, const Env &e) {
-  static const char *const G[4][2] = {{"FELIZ", "NATAL"}, {"BOAS", "FESTAS"}, {"PAZ E", "AMOR"}, {"HO HO", "HO!"}};
+  static const Key G[4][2] = {{Key::XmasWish_1a, Key::XmasWish_1b}, {Key::XmasWish_2a, Key::XmasWish_2b}, {Key::XmasWish_3a, Key::XmasWish_3b}, {Key::XmasWish_4a, Key::XmasWish_4b}};
   float t = (float)e.t; int idx = ((int)(t / 3500.f)) % 4; float age = fmodf(t, 3500.f), hue0 = t * 0.09f;
   fb.fill(0, 0, W, H, C(10, 8, 20));
   float fade = ease(age / 400.f) * (1 - ease((age - 3100) / 400.f));
   auto col = [&](int x) { return scalec(hsv(hue0 + x * 5, 0.85f, 1), 0.2f + 0.8f * fade); };
+  // An accent in a second line (NOEL with its dots) needs a free row under the first: in such a language that line and the countdown sit a row lower.
+  int down = 0; for (auto &g : G) if (paneltext::accented(e.say(g[1]))) down = 1;
   for (int i = 0; i < 2; i++) {
-    int w = tx.tinyWidth(G[idx][i], 2);
-    drawText(fb, tx, (W - w) / 2, 11 + i * 12 + FB::rd((1 - ease(age / 400.f)) * (i ? 4 : -4)), G[idx][i], true, 2, col);
+    const char *wish = e.say(G[idx][i]); int w = tx.tinyWidth(wish, 2);
+    drawText(fb, tx, (W - w) / 2, 11 + i * (12 + down) + FB::rd((1 - ease(age / 400.f)) * (i ? 4 : -4)), wish, true, 2, col);
   }
   if (e.daysLeft >= 1 && e.daysLeft <= 31) {  // the free strip under the greeting
-    char buf[24]; int d = e.daysLeft, n = 0;
-    const char *a = "FALTAM "; while (*a) buf[n++] = *a++;
-    char dig[6]; int m = 0; while (d > 0) { dig[m++] = (char)('0' + d % 10); d /= 10; } while (m) buf[n++] = dig[--m];
-    const char *b = e.daysLeft == 1 ? " DIA" : " DIAS"; while (*b) buf[n++] = *b++;
-    buf[n] = 0; tiny(fb, tx, (W - tx.tinyWidth(buf, 1)) / 2, 29, buf, GOLD, 1);
+    char buf[40]; withNumber(buf, sizeof buf, e.say(e.daysLeft == 1 ? Key::XmasDayLeft : Key::XmasDaysLeft), e.daysLeft);
+    tiny(fb, tx, (W - tx.tinyWidth(buf, 1)) / 2, 29 + down, buf, GOLD, 1);
   }
   int per = 2 * (W + H) - 4;
   static const RGB cl[4] = {C(255, 60, 60), GOLD, C(60, 220, 110), C(90, 150, 255)};
@@ -455,11 +467,7 @@ inline void sceneWeather(FB &fb, Text &tx, const Env &e) {
   for (int r = 6; r > 0; r--) fb.disc(38.5f, 16.5f, (float)r, C(255, 190, 80), 0.045f * (8 - r) * (0.9f + 0.1f * sinf(t / 160.f)));
   if (L.dens > 0) { SnowLayer sl[3] = {{(int)roundf(8 * L.dens), 8, 110}, {(int)roundf(8 * L.dens), 15, 180}, {(int)roundf(6 * L.dens), 24, 255}}; snowfall(fb, t, gust, sl, 3, 28); }
   if (hasT) {
-    char buf[16]; int n = 0;
-    if (temp <= 9) { const char *a = "BRRR "; while (*a) buf[n++] = *a++; }
-    int v = temp < 0 ? -temp : temp; if (temp < 0) buf[n++] = '-';
-    char dig[4]; int m = 0; do { dig[m++] = (char)('0' + v % 10); v /= 10; } while (v > 0 && m < 3); while (m) buf[n++] = dig[--m];
-    buf[n++] = (char)248; buf[n++] = 'C'; buf[n] = 0;
+    char buf[32]; snprintf(buf, sizeof buf, "%s%s%d\u00b0C", temp <= 9 ? e.say(Key::XmasCold) : "", temp <= 9 ? " " : "", temp);
     fb.fill(0, 0, glcdW(buf) + 3, 9, C(0, 0, 0), 0.55f); glcd(fb, tx, 1, 1, buf, C(140, 200, 255), 1);
   }
 }
@@ -576,7 +584,7 @@ inline void sceneNativity(FB &fb, Text &tx, const Env &e) {
   for (int i = 0; i < 6; i++) { float ph = modp(t / 2200.f + i * 0.17f, 1.f); fb.px(28 + rnd((float)i) * 8 + sinf(ph * 6 + i) * 1.2f, 23 - ph * 14, YEL, (1 - ph) * 0.9f); }
   // "Glória a Deus", fading in over the roof
   float a = ease((c - 8500) / 700.f) * (1 - ease((c - 14800) / 700.f));
-  if (a > 0.01f) { tiny(fb, tx, 3, 8, "GLORIA", scalec(GOLD, a), 1); tiny(fb, tx, 39, 8, "A DEUS", scalec(GOLD, a), 1); }
+  if (a > 0.01f) { tiny(fb, tx, 3, 8, e.say(Key::XmasGloriaA), scalec(GOLD, a), 1); tiny(fb, tx, 39, 8, e.say(Key::XmasGloriaB), scalec(GOLD, a), 1); }
 }
 
 // ---- 13. The three kings (Reis Magos) --------------------------------------------------------------------------------------------------
@@ -614,7 +622,7 @@ inline void sceneKings(FB &fb, Text &tx, const Env &e) {
     camelKing(fb, x, 17 + FB::rd(0.5f * sinf(t / 240.f + k)), (f + k) % 2, robes[k], t, k);
   }
   float a = ease((c - 6500) / 700.f) * (1 - ease((c - 11800) / 700.f));
-  if (a > 0.01f) tiny(fb, tx, 3, 8, "REIS MAGOS", scalec(GOLD, a), 1);
+  if (a > 0.01f) tiny(fb, tx, 3, 8, e.say(Key::XmasKings), scalec(GOLD, a), 1);
 }
 
 // ---- 14. The Advent wreath (Coroa do Advento) ------------------------------------------------------------------------------------------------
@@ -654,7 +662,7 @@ inline void sceneAdvent(FB &fb, Text &tx, const Env &e) {
     if (so > 0.1f && so < 1) for (int k = 0; k < 3; k++) { float ph = so + k * 0.07f; fb.px(cx[i] + sinf(ph * 9 + k) * 1.5f, by[i] - 9 - ph * 8, C(200, 190, 215), (1 - so) * 0.6f); }
   }
   RGB lil = C(190, 150, 255);
-  const char *msg = "ADVENTO";
+  const char *msg = e.say(Key::XmasAdvent);
   tiny(fb, tx, (W - tx.tinyWidth(msg, 1)) / 2, 7, msg, mixc(lil, GOLD, count / 4.f), 1);
 }
 
@@ -699,7 +707,11 @@ inline void sceneMass(FB &fb, Text &tx, const Env &e) {
   static const SnowLayer sl[2] = {{5, 6, 90}, {4, 12, 160}};
   snowfall(fb, t, 0, sl, 2, 27);
   float a = ease((c - 4000) / 700.f) * (1 - ease((c - 11600) / 700.f));
-  if (a > 0.01f) { tiny(fb, tx, 1, 15, "MISSA", scalec(GOLD, a), 1); tiny(fb, tx, 1, 21, "DO GALO", scalec(GOLD, a), 1); }
+  if (a > 0.01f) {
+    const char *l1 = e.say(Key::XmasMassA), *l2 = e.say(Key::XmasMassB);
+    int up = tx.tinyWidth(l1, 1) > 29 ? 1 : 0;  // a long first line ("MIDNIGHT") goes one row up, or it touches the roof of the nave
+    tiny(fb, tx, 1, 15 - up, l1, scalec(GOLD, a), 1); tiny(fb, tx, 1, 21 - up, l2, scalec(GOLD, a), 1);
+  }
 }
 
 // ---- the list ------------------------------------------------------------------------------------------------------------------------

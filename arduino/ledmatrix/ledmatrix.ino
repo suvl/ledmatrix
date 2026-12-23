@@ -223,6 +223,7 @@ static void renderTask(void *) {
       UiState ui = {ni.apSsid[0] ? ni.apSsid : cfg.deviceName, ni.apPass[0] ? ni.apPass : "7K3PQ9XM",
                     ni.apIp[0] ? ni.apIp : "192.168.4.1", ni.ip[0] ? ni.ip : "192.168.1.100", cfg.clock24h};
       ui.deviceName = cfg.deviceName;  // the Connected screen and the problem message show "<name>.local"
+      ui.language = cfg.language;      // read every frame, so a change on the portal shows at once
 
       const ProtectConfig pcfg = protectConfigOf(cfg);
       Screen screen;

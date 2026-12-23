@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Draws the example pictures used in docs/screens.md into docs/images/screens/ (and docs/images/christmas/).
 
-Run from the repository root:   python3 tools/make_screen_images.py [--chrome "<path to Chrome>"] [--only christmas|preview]
+Run from the repository root:   python3 tools/make_screen_images.py [--chrome "<path to Chrome>"] [--only christmas|preview] [--lang en|pt|fr]
 
 What it draws, and from what:
   * Every Christmas scene comes from the firmware's own scene code (arduino/ledmatrix/xmascore.h), compiled for the laptop with
     tools/xmas_host/xmas_dump.cpp. Each scene gets a still (PNG) and an animation (GIF).
   * The other screens (flights, weather, news, clock, setup, status, update) are drawn by preview/index.html in headless Chrome and
     saved from the page's own canvases.
+The words on the pictures are English unless --lang says otherwise.
 All pictures use the panel's real resolution (64x32), drawn as LED dots. All text is made-up example data; there are no photographs.
 
 Needs: Python 3 with Pillow and numpy, a C++17 compiler (c++), and Google Chrome (only for the preview screens).
@@ -48,7 +49,7 @@ def read_ppm(path):
         return np.frombuffer(f.read(), np.uint8).reshape(h, w, 3)
 
 
-def christmas(out_dir, work):
+def christmas(out_dir, work, lang):
     exe = os.path.join(work, "xmas_dump")
     subprocess.check_call(["c++", "-std=c++17", "-O1", "-I" + os.path.join(ROOT, "arduino/ledmatrix"), "-I" + os.path.join(ROOT, "tools/xmas_host"),
                            os.path.join(ROOT, "tools/xmas_host/xmas_dump.cpp"), "-o", exe])
@@ -59,7 +60,7 @@ def christmas(out_dir, work):
         end = min(DWELL[i], GIF_MS)
         times = list(range(0, end, step))
         # the fire keeps its heat between frames, so the times go in order in one run; the still is rendered last, from a fresh start
-        env = dict(os.environ, DAYS="23", WXKIND="-1")
+        env = dict(os.environ, DAYS="23", WXKIND="-1", PANEL_LANG=lang)
         subprocess.check_call([exe, frames_dir] + ["%d:%d" % (i, t) for t in times], env=env)
         frames = [dots(read_ppm(os.path.join(frames_dir, "s%d_%d.ppm" % (i, t))), 4) for t in times]
         pal = frames[0].convert("P", palette=Image.ADAPTIVE, colors=96)
@@ -73,7 +74,7 @@ def christmas(out_dir, work):
     # the weather scene follows the real weather: one still for each look
     for kind, label, temp in [(0, "rain", 8), (1, "clear", 4), (2, "partly-cloudy", 6), (3, "cloudy", 12)]:
         d = os.path.join(work, "wx%d" % kind); os.makedirs(d)
-        env = dict(os.environ, DAYS="23", WXKIND=str(kind), TEMP=str(temp))
+        env = dict(os.environ, DAYS="23", WXKIND=str(kind), TEMP=str(temp), PANEL_LANG=lang)
         subprocess.check_call([exe, d, "7:3000"], env=env)
         dots(read_ppm(os.path.join(d, "s7_3000.ppm")), 8).save(os.path.join(out_dir, "weather-%s.png" % label), optimize=True)
 
@@ -87,12 +88,12 @@ PREVIEW = [("flight-a", 0), ("flight-b", 0), ("flight-c", 0), ("weather-a", 0), 
            ("update-code", 0), ("update-code-last30s", 0), ("update-downloading", 0), ("update-upload", 0)]
 
 
-def preview(out_dir, work, chrome):
+def preview(out_dir, work, chrome, lang):
     os.makedirs(out_dir, exist_ok=True)
     html = open(os.path.join(ROOT, "preview/index.html"), encoding="utf-8").read()
-    grab = ("<script>const out = []; panels.forEach((p, i) => { const t = %s[i]; render(p, t); out.push(p.cv.toDataURL('image/png')); });"
+    grab = ("<script>state.lang = %s; const out = []; panels.forEach((p, i) => { const t = %s[i]; render(p, t); out.push(p.cv.toDataURL('image/png')); });"
             "const pre = document.createElement('pre'); pre.id = 'dump'; pre.textContent = JSON.stringify(out); document.body.append(pre);</script>"
-            % json.dumps([t for _, t in PREVIEW]))
+            % (json.dumps(lang), json.dumps([t for _, t in PREVIEW])))
     page = os.path.join(work, "preview.html")
     open(page, "w", encoding="utf-8").write(html + grab)
     dom = subprocess.run([chrome, "--headless=new", "--disable-gpu", "--virtual-time-budget=8000", "--dump-dom", "file://" + page],
@@ -113,13 +114,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--chrome", default="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
     ap.add_argument("--only", choices=["christmas", "preview"])
+    ap.add_argument("--lang", choices=["en", "pt", "fr"], default="en")
     a = ap.parse_args()
     work = tempfile.mkdtemp(prefix="screens_")
     try:
         if a.only != "preview":
-            christmas(os.path.join(ROOT, "docs/images/christmas"), work)
+            christmas(os.path.join(ROOT, "docs/images/christmas"), work, a.lang)
         if a.only != "christmas":
-            preview(os.path.join(ROOT, "docs/images/screens"), work, a.chrome)
+            preview(os.path.join(ROOT, "docs/images/screens"), work, a.chrome, a.lang)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

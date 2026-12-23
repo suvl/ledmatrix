@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "display.h"
+#include "paneltext.h"
 #include "xmascore.h"
 
 using namespace xmascore;
@@ -12,6 +13,7 @@ using namespace xmascore;
 namespace {
 
 // Text for the scenes, drawn with the panel's real fonts: a 1-bit canvas takes the string, its lit pixels are handed back one by one.
+// The library draws the ASCII letters, paneltext.h the others (accents, the degree sign).
 // The canvas is made on first use (never at start-up) and is 256 bytes.
 class GfxText : public Text {
  public:
@@ -21,23 +23,28 @@ class GfxText : public Text {
     c.setTextWrap(false);
     c.setFont(tiny ? &TomThumb : nullptr);
     c.setTextSize(size);
-    c.setCursor(x, y);
-    c.print(s);
+    paneltext::draw(
+        s, x, y, tiny, size,
+        [&](char ch, int cx) {
+          c.setCursor(cx, y);
+          c.print(ch);
+          return (tiny ? metrics(ch).advance : 6) * size;
+        },
+        [&](int px, int py) { c.fillRect(px, py, size, size, 1); });
     for (int py = 0; py < PANEL_H; py++)
       for (int px = 0; px < PANEL_W; px++)
         if (c.getPixel(px, py)) cb(ctx, px, py);
   }
   int tinyWidth(const char *s, int size) override {
-    GFXcanvas1 &c = canvas();
-    c.setFont(&TomThumb);
-    c.setTextSize(size);
-    int16_t x1, y1;
-    uint16_t w, h;
-    c.getTextBounds(s, 0, 0, &x1, &y1, &w, &h);
-    return x1 + (int)w;
+    return paneltext::tinyWidth(s, size, metrics);
   }
 
  private:
+  static paneltext::Metrics metrics(char c) {
+    if (c < TomThumb.first || c > TomThumb.last) return paneltext::NO_GLYPH;
+    const GFXglyph &g = TomThumb.glyph[c - TomThumb.first];
+    return {g.xOffset + g.width, g.xAdvance};
+  }
   GFXcanvas1 &canvas() {
     if (!cv_) cv_ = new GFXcanvas1(PANEL_W, PANEL_H);
     return *cv_;
@@ -61,7 +68,7 @@ uint32_t dwellMs(int scene) { return sceneDwellMs(scene); }
 
 int sceneAt(uint32_t nowMs) { return sceneAtMs(nowMs); }
 
-void draw(int scene, uint32_t nowMs, const struct tm *clock, const LiveWeather *wx) {
+void draw(int scene, uint32_t nowMs, lang::Id language, const struct tm *clock, const LiveWeather *wx) {
   static FB fb;
   static GfxText text;
   static int cur = -1, visits[SCENES] = {};
@@ -75,6 +82,7 @@ void draw(int scene, uint32_t nowMs, const struct tm *clock, const LiveWeather *
   }
   lastCall = nowMs;
   Env e;
+  e.language = language;
   e.t = nowMs - t0;
   e.visit = visits[scene] - 1;
   if (clock && clock->tm_year + 1900 >= 2020) e.daysLeft = daysToChristmas(clock->tm_year + 1900, clock->tm_mon + 1, clock->tm_mday);

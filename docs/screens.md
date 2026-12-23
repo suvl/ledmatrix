@@ -78,7 +78,7 @@ The preview page (`preview/index.html`) also draws a radar sweep and three pulsi
 
 ## Christmas mode
 
-Switch on **Christmas** under "What to show" and thirteen animated scenes play, one after the other, where weather, headlines and the clock would be. It is **off by default**. The text on the scenes is in Portuguese. A plane still comes first and holds the panel for its turn; the scenes then start again from the scene that was due.
+Switch on **Christmas** under "What to show" and thirteen animated scenes play, one after the other, where weather, headlines and the clock would be. It is **off by default**. The text on the scenes is in the display's [language](operations.md#language); the pictures here show the Portuguese. A plane still comes first and holds the panel for its turn; the scenes then start again from the scene that was due.
 
 The scenes are never dimmed after stillness and never drift (they move all the time anyway), so they keep full colour, at the brightness you set. Night blanking still applies, so a panel set to be dark from 23:30 to 07:30 is dark then. Click a picture to see it move.
 
@@ -124,7 +124,7 @@ A snow-covered house under the moon. Santa walks up the roof, climbs down the ch
 
 ![Greetings](images/christmas/greetings.gif)
 
-`FELIZ NATAL`, `BOAS FESTAS`, `PAZ E AMOR` and `HO HO HO!` in turn, every 3.5 seconds, in changing rainbow colours inside a ring of running lights. From 31 days before Christmas a gold strip at the bottom counts down: `FALTAM 23 DIAS`, and `FALTAM 1 DIA` the day before. From 25 December the strip is left out, and it is also left out when the display's clock is not set.
+`FELIZ NATAL`, `BOAS FESTAS`, `PAZ E AMOR` and `HO HO HO!` in turn, every 3.5 seconds, in changing rainbow colours inside a ring of running lights (in English `MERRY XMAS`, `WARM WISHES`, `PEACE & LOVE`; in French `JOYEUX NOËL`, `BONNES FÊTES`, `PAIX ET AMOUR`). From 31 days before Christmas a gold strip at the bottom counts down: `FALTAM 23 DIAS`, and `FALTA 1 DIA` the day before (`23 DAYS TO GO`, `DANS 23 JOURS`). From 25 December the strip is left out, and it is also left out when the display's clock is not set.
 
 ### 8. Weather scene (15 s)
 

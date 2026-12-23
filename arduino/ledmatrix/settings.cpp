@@ -123,6 +123,10 @@ static void loadAll() {
   if (editions::valid(ed)) cur.headlineEdition = ed;
   String host = prefs.getString("svc", "");
   strlcpy(cur.serviceHost, host.c_str(), sizeof(cur.serviceHost));
+  // The language is stored as its code. The key exists only once a language was chosen; without it, or with a value that is not one of ours,
+  // the display speaks the default (English) and counts as "never chosen".
+  String lg = prefs.isKey("lang") ? prefs.getString("lang", "") : String("");
+  cur.languageChosen = lang::parse(lg.c_str(), cur.language);
   String dn = prefs.getString("dn", "");
   if (devicename::storedOk(dn.c_str())) strlcpy(cur.deviceName, dn.c_str(), sizeof(cur.deviceName));  // a damaged or missing name leaves the default
   String tzn = prefs.getString("tzn", ""), tzp = prefs.getString("tzp", "");
@@ -173,6 +177,7 @@ static void saveAll(const Settings &s) {
     prefs.putString(key.c_str(), s.queries[i]);
   }
   prefs.putUChar("hled", s.headlineEdition);
+  if (s.languageChosen) prefs.putString("lang", lang::code(s.language));  // never chosen: no key, so it stays "never chosen"
   prefs.putString("svc", s.serviceHost);
   prefs.putString("dn", s.deviceName);
   prefs.putString("tzn", s.tzName);
@@ -247,6 +252,20 @@ void clearWifi() {
     prefs.end();
   }
   saveMu.unlock();
+}
+
+void saveLanguage(lang::Id id) {
+  store.update(
+      [id](Settings &n) {
+        n.language = id;
+        n.languageChosen = true;
+        return true;
+      },
+      [](const Settings &s) {  // only this key: on a new display the other defaults stay unsaved, so a later version may still improve them
+        if (!prefs.begin(NS, false)) return;
+        prefs.putString("lang", lang::code(s.language));
+        prefs.end();
+      });
 }
 
 Settings getSaved() { return store.get(); }
@@ -378,6 +397,18 @@ static bool buildFromJson(const char *json, size_t len, Settings &n, String &err
     strlcpy(n.serviceHost, h.c_str(), sizeof(n.serviceHost));
   }
 
+  // The language: missing or null keeps the saved one, anything but one of the codes in lang.h refuses the whole save. (The size check
+  // refuses a string with an embedded NUL.)
+  JsonVariantConst lg = doc["language"];
+  if (!lg.isNull()) {
+    JsonString code = lg.as<JsonString>();  // null when the value is not a string
+    if (code.isNull() || strlen(code.c_str()) != code.size() || !lang::parse(code.c_str(), n.language)) {
+      error = "The language must be en, pt or fr.";
+      return false;
+    }
+    n.languageChosen = true;
+  }
+
   // The display name: missing or null keeps the saved one; anything but a valid name refuses the whole save. Upper case is made lower case.
   JsonVariantConst dn = doc["deviceName"];
   if (!dn.isNull()) {
@@ -425,6 +456,7 @@ String toJson() {
   doc["brightness"] = s.brightness;
   doc["clock24h"] = s.clock24h;
   doc["cyclePlanes"] = s.cyclePlanes;
+  doc["language"] = lang::code(s.language);
   doc["deviceName"] = s.deviceName;  // a char array is copied into the document; s is a local copy anyway
   JsonObject prot = doc["protection"].to<JsonObject>();
   prot["drift"] = s.drift;

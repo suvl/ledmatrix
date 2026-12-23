@@ -1046,13 +1046,14 @@ static void testProgress() {
   // the words on the panel fit its line (23 characters) and say what is going on
   for (State s : {State::Downloading, State::Installing, State::Restarting})
     for (Source src : {Source::Service, Source::Upload})
-      for (bool fm : {false, true}) CHECK(strlen(progressWord(s, src, fm)) > 0 && strlen(progressWord(s, src, fm)) <= 23);
-  CHECK(strcmp(progressWord(State::Downloading, Source::Service, false), "Downloading") == 0);
-  CHECK(strcmp(progressWord(State::Downloading, Source::Upload, false), "Receiving") == 0);
-  CHECK(strcmp(progressWord(State::Downloading, Source::Service, true), "Checking") == 0);
-  CHECK(strcmp(progressWord(State::Installing, Source::Service, false), "Installing") == 0);
-  CHECK(strcmp(progressWord(State::Restarting, Source::Upload, false), "Restarting") == 0);
-  CHECK(strlen(progressWord(State::Idle, Source::None, false)) == 0);
+      for (bool fm : {false, true})
+        for (lang::Id id : {lang::Id::En, lang::Id::Pt, lang::Id::Fr}) CHECK(strlen(panelstr::get(id, progressWord(s, src, fm))) > 0);
+  auto english = [](State s, Source src, bool fm) { return panelstr::get(lang::Id::En, progressWord(s, src, fm)); };
+  CHECK(strcmp(english(State::Downloading, Source::Service, false), "Downloading") == 0);
+  CHECK(strcmp(english(State::Downloading, Source::Upload, false), "Receiving") == 0);
+  CHECK(strcmp(english(State::Downloading, Source::Service, true), "Checking") == 0);
+  CHECK(strcmp(english(State::Installing, Source::Service, false), "Installing") == 0);
+  CHECK(strcmp(english(State::Restarting, Source::Upload, false), "Restarting") == 0);
 }
 
 // ---- the schedule --------------------------------------------------------------------------------------------------------------

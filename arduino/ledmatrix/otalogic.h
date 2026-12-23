@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "panel_strings.h"
 #include "problems.h"
 
 namespace otalogic {
@@ -666,13 +667,13 @@ struct Flow {
   }
 };
 
-// The words the panel shows on its progress screen (at most 23 characters, UpdateView::line).
-inline const char *progressWord(State s, Source src, bool fetchingManifest) {
+// The word the panel shows on its progress screen (UpdateView::line), as a key: the screen writes it in the owner's language.
+inline panelstr::Key progressWord(State s, Source src, bool fetchingManifest) {
   switch (s) {
-    case State::Downloading: return fetchingManifest ? "Checking" : (src == Source::Upload ? "Receiving" : "Downloading");
-    case State::Installing: return "Installing";
-    case State::Restarting: return "Restarting";
-    default: return "";
+    case State::Downloading: return fetchingManifest ? panelstr::Key::UpdChecking : (src == Source::Upload ? panelstr::Key::UpdReceiving : panelstr::Key::UpdDownloading);
+    case State::Installing: return panelstr::Key::UpdInstalling;
+    case State::Restarting: return panelstr::Key::UpdRestarting;
+    default: return panelstr::Key::UpdDownloading;  // not asked for: the progress screen is only up in the three states above
   }
 }
 

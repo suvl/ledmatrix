@@ -2,8 +2,8 @@
 
 LedMatrix is a smart flight tracker for your window. A small LED panel shows each new plane that flies near your
 home, once, with its airline, route, aircraft type, height and speed. Between planes it shows the weather, news
-headlines and a clock, or, in the optional Christmas mode, thirteen animated Christmas scenes (in Portuguese, nine festive and four Catholic, with a countdown
-to 25 December). You set it up on a web page that the display serves itself on your home network, at
+headlines and a clock, or, in the optional Christmas mode, thirteen animated Christmas scenes (nine festive and four Catholic, with a countdown
+to 25 December). The panel and the web page speak English, European Portuguese and French. You set it up on a web page that the display serves itself on your home network, at
 `http://ledmatrix.local` (the default name; you can give each display its own). It has three parts: the [firmware](docs/glossary.md#firmware) on the display's
 [ESP32](docs/glossary.md#esp32) board, a small [service](docs/glossary.md#service) you run that fetches the flight,
 weather and headline data, and the settings page (the [portal](docs/glossary.md#portal)).
@@ -137,9 +137,9 @@ line and links to the issue that holds the detail. Wi-Fi passwords and keys are 
 ## Status and honesty
 
 This is a personal project that has been built and run on one board in one home. The current firmware version is
-1.2.0 (`arduino/ledmatrix/version.h`). Version 1.0.0 meant that everything this project set out to do was built, tested on the
-author's own display and documented, not that it has been tried in many homes (1.1.0 added the optional Christmas mode and 1.2.0 four Catholic scenes to it, see
-[docs/screens.md](docs/screens.md)). Here is what that does and does not mean.
+1.3.0 (`arduino/ledmatrix/version.h`). Version 1.0.0 meant that everything this project set out to do was built, tested on the
+author's own display and documented, not that it has been tried in many homes (1.1.0 added the optional Christmas mode, 1.2.0 four Catholic scenes to it, see
+[docs/screens.md](docs/screens.md), and 1.3.0 Portuguese and French). Here is what that does and does not mean.
 
 **Verified on the author's own display on 25 November 2026** (one Matrix Portal S3 with one Waveshare panel):
 
