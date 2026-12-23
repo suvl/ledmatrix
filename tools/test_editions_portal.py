@@ -56,14 +56,14 @@ class Editions(unittest.TestCase):
     def test_the_template_has_the_placeholder_and_no_hand_written_list(self):
         t = read("portal/portal.template.html")
         self.assertEqual(t.count('<select id="edition">__EDITION_OPTIONS__</select>'), 1)
-        self.assertNotIn("<option", t)
+        self.assertEqual(re.findall(r'<option value="(\w+)">', t), ["en", "pt", "fr"])  # the languages of the page are the only options written by hand
         self.assertIn('<label for="edition">Headlines language and region</label>', t)
 
     def test_the_generated_files_are_up_to_date(self):
         # build_web.py finds its inputs relative to itself: run it on a copy of them and compare with the committed outputs
         with tempfile.TemporaryDirectory() as tmp:
-            for p in ["tools/build_web.py", "shared/fonts.json", "shared/renderer.js", "shared/tz_zones.json", "preview/index.template.html",
-                      "portal/portal.template.html", "arduino/ledmatrix/editions.h"]:
+            for p in ["tools/build_web.py", "shared/fonts.json", "shared/renderer.js", "shared/panel_strings.json", "shared/panel_glyphs.json", "shared/tz_zones.json", "preview/index.template.html",
+                      "portal/portal.template.html", "portal/i18n/pt.json", "portal/i18n/fr.json", "arduino/ledmatrix/editions.h"]:
                 os.makedirs(os.path.dirname(os.path.join(tmp, p)), exist_ok=True)
                 shutil.copy(os.path.join(ROOT, p), os.path.join(tmp, p))
             os.makedirs(os.path.join(tmp, "preview"), exist_ok=True)
@@ -82,7 +82,7 @@ class Editions(unittest.TestCase):
     def test_a_missing_or_short_list_stops_the_build(self):
         # the build asserts on the number of entries it finds, so a header that no longer parses cannot make an empty select
         with tempfile.TemporaryDirectory() as tmp:
-            for p in ["tools/build_web.py", "shared/fonts.json", "shared/renderer.js", "shared/tz_zones.json", "preview/index.template.html", "portal/portal.template.html"]:
+            for p in ["tools/build_web.py", "shared/fonts.json", "shared/renderer.js", "shared/panel_strings.json", "shared/panel_glyphs.json", "shared/tz_zones.json", "preview/index.template.html", "portal/portal.template.html", "portal/i18n/pt.json", "portal/i18n/fr.json"]:
                 os.makedirs(os.path.dirname(os.path.join(tmp, p)), exist_ok=True)
                 shutil.copy(os.path.join(ROOT, p), os.path.join(tmp, p))
             os.makedirs(os.path.join(tmp, "arduino/ledmatrix"), exist_ok=True)

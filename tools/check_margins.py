@@ -7,6 +7,9 @@ The two firmware-update screens are never drifted, so they may use both: for the
 renderer.js draw the same pixels for the example states and a few hundred made-up ones. The same goes for the Connected
 and setup screens, which also show the display name (checked with the default name and with long ones).
 
+All of it is done in every language of the panel (shared/panel_strings.json), and every one of the panel's own words must fit where it
+is drawn: a word that is cut, or that no screen shows, fails the check. (The Christmas texts are checked by tools/test_xmas.cpp.)
+
   1. shared/renderer.js (preview page and portal thumbnails) in headless Chrome.
   2. arduino/ledmatrix/screens.cpp (the real board code and the real Adafruit GFX library, built for the
      laptop against a fake panel, see tools/check_margins.d/). It also has to draw exactly the same pixels as
@@ -18,7 +21,7 @@ uses (default ~/Documents/Arduino/libraries/Adafruit_GFX_Library, as in tools/ex
 import argparse, html, json, os, re, shutil, subprocess, sys, tempfile
 
 root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-rd = lambda p: open(os.path.join(root, p)).read()
+rd = lambda p: open(os.path.join(root, p), encoding='utf-8').read()
 
 # ---- the page that runs inside Chrome: appended to renderer.js, so it sees FB, FLIGHTS, WX, wxA, ... ----------
 TEST_JS = r'''
@@ -38,7 +41,11 @@ const sign = n => (n >= 0 ? '+' : '') + n;
 const edge = []; for (let n = 1; n <= 25; n++) { const w = 'W'.repeat(n); edge.push(w, w.slice(1) + '1', '1' + w.slice(1), w.slice(1) + 'y', w.slice(1) + '.'); }
 
 const stats = {};
+const LANGS = Object.keys(PANEL.texts), eachLang = fn => { for (const l of LANGS) { state.lang = l; fn(l); } state.lang = 'en'; };
+const usedKeys = new Set(), plainTr = tr;
+tr = key => { usedKeys.add(key); return plainTr(key); };
 function draw(group, what, fn, t) {
+  what = state.lang + ': ' + what;
   const fb = new FB(); fn(fb, t || 0, { warn() {} });
   const s = stats[group] || (stats[group] = { n: 0, bad: 0, maxx: -1, maxy: -1, example: '' }); s.n++;
   let bad = false;
@@ -59,27 +66,27 @@ for (let i = 0; i < 1500; i++) {
     alt: rnd(0, 999999) + 'ft', spd: rnd(0, 9999) + ['kt', 'mph', 'kts'][i % 3], trk: rnd(0, 359) + '°', vr: sign(rnd(-9999, 9999)) + 'ft/s', logo: ['roundel', 'stripes', 'orb', 'globe'][i % 4] });
 }
 FLIGHTS.length = 0; FLIGHTS.push(null); state.flight = 0;
-flightList.forEach(f => { FLIGHTS[0] = f; for (const l of 'ABC') draw('Flight ' + l, JSON.stringify(f), L[l][0]); });
+eachLang(() => flightList.forEach(f => { FLIGHTS[0] = f; for (const l of 'ABC') draw('Flight ' + l, JSON.stringify(f), L[l][0]); }));
 FLIGHTS.length = 0; SAMPLES.forEach(f => FLIGHTS.push(f));
 
 // weather
 const wxBase = JSON.parse(JSON.stringify(WX));
-const icons = ['sun', 'part', 'rain', 'cloud'], texts = ['Clear', 'Partly cloudy', 'Rain', 'Cloudy'], pad = n => String(n).padStart(2, '0');
+const icons = ['sun', 'part', 'rain', 'cloud'], pad = n => String(n).padStart(2, '0');
 const temp = lim => { const v = rnd(0, 9) ? String(rnd(-lim, lim)) : '--'; return v; };
-for (let i = 0; i < 1500 + edge.length; i++) {
+eachLang(() => { for (let i = 0; i < 1500 + edge.length; i++) {
   const lim = i % 5 === 0 ? 120 : 55, k = rnd(0, 3), h = rnd(0, 23);
-  Object.assign(WX, { loc: i < edge.length ? edge[i] : rstr(0, 23, i % 3 === 0 ? WIDE : ANY), temp: temp(lim), icon: icons[k], text: texts[k],
-    line: 'H' + rnd(-lim, lim) + ' L' + rnd(-lim, lim) + (rnd(0, 9) ? ' ' + rnd(0, 100) + '%' : ''),
+  Object.assign(WX, { loc: i < edge.length ? edge[i] : rstr(0, 23, i % 3 === 0 ? WIDE : ANY), temp: temp(lim), icon: icons[k],
+    hi: String(rnd(-lim, lim)), lo: String(rnd(-lim, lim)), pop: rnd(0, 9) ? String(rnd(0, 100)) : '',
     cols: [0, 1, 2].map(c => [pad((h + 3 * c) % 24) + 'h', icons[rnd(0, 3)], temp(lim)]) });
   WX.cols[0][2] = WX.temp;
   const what = JSON.stringify(WX); for (const l of 'ABC') draw('Weather ' + l, what, L[l][1]);
-}
+} });
 Object.assign(WX, wxBase);
 
 // idle clock: every day of a leap year, four hours, two colon phases (renderer.js has no 12 h clock; the board check covers it)
-for (let day = 0; day < 366; day++) for (const hh of [0, 9, 12, 23]) for (const mm of [0, 59]) for (const t of [0, 0.5]) {
+eachLang(() => { for (let day = 0; day < 366; day++) for (const hh of [0, 9, 12, 23]) for (const mm of [0, 59]) for (const t of [0, 0.5]) {
   fakeNow = new RealDate(2024, 0, 1 + day, hh, mm, 0); draw('Idle clock', fakeNow.toString(), idleA, t);
-}
+} });
 fakeNow = new RealDate(2026, 10, 21, 21, 47, 0);
 
 // the problem message: fixed text, but it replaces weather and the clock, which drift. It shows the display name as "<name>.local", so
@@ -90,34 +97,56 @@ for (let n = 1; n <= 24; n++) for (const c of ['w', 'm', '0', 'q']) {
   if (n >= 3) deviceNames.push(c + '-'.repeat(n - 2) + c);
 }
 for (let i = 0; i < 3000; i++) { let s = rstr(1, 24, 'abcdefghijklmnopqrstuvwxyz0123456789-'); if (s[0] === '-') s = 'a' + s.slice(1); if (s[s.length - 1] === '-') s = s.slice(0, -1) + 'z'; deviceNames.push(s); }
-for (const t of [0, 0.5]) draw('Problem msg', 'problem message', problemMsg, t);
-for (const name of deviceNames) { DEVICE.name = name; for (const t of [0, 0.5]) draw('Problem msg', 'problem message, display name ' + name, problemMsg, t); }
+eachLang(() => { for (const t of [0, 0.5]) draw('Problem msg', 'problem message', problemMsg, t);
+for (const name of deviceNames) { DEVICE.name = name; for (const t of [0, 0.5]) draw('Problem msg', 'problem message, display name ' + name, problemMsg, t); } });
 DEVICE.name = 'ledmatrix';
 
 // the example screens against the board's pixels
 const q = c => ((c[0] & 0xF8) << 8) | ((c[1] & 0xFC) << 3) | (c[2] >> 3);
-const same = [];
-function compare(name, fn) {
-  const h = HOST[name]; if (!h) return;
-  const fb = new FB(); fn(fb, 0, { warn() {} }); let diff = 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 3; if (q([fb.d[i], fb.d[i + 1], fb.d[i + 2]]) !== h[y][x]) diff++; }
+const same = [], cut = [];  // cut: what is wrong with the panel's own words
+function compare(name, fn, t, firstColumn) {
+  name = state.lang + ':' + name;
+  const h = HOST[name]; if (!h) { if (Object.keys(HOST).length) same.push([name + ' (the board did not draw it)', -1]); return; }
+  const fb = new FB(); fn(fb, t || 0, { warn() {} }); let diff = 0;
+  for (let y = 0; y < H; y++) for (let x = firstColumn || 0; x < W; x++) { const i = (y * W + x) * 3; if (q([fb.d[i], fb.d[i + 1], fb.d[i + 2]]) !== h[y][x]) diff++; }
   same.push([name, diff]);
 }
+// the screens that show the display name, with names that fit, are cut (Connected, problem) or move to two small lines (setup)
+const withName = (name, fn) => (fb, t, ctx) => { DEVICE.name = name; try { fn(fb, t, ctx); } finally { DEVICE.name = 'ledmatrix'; } };
+eachLang(() => {
 SAMPLES.forEach((f, i) => { FLIGHTS.length = 0; FLIGHTS.push(f); state.flight = 0; for (const l of 'ABC') compare('flight' + l + i, L[l][0]); });
 FLIGHTS.length = 0; SAMPLES.forEach(f => FLIGHTS.push(f));
 for (const l of 'ABC') compare('weather' + l, L[l][1]);
+// the destination line, with the text it has to show: fits with "to", fits only without it (Portuguese, French), too long for both
+['Lisboa', 'Seoul Incheon', 'Los Angeles Intl Airport'].forEach((to, i) => {
+  FLIGHTS.length = 0; FLIGHTS.push(Object.assign({}, SAMPLES[0], { to }));
+  compare('dest' + i, flightB);
+  const got = new FB(), want = new FB(), silent = { warn() {} };
+  flightB(got, 0, silent);
+  TT(want, silent, 1, 30, state.lang === 'en' || i === 0 ? tr('flight_to') + ' ' + to : to, GREY, 62);
+  if (got.d.slice(24 * W * 3).join() !== want.d.slice(24 * W * 3).join()) cut.push(state.lang + ', destination line: wrong text for ' + to);
+});
+FLIGHTS.length = 0; SAMPLES.forEach(f => FLIGHTS.push(f));
 compare('idleA', idleA);
 compare('problem', problemMsg);
-// the screens that show the display name, with names that fit, are cut (Connected, problem) or move to two small lines (setup)
-const withName = (name, fn) => (fb, t, ctx) => { DEVICE.name = name; try { fn(fb, t, ctx); } finally { DEVICE.name = 'ledmatrix'; } };
+for (let h = 0; h < 3; h++) { compare('newsA' + h, newsA, h * 14 + 7, 1); compare('newsB' + h, newsB, h * 4); }  // the preview keeps column 0 of layout A black
+for (let i = 0; i < 3; i++) compare('boot' + i, boot, i / 2);
+compare('nowifi', nowifi);
+for (let m = 0; m < 12; m++) { fakeNow = new RealDate(2026, m, 4 + m, 21, 47, 0); compare('idleMonth' + m, idleA); }
+fakeNow = new RealDate(2026, 10, 21, 21, 47, 0);
+icons.forEach((icon, i) => { Object.assign(WX, { loc: '', temp: '8', icon, hi: i < 2 ? '12' : '-10', lo: i < 2 ? '3' : '-15', pop: '100' }); if (icon !== 'sun') compare('wxA' + i, wxA); compare('wxB' + i, wxB); });  // the 16 px sun's rays are rounded a little differently on the board (12 px, art.cpp)
+for (const t of ['-9', '-10', '-15', '-28']) { Object.assign(WX, { loc: '', temp: t, icon: 'cloud', hi: '-', lo: '-', pop: '' }); compare('wxBelowA' + t, wxA); compare('wxBelowB' + t, wxB); }
+Object.assign(WX, wxBase);
 for (const [tag, name] of [['', 'ledmatrix'], ['Mid', 'kitchen'], ['Fifteen', 'kitchen-display'], ['Max', 'living-room-display-two']]) {
   compare('connected' + tag, withName(name, connected)); compare('problemName' + tag, withName(name, problemMsg)); compare('setup' + tag, withName(name, setupB));
 }
 for (const n of [10, 11, 14, 15, 16, 24]) compare('setupLen' + n, withName('m'.repeat(n), setupB));
+});
 
 // the firmware-update screens: never drifted, so no margin to keep; only the pixels must equal the board's
 const updBase = JSON.parse(JSON.stringify(UPD));
-for (const [name, code, secs, ver, pct, line] of UPDATES) {
+for (const [name, code, secs, ver, pct, line, lang] of UPDATES) {
+  state.lang = lang;
   Object.assign(UPD, { code, secondsLeft: secs, version: ver, percent: pct, line });
   compare(name + '.code', updateCode); compare(name + '.prog', updateProgress);
   for (const [grp, fn] of [['Update code', updateCode], ['Update progress', updateProgress]]) {
@@ -127,17 +156,55 @@ for (const [name, code, secs, ver, pct, line] of UPDATES) {
   }
 }
 Object.assign(UPD, updBase);
-document.getElementById('o').textContent = JSON.stringify({ stats, same });
+
+// the panel's own words: none is cut, the example headlines take four lines at most, and every text in the table is drawn by some screen
+eachLang(l => {
+  const fits = (what, fn, t) => fn(new FB(), t || 0, { warn: m => cut.push(l + ', ' + what + ': ' + m) });
+  FLIGHTS.length = 0; FLIGHTS.push(Object.assign({}, SAMPLES[0], { to: 'Lisboa' })); state.flight = 0;
+  fits('flight B', flightB);
+  for (const fn of [wxA, wxB]) fits('example weather', fn);
+  for (const icon of icons) for (const hi of ['-15', '5', '38']) for (const lo of ['-20', '9', '25']) for (const pop of ['', '10', '100']) {
+    for (const temp of ['5', '-9', '-10', '-15', '38']) { Object.assign(WX, { loc: '', temp, icon, hi, lo, pop }); for (const fn of [wxA, wxB]) fits('weather', fn); }
+  }
+  Object.assign(WX, wxBase);
+  for (let h = 0; h < 3; h++) { fits('headlines', newsA, h * 14); fits('headlines', newsB, h * 4); if (wrap(headline(h), 15).length > 4) cut.push(l + ', headline ' + (h + 1) + ' needs more than 4 lines'); }
+  for (let day = 0; day < 366; day++) { fakeNow = new RealDate(2024, 0, 1 + day, 21, 47, 0); fits('clock', idleA); }
+  fakeNow = new RealDate(2026, 10, 21, 21, 47, 0);
+  for (const fn of [idleB, setupA, setupB, connected, nowifi, problemMsg, updateCode]) fits('status', fn);
+  fits('setup', withName('living-room-display-two', setupB));
+  for (const t of [0, 0.5, 1]) fits('boot', boot, t);
+  for (const line of Object.keys(PANEL.texts.en).filter(k => /^upd_/.test(k) && k !== 'upd_title' && k !== 'upd_type')) for (const version of ['10.10.10', '']) for (const percent of [0, 42, 100]) {
+    Object.assign(UPD, { line, version, percent }); fits('update', updateProgress);
+  }
+  Object.assign(UPD, updBase);
+});
+const unused = Object.keys(PANEL.texts.en).filter(k => !usedKeys.has(k) && !/^xmas_/.test(k));
+document.getElementById('o').textContent = JSON.stringify({ stats, same, cut, unused, languages: LANGS.length });
 '''
 
 
+def texts():
+    return json.loads(rd('shared/panel_strings.json'))
+
+
+def panel_object():
+    """What tools/build_web.py puts in place of __PANEL_STRINGS__. The letters are read from panel_strings.h, so what the board draws
+    is compared with the same table; the texts come from the JSON file, so a header that was not regenerated shows up as a difference."""
+    glyphs = {chr(int(code, 16)): [int(b, 16) for b in cols.split(',')]
+              for code, cols in re.findall(r'^  \{0x([0-9A-F]{4}), \{((?:0x[0-9A-F]{2}(?:, )?){5})\}\}', rd('arduino/ledmatrix/panel_strings.h'), re.M)}
+    small = {}
+    for code, dims, rows in re.findall(r'^  \{0x([0-9A-F]{4}), ((?:-?\d+, ){5})\{((?:0x[0-9A-F]{2}(?:, )?){7})\}\}', rd('arduino/ledmatrix/panel_strings.h'), re.M):
+        small[chr(int(code, 16))] = [int(d) for d in dims.split(', ')[:5]] + [[int(b, 16) for b in rows.split(',')]]
+    return json.dumps({'texts': texts(), 'glyphs': glyphs, 'small': small})
+
+
 def update_states():
-    """States of the two firmware-update screens: (name, code, seconds left, version, percent, status word). The examples first
+    """States of the two firmware-update screens: (name, code, seconds left, version, percent, status word (its key), language). The examples first
     (a code with 150 s left; version 0.10.1 at 42 %; an upload with no version), then made-up ones with a fixed seed."""
     import random
     rng = random.Random(4242)
-    st = [('updateCode', '012345', 150, '', 0, ''), ('updateProgress', '', 0, '0.10.1', 42, 'Downloading'), ('updateUpload', '', 0, '', 60, 'Uploading')]
-    words = ['Checking', 'Downloading', 'Installing', 'Restarting', 'Uploading', 'Verifying', 'Writing', 'Done']
+    words = [k for k in texts()['en'] if k.startswith('upd_') and k not in ('upd_title', 'upd_type')]
+    st = [s + (l,) for l in texts() for s in [('updateCode', '012345', 150, '', 0, words[0]), ('updateProgress', '', 0, '0.10.1', 42, 'upd_downloading'), ('updateUpload', '', 0, '', 60, 'upd_receiving')]]
     for i in range(400):
         code = ''.join(rng.choice('0123456789') for _ in range(6 if i % 8 else rng.randint(0, 7)))
         secs = rng.choice([0, 1, 29, 30, 31, 179, 180, 181, 5999, 7000, -5]) if i % 3 == 0 else rng.randint(0, 180)
@@ -145,8 +212,7 @@ def update_states():
         elif i % 5 == 1: ver = '%d.%d.%d' % (rng.randint(0, 9999), rng.randint(0, 9999), rng.randint(0, 9999))
         else: ver = '%d.%d.%d' % (rng.randint(0, 99), rng.randint(0, 99), rng.randint(0, 99))
         pct = rng.choice([0, 1, 50, 99, 100, 101, -3]) if i % 4 == 0 else rng.randint(0, 100)
-        line = rng.choice(words) if i % 6 else ''.join(rng.choice('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .') for _ in range(rng.randint(0, 23)))
-        st.append(('upd%d' % i, code, secs, ver, pct, line))
+        st.append(('upd%d' % i, code, secs, ver, pct, rng.choice(words), rng.choice(list(texts()))))
     return st
 
 
@@ -168,7 +234,7 @@ def board_run(gfx, tmp, states):
     exe = os.path.join(tmp, 'check_margins_board')
     sk = os.path.join(root, 'arduino/ledmatrix')
     cmd = [cxx, '-std=c++17', '-O1', '-w', '-DARDUINO=100', '-I' + os.path.join(root, 'tools/check_margins.d'), '-I' + gfx, '-I' + sk, '-o', exe,
-           os.path.join(root, 'tools/check_margins.d/main.cpp'), os.path.join(sk, 'screens.cpp'), os.path.join(sk, 'art.cpp'), os.path.join(gfx, 'Adafruit_GFX.cpp')]
+           os.path.join(root, 'tools/check_margins.d/main.cpp'), os.path.join(sk, 'screens.cpp'), os.path.join(sk, 'art.cpp'), os.path.join(sk, 'xmas.cpp'), os.path.join(gfx, 'Adafruit_GFX.cpp')]
     b = subprocess.run(cmd, capture_output=True, text=True)
     if b.returncode:
         return False, 'the board code did not build for the laptop:\n' + b.stderr[-3000:], {}
@@ -179,7 +245,8 @@ def board_run(gfx, tmp, states):
             cur = demo.setdefault(line[5:], [])
         elif cur is not None and len(line) == 256:
             cur.append([int(line[i:i + 4], 16) for i in range(0, 256, 4)])
-    feed = ''.join('\t'.join(str(v) for v in st) + '\n' for st in states)
+    keys = list(texts()['en'])  # the board's keys are numbered in this order
+    feed = ''.join('\t'.join(str(v) for v in st[:5] + (keys.index(st[5]), st[6])) + '\n' for st in states)
     for line in subprocess.run([exe, '-u'], input=feed, capture_output=True, text=True).stdout.splitlines():
         if line.startswith('DUMP '):
             cur = demo.setdefault(line[5:], [])
@@ -207,10 +274,10 @@ def main():
             failed |= ok is False
 
         print('Preview and portal renderer (shared/renderer.js, headless Chrome):')
-        page = '<!doctype html><meta charset=utf-8><pre id=o></pre><script>' + rd('shared/renderer.js').replace('__FONTS__', rd('shared/fonts.json')) + '\n' + \
+        page = '<!doctype html><meta charset=utf-8><pre id=o></pre><script>' + rd('shared/renderer.js').replace('__FONTS__', rd('shared/fonts.json')).replace('__PANEL_STRINGS__', panel_object()) + '\n' + \
                TEST_JS.replace('__HOST__', json.dumps(demo)).replace('__UPDATES__', json.dumps(states)) + '</script>'
         path = os.path.join(tmp, 'check.html')
-        open(path, 'w').write(page)
+        open(path, 'w', encoding='utf-8').write(page)
         r = subprocess.run([find_chrome(a.chrome), '--headless=new', '--disable-gpu', '--virtual-time-budget=60000', '--dump-dom', 'file://' + path],
                            capture_output=True, text=True, timeout=300)
         m = re.search(r'<pre id="o">(.*?)</pre>', r.stdout, re.S)
@@ -224,6 +291,11 @@ def main():
             if s['bad']:
                 failed = True
                 print('      %d of them touch column 63 or row 31, first: %s' % (s['bad'], s['example']))
+        problems = res['cut'] + ['no screen shows the text ' + k for k in res['unused']]
+        print("  the panel's own words in %d languages: %s" % (res['languages'], 'all fit, all used' if not problems else 'FAIL'))
+        for p in problems:
+            print('      ' + p)
+        failed |= bool(problems)
         if res['same']:
             diffs = [(n, d) for n, d in res['same'] if d]
             print('  same pixels as the board on the %d example and made-up screens: %s' % (len(res['same']), 'yes' if not diffs else 'NO, differing: ' + ', '.join('%s (%d px)' % x for x in diffs)))

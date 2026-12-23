@@ -71,6 +71,7 @@ jobs:
           python3 -I tools/test_burn_key.py
           python3 -I tools/test_make_pt_outline.py
           python3 -I tools/test_editions_portal.py
+          python3 -I tools/test_portal_i18n.py
 
       - name: Arduino settings
         id: arduino
@@ -131,6 +132,8 @@ jobs:
           "$out/test_devicename"
           c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_setuppage.cpp -o "$out/test_setuppage"
           "$out/test_setuppage"
+          c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_lang.cpp -o "$out/test_lang"
+          "$out/test_lang"
           c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_webguard.cpp -o "$out/test_webguard"
           "$out/test_webguard"
           c++ -std=c++17 -Wall -Wextra -Iarduino/ledmatrix tools/test_swapstore.cpp -o "$out/test_swapstore" -pthread

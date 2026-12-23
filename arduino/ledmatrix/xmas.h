@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <time.h>
 
+#include "lang.h"
 #include "live.h"
 
 namespace xmas {
@@ -14,5 +15,6 @@ uint32_t dwellMs(int scene);  // how long the scene stays on the panel
 int sceneAt(uint32_t nowMs);  // which scene is up at this time when they play one after the other, each for its dwellMs
 // Draws one frame of the scene into the Protomatter back buffer. `clock` (may be null) gives the date for the days-left line, `wx` (may be
 // null) the weather that picks the weather scene's look; without them the scenes fall back to their examples or leave the line out.
-void draw(int scene, uint32_t nowMs, const struct tm *clock, const LiveWeather *wx);
+// The scenes' texts are in `language`.
+void draw(int scene, uint32_t nowMs, lang::Id language, const struct tm *clock, const LiveWeather *wx);
 }  // namespace xmas

@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>LedMatrix Screen Previews</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -39,6 +40,7 @@ h2 { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 0; 
 }
 .controls label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
 .controls input[type=range] { accent-color: var(--amber); width: 140px; }
+.controls select { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { background: transparent; color: var(--muted); border: 0; padding: 6px 12px; font: inherit; cursor: pointer; }
 .seg button[aria-pressed=true] { background: var(--amber); color: #1a1300; font-weight: 500; }
@@ -75,6 +77,7 @@ figcaption strong { display: block; color: var(--text); font-weight: 500; font-s
       <button type="button" id="style-dots" aria-pressed="true">LED dots</button>
       <button type="button" id="style-px" aria-pressed="false">Flat pixels</button>
     </span>
+    <label for="lang">Panel language <select id="lang"><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option></select></label>
     <label for="bright">Brightness <input type="range" id="bright" min="25" max="100" value="100"></label>
     <label for="pause"><input type="checkbox" id="pause"> Pause animation</label>
   </div>
@@ -120,6 +123,12 @@ figcaption strong { display: block; color: var(--text); font-weight: 500; font-s
 
 <script>
 const FONTS = {"glcd":[0,0,0,0,0,62,91,79,91,62,62,107,79,107,62,28,62,124,62,28,24,60,126,60,24,28,87,125,87,28,28,94,127,94,28,0,24,60,24,0,255,231,195,231,255,0,24,36,24,0,255,231,219,231,255,48,72,58,6,14,38,41,121,41,38,64,127,5,5,7,64,127,5,37,63,90,60,231,60,90,127,62,28,28,8,8,28,28,62,127,20,34,127,34,20,95,95,0,95,95,6,9,127,1,127,0,102,137,149,106,96,96,96,96,96,148,162,255,162,148,8,4,126,4,8,16,32,126,32,16,8,8,42,28,8,8,28,42,8,8,30,16,16,16,16,12,30,12,30,12,48,56,62,56,48,6,14,62,14,6,0,0,0,0,0,0,0,95,0,0,0,7,0,7,0,20,127,20,127,20,36,42,127,42,18,35,19,8,100,98,54,73,86,32,80,0,8,7,3,0,0,28,34,65,0,0,65,34,28,0,42,28,127,28,42,8,8,62,8,8,0,128,112,48,0,8,8,8,8,8,0,0,96,96,0,32,16,8,4,2,62,81,73,69,62,0,66,127,64,0,114,73,73,73,70,33,65,73,77,51,24,20,18,127,16,39,69,69,69,57,60,74,73,73,49,65,33,17,9,7,54,73,73,73,54,70,73,73,41,30,0,0,20,0,0,0,64,52,0,0,0,8,20,34,65,20,20,20,20,20,0,65,34,20,8,2,1,89,9,6,62,65,93,89,78,124,18,17,18,124,127,73,73,73,54,62,65,65,65,34,127,65,65,65,62,127,73,73,73,65,127,9,9,9,1,62,65,65,81,115,127,8,8,8,127,0,65,127,65,0,32,64,65,63,1,127,8,20,34,65,127,64,64,64,64,127,2,28,2,127,127,4,8,16,127,62,65,65,65,62,127,9,9,9,6,62,65,81,33,94,127,9,25,41,70,38,73,73,73,50,3,1,127,1,3,63,64,64,64,63,31,32,64,32,31,63,64,56,64,63,99,20,8,20,99,3,4,120,4,3,97,89,73,77,67,0,127,65,65,65,2,4,8,16,32,0,65,65,65,127,4,2,1,2,4,64,64,64,64,64,0,3,7,8,0,32,84,84,120,64,127,40,68,68,56,56,68,68,68,40,56,68,68,40,127,56,84,84,84,24,0,8,126,9,2,24,164,164,156,120,127,8,4,4,120,0,68,125,64,0,32,64,64,61,0,127,16,40,68,0,0,65,127,64,0,124,4,120,4,120,124,8,4,4,120,56,68,68,68,56,252,24,36,36,24,24,36,36,24,252,124,8,4,4,8,72,84,84,84,36,4,4,63,68,36,60,64,64,32,124,28,32,64,32,28,60,64,48,64,60,68,40,16,40,68,76,144,144,144,124,68,100,84,76,68,0,8,54,65,0,0,0,119,0,0,0,65,54,8,0,2,1,2,4,2,60,38,35,38,60,30,161,161,97,18,58,64,64,32,122,56,84,84,85,89,33,85,85,121,65,34,84,84,120,66,33,85,84,120,64,32,84,85,121,64,12,30,82,114,18,57,85,85,85,89,57,84,84,84,89,57,85,84,84,88,0,0,69,124,65,0,2,69,125,66,0,1,69,124,64,125,18,17,18,125,240,40,37,40,240,124,84,85,69,0,32,84,84,124,84,124,10,9,127,73,50,73,73,73,50,58,68,68,68,58,50,74,72,72,48,58,65,65,33,122,58,66,64,32,120,0,157,160,160,125,61,66,66,66,61,61,64,64,64,61,60,36,255,36,36,72,126,73,67,102,43,47,252,47,43,255,9,41,246,32,192,136,126,9,3,32,84,84,121,65,0,0,68,125,65,48,72,72,74,50,56,64,64,34,122,0,122,10,10,114,125,13,25,49,125,38,41,41,47,40,38,41,41,41,38,48,72,77,64,32,56,8,8,8,8,8,8,8,8,56,47,16,200,172,186,47,16,40,52,250,0,0,123,0,0,8,20,42,20,34,34,20,42,20,8,85,0,85,0,85,170,85,170,85,170,255,85,255,85,255,0,0,0,255,0,16,16,16,255,0,20,20,20,255,0,16,16,255,0,255,16,16,240,16,240,20,20,20,252,0,20,20,247,0,255,0,0,255,0,255,20,20,244,4,252,20,20,23,16,31,16,16,31,16,31,20,20,20,31,0,16,16,16,240,0,0,0,0,31,16,16,16,16,31,16,16,16,16,240,16,0,0,0,255,16,16,16,16,16,16,16,16,16,255,16,0,0,0,255,20,0,0,255,0,255,0,0,31,16,23,0,0,252,4,244,20,20,23,16,23,20,20,244,4,244,0,0,255,0,247,20,20,20,20,20,20,20,247,0,247,20,20,20,23,20,16,16,31,16,31,20,20,20,244,20,16,16,240,16,240,0,0,31,16,31,0,0,0,31,20,0,0,0,252,20,0,0,240,16,240,16,16,255,16,255,20,20,20,255,20,16,16,16,31,0,0,0,0,240,16,255,255,255,255,255,240,240,240,240,240,255,255,255,0,0,0,0,0,255,255,15,15,15,15,15,56,68,68,56,68,252,74,74,74,52,126,2,2,6,6,2,126,2,126,2,99,85,73,65,99,56,68,68,60,4,64,126,32,30,32,6,2,126,2,2,153,165,231,165,153,28,42,73,42,28,76,114,1,114,76,48,74,77,77,48,48,72,120,72,48,188,98,90,70,61,62,73,73,73,0,126,1,1,1,126,42,42,42,42,42,68,68,95,68,68,64,81,74,68,64,64,68,74,81,64,0,0,255,1,3,224,128,255,0,0,8,8,107,107,8,54,18,54,36,54,6,15,9,15,6,0,0,24,24,0,0,0,16,16,0,48,64,255,1,1,0,31,1,1,30,0,25,29,23,18,0,60,60,60,60,0,0,0,0,0],"tt":{"bitmaps":[0,232,180,190,250,121,228,133,66,219,214,192,106,64,149,128,170,128,93,0,96,224,128,37,72,118,220,117,64,197,78,197,28,183,146,243,28,115,222,229,72,247,222,247,156,160,70,42,34,227,128,136,168,229,4,87,198,87,218,215,92,114,70,214,220,243,206,243,200,115,214,183,218,233,46,36,212,183,90,146,78,191,218,191,250,86,212,215,72,86,246,215,234,113,28,233,36,182,214,182,164,183,250,181,90,181,36,229,78,242,78,136,128,228,158,84,224,144,206,240,154,220,114,48,46,214,119,48,43,164,119,148,154,218,184,32,154,128,151,106,201,46,255,208,214,208,86,160,214,232,118,178,114,64,121,224,93,38,182,176,183,160,191,240,169,80,181,148,239,112,106,38,216,200,172,120,184,94,116,107,174,171,170,181,116,216,106,172,160,113,128,119,142,100,228,192,218,128,224,85,0,93,14,201,128,239,128,96,182,232,117,182,255,128,71,0,224,85,14,152,144,50,144,102,216,50,65,78,69,122,81,122,225,122,121,122,170,250,218,250,123,238,114,50,128,71,238,83,238,227,238,163,238,71,174,83,174,227,174,163,174,215,220,206,250,71,222,83,222,227,222,207,222,163,222,170,128,119,220,138,222,42,222,226,222,162,222,42,244,158,248,119,93,0,69,222,81,222,225,222,121,222,161,222,109,222,127,224,113,148,69,246,81,246,225,246,161,246,154,128,101,64,225,36,161,36,121,214,207,90,69,84,81,84,225,84,205,84,161,84,67,132,126,224,138,214,42,214,226,214,162,214,42,178,128,154,232,162,178,128,0,123,230,127,112,175,60,175,60,162,164,189,238,189,238,0,0,128,160,127,230,234,170,224],"glyphs":{"32":[0,1,1,2,0,-5],"33":[1,1,5,2,0,-5],"34":[2,3,2,4,0,-5],"35":[3,3,5,4,0,-5],"36":[5,3,5,4,0,-5],"37":[7,3,5,4,0,-5],"38":[9,3,5,4,0,-5],"39":[11,1,2,2,0,-5],"40":[12,2,5,3,0,-5],"41":[14,2,5,3,0,-5],"42":[16,3,3,4,0,-5],"43":[18,3,3,4,0,-4],"44":[20,2,2,3,0,-2],"45":[21,3,1,4,0,-3],"46":[22,1,1,2,0,-1],"47":[23,3,5,4,0,-5],"48":[25,3,5,4,0,-5],"49":[27,2,5,3,0,-5],"50":[29,3,5,4,0,-5],"51":[31,3,5,4,0,-5],"52":[33,3,5,4,0,-5],"53":[35,3,5,4,0,-5],"54":[37,3,5,4,0,-5],"55":[39,3,5,4,0,-5],"56":[41,3,5,4,0,-5],"57":[43,3,5,4,0,-5],"58":[45,1,3,2,0,-4],"59":[46,2,4,3,0,-4],"60":[47,3,5,4,0,-5],"61":[49,3,3,4,0,-4],"62":[51,3,5,4,0,-5],"63":[53,3,5,4,0,-5],"64":[55,3,5,4,0,-5],"65":[57,3,5,4,0,-5],"66":[59,3,5,4,0,-5],"67":[61,3,5,4,0,-5],"68":[63,3,5,4,0,-5],"69":[65,3,5,4,0,-5],"70":[67,3,5,4,0,-5],"71":[69,3,5,4,0,-5],"72":[71,3,5,4,0,-5],"73":[73,3,5,4,0,-5],"74":[75,3,5,4,0,-5],"75":[77,3,5,4,0,-5],"76":[79,3,5,4,0,-5],"77":[81,3,5,4,0,-5],"78":[83,3,5,4,0,-5],"79":[85,3,5,4,0,-5],"80":[87,3,5,4,0,-5],"81":[89,3,5,4,0,-5],"82":[91,3,5,4,0,-5],"83":[93,3,5,4,0,-5],"84":[95,3,5,4,0,-5],"85":[97,3,5,4,0,-5],"86":[99,3,5,4,0,-5],"87":[101,3,5,4,0,-5],"88":[103,3,5,4,0,-5],"89":[105,3,5,4,0,-5],"90":[107,3,5,4,0,-5],"91":[109,3,5,4,0,-5],"92":[111,3,3,4,0,-4],"93":[113,3,5,4,0,-5],"94":[115,3,2,4,0,-5],"95":[116,3,1,4,0,-1],"96":[117,2,2,3,0,-5],"97":[118,3,4,4,0,-4],"98":[120,3,5,4,0,-5],"99":[122,3,4,4,0,-4],"100":[124,3,5,4,0,-5],"101":[126,3,4,4,0,-4],"102":[128,3,5,4,0,-5],"103":[130,3,5,4,0,-4],"104":[132,3,5,4,0,-5],"105":[134,1,5,2,0,-5],"106":[135,3,6,4,0,-5],"107":[138,3,5,4,0,-5],"108":[140,3,5,4,0,-5],"109":[142,3,4,4,0,-4],"110":[144,3,4,4,0,-4],"111":[146,3,4,4,0,-4],"112":[148,3,5,4,0,-4],"113":[150,3,5,4,0,-4],"114":[152,3,4,4,0,-4],"115":[154,3,4,4,0,-4],"116":[156,3,5,4,0,-5],"117":[158,3,4,4,0,-4],"118":[160,3,4,4,0,-4],"119":[162,3,4,4,0,-4],"120":[164,3,4,4,0,-4],"121":[166,3,5,4,0,-4],"122":[168,3,4,4,0,-4],"123":[170,3,5,4,0,-5],"124":[172,1,5,2,0,-5],"125":[173,3,5,4,0,-5],"126":[175,3,2,4,0,-5],"161":[176,1,5,2,0,-5],"162":[177,3,5,4,0,-5],"163":[179,3,5,4,0,-5],"164":[181,3,5,4,0,-5],"165":[183,3,5,4,0,-5],"166":[185,1,5,2,0,-5],"167":[186,3,5,4,0,-5],"168":[188,3,1,4,0,-5],"169":[189,3,3,4,0,-5],"170":[191,3,5,4,0,-5],"171":[193,2,3,3,0,-5],"172":[194,3,2,4,0,-4],"173":[195,2,1,3,0,-3],"174":[196,3,3,4,0,-5],"175":[198,3,1,4,0,-5],"176":[199,3,3,4,0,-5],"177":[201,3,5,4,0,-5],"178":[203,3,3,4,0,-5],"179":[205,3,3,4,0,-5],"180":[207,2,2,3,0,-5],"181":[208,3,5,4,0,-5],"182":[210,3,5,4,0,-5],"183":[212,3,3,4,0,-4],"184":[214,3,3,4,0,-3],"185":[216,1,3,2,0,-5],"186":[217,3,5,4,0,-5],"187":[219,2,3,3,0,-5],"188":[220,3,5,4,0,-5],"189":[222,3,5,4,0,-5],"190":[224,3,5,4,0,-5],"191":[226,3,5,4,0,-5],"192":[228,3,5,4,0,-5],"193":[230,3,5,4,0,-5],"194":[232,3,5,4,0,-5],"195":[234,3,5,4,0,-5],"196":[236,3,5,4,0,-5],"197":[238,3,5,4,0,-5],"198":[240,3,5,4,0,-5],"199":[242,3,6,4,0,-5],"200":[245,3,5,4,0,-5],"201":[247,3,5,4,0,-5],"202":[249,3,5,4,0,-5],"203":[251,3,5,4,0,-5],"204":[253,3,5,4,0,-5],"205":[255,3,5,4,0,-5],"206":[257,3,5,4,0,-5],"207":[259,3,5,4,0,-5],"208":[261,3,5,4,0,-5],"209":[263,3,5,4,0,-5],"210":[265,3,5,4,0,-5],"211":[267,3,5,4,0,-5],"212":[269,3,5,4,0,-5],"213":[271,3,5,4,0,-5],"214":[273,3,5,4,0,-5],"215":[275,3,3,4,0,-4],"216":[277,3,5,4,0,-5],"217":[279,3,5,4,0,-5],"218":[281,3,5,4,0,-5],"219":[283,3,5,4,0,-5],"220":[285,3,5,4,0,-5],"221":[287,3,5,4,0,-5],"222":[289,3,5,4,0,-5],"223":[291,3,6,4,0,-5],"224":[294,3,5,4,0,-5],"225":[296,3,5,4,0,-5],"226":[298,3,5,4,0,-5],"227":[300,3,5,4,0,-5],"228":[302,3,5,4,0,-5],"229":[304,3,5,4,0,-5],"230":[306,3,4,4,0,-4],"231":[308,3,5,4,0,-4],"232":[310,3,5,4,0,-5],"233":[312,3,5,4,0,-5],"234":[314,3,5,4,0,-5],"235":[316,3,5,4,0,-5],"236":[318,2,5,3,0,-5],"237":[320,2,5,3,0,-5],"238":[322,3,5,4,0,-5],"239":[324,3,5,4,0,-5],"240":[326,3,5,4,0,-5],"241":[328,3,5,4,0,-5],"242":[330,3,5,4,0,-5],"243":[332,3,5,4,0,-5],"244":[334,3,5,4,0,-5],"245":[336,3,5,4,0,-5],"246":[338,3,5,4,0,-5],"247":[340,3,5,4,0,-5],"248":[342,3,4,4,0,-4],"249":[344,3,5,4,0,-5],"250":[346,3,5,4,0,-5],"251":[348,3,5,4,0,-5],"252":[350,3,5,4,0,-5],"253":[352,3,6,4,0,-5],"254":[355,3,5,4,0,-4],"255":[357,3,6,4,0,-5],"285":[360,1,1,2,0,-1],"338":[361,3,5,4,0,-5],"339":[363,3,4,4,0,-4],"352":[365,3,5,4,0,-5],"353":[367,3,5,4,0,-5],"376":[369,3,5,4,0,-5],"381":[371,3,5,4,0,-5],"382":[373,3,5,4,0,-5],"3748":[375,1,1,2,0,-1],"5024":[376,1,1,2,0,-1],"8226":[377,1,1,2,0,-3],"8230":[378,3,1,4,0,-1],"8364":[379,3,5,4,0,-5],"65533":[381,4,5,5,0,-5]}}};
+// The panel's texts, {en: {key: text}, pt: ..., fr: ...}, and its letters beyond ASCII: glyphs {char: 5 columns}
+// for the 6x8 font, small {char: [w, h, advance, x offset, y offset, rows]} for the 4x6 font (shared/panel_strings.json and panel_glyphs.json).
+const PANEL = {"texts":{"en":{"wx_sun":"Clear","wx_part":"Partly cloudy","wx_rain":"Rain","wx_cloud":"Cloudy","wx_weather":"WEATHER","wx_home":"HOME","wx_high":"H","wx_low":"L","news":"NEWS","news_1":"City council approves new tram line for the riverside","news_2":"Local bakery wins national bread award","news_3":"Heavy rain expected across the north tonight","flight_to":"to","day_0":"SUN","day_1":"MON","day_2":"TUE","day_3":"WED","day_4":"THU","day_5":"FRI","day_6":"SAT","month_0":"JAN","month_1":"FEB","month_2":"MAR","month_3":"APR","month_4":"MAY","month_5":"JUN","month_6":"JUL","month_7":"AUG","month_8":"SEP","month_9":"OCT","month_10":"NOV","month_11":"DEC","connecting":"connecting","wifi_ok":"WIFI OK","nowifi_1":"NO WIFI","nowifi_2":"hold UP 5s","nowifi_3":"to set up","setup_password":"WIFI PASSWORD","problem_1":"PROBLEM","problem_2":"Data is failing","problem_3":"See the portal:","upd_title":"UPDATE","upd_type":"Type it in portal","upd_checking":"Checking","upd_downloading":"Downloading","upd_receiving":"Receiving","upd_installing":"Installing","upd_restarting":"Restarting","upd_screen_off":"Screen off","draft_no_flights":"NO FLIGHTS","draft_setup":"SETUP MODE","draft_pass":"PASS","draft_open":"OPEN","xmas_hoho":"HO HO HO!","xmas_cold":"BRRR","xmas_wish_1a":"MERRY","xmas_wish_1b":"XMAS","xmas_wish_2a":"WARM","xmas_wish_2b":"WISHES","xmas_wish_3a":"PEACE","xmas_wish_3b":"& LOVE","xmas_wish_4a":"HO HO","xmas_wish_4b":"HO!","xmas_day_left":"# DAY TO GO","xmas_days_left":"# DAYS TO GO","xmas_gloria_a":"GLORY","xmas_gloria_b":"TO GOD","xmas_kings":"WISE MEN","xmas_advent":"ADVENT","xmas_mass_a":"MIDNIGHT","xmas_mass_b":"MASS"},"pt":{"wx_sun":"Céu limpo","wx_part":"Pouco nublado","wx_rain":"Chuva","wx_cloud":"Nublado","wx_weather":"TEMPO","wx_home":"CASA","wx_high":"Máx","wx_low":"Mín","news":"NOTÍCIAS","news_1":"Câmara aprova nova linha de elétrico junto ao rio","news_2":"Padaria local vence prémio nacional do pão","news_3":"Chuva forte esperada esta noite no Norte","flight_to":"para","day_0":"DOM","day_1":"SEG","day_2":"TER","day_3":"QUA","day_4":"QUI","day_5":"SEX","day_6":"SÁB","month_0":"JAN","month_1":"FEV","month_2":"MAR","month_3":"ABR","month_4":"MAI","month_5":"JUN","month_6":"JUL","month_7":"AGO","month_8":"SET","month_9":"OUT","month_10":"NOV","month_11":"DEZ","connecting":"a ligar","wifi_ok":"WIFI LIGADO","nowifi_1":"SEM WIFI","nowifi_2":"prima UP 5s","nowifi_3":"e configure","setup_password":"PALAVRA-PASSE","problem_1":"PROBLEMA","problem_2":"Falha nos dados","problem_3":"Veja o portal:","upd_title":"ATUALIZAÇÃO","upd_type":"Insira no portal","upd_checking":"A verificar","upd_downloading":"A transferir","upd_receiving":"A receber","upd_installing":"A instalar","upd_restarting":"A reiniciar","upd_screen_off":"Ecrã apagado","draft_no_flights":"SEM VOOS","draft_setup":"CONFIGURAÇÃO","draft_pass":"PASSE","draft_open":"ABRIR","xmas_hoho":"HO HO HO!","xmas_cold":"BRRR","xmas_wish_1a":"FELIZ","xmas_wish_1b":"NATAL","xmas_wish_2a":"BOAS","xmas_wish_2b":"FESTAS","xmas_wish_3a":"PAZ E","xmas_wish_3b":"AMOR","xmas_wish_4a":"HO HO","xmas_wish_4b":"HO!","xmas_day_left":"FALTA # DIA","xmas_days_left":"FALTAM # DIAS","xmas_gloria_a":"GLÓRIA","xmas_gloria_b":"A DEUS","xmas_kings":"REIS MAGOS","xmas_advent":"ADVENTO","xmas_mass_a":"MISSA","xmas_mass_b":"DO GALO"},"fr":{"wx_sun":"Ciel dégagé","wx_part":"Peu nuageux","wx_rain":"Pluie","wx_cloud":"Nuageux","wx_weather":"MÉTÉO","wx_home":"MAISON","wx_high":"Max","wx_low":"Min","news":"ACTUALITÉS","news_1":"La mairie approuve le nouveau tram des quais","news_2":"Une boulangerie locale primée au niveau national","news_3":"Fortes pluies attendues cette nuit dans le nord","flight_to":"vers","day_0":"DIM","day_1":"LUN","day_2":"MAR","day_3":"MER","day_4":"JEU","day_5":"VEN","day_6":"SAM","month_0":"JANV","month_1":"FÉVR","month_2":"MARS","month_3":"AVR","month_4":"MAI","month_5":"JUIN","month_6":"JUIL","month_7":"AOÛT","month_8":"SEPT","month_9":"OCT","month_10":"NOV","month_11":"DÉC","connecting":"connexion","wifi_ok":"WIFI CONNECTÉ","nowifi_1":"PAS DE WIFI","nowifi_2":"tenez UP 5s","nowifi_3":"pour régler","setup_password":"MOT DE PASSE WIFI","problem_1":"PROBLÈME","problem_2":"Panne de données","problem_3":"Voir le portail :","upd_title":"MISE À JOUR","upd_type":"Saisir au portail","upd_checking":"Vérification","upd_downloading":"Téléchargement","upd_receiving":"Réception","upd_installing":"Installation","upd_restarting":"Redémarrage","upd_screen_off":"Écran éteint","draft_no_flights":"AUCUN VOL","draft_setup":"CONFIGURATION","draft_pass":"PASSE","draft_open":"OUVRIR","xmas_hoho":"HO HO HO!","xmas_cold":"BRRR","xmas_wish_1a":"JOYEUX","xmas_wish_1b":"NOËL","xmas_wish_2a":"BONNES","xmas_wish_2b":"FÊTES","xmas_wish_3a":"PAIX ET","xmas_wish_3b":"AMOUR","xmas_wish_4a":"HO HO","xmas_wish_4b":"HO!","xmas_day_left":"DANS # JOUR","xmas_days_left":"DANS # JOURS","xmas_gloria_a":"GLOIRE","xmas_gloria_b":"À DIEU","xmas_kings":"ROIS MAGES","xmas_advent":"AVENT","xmas_mass_a":"MESSE DE","xmas_mass_b":"MINUIT"}},"glyphs":{"°":[6,15,9,15,6],"À":[120,21,22,20,120],"Á":[120,20,22,21,120],"Ã":[122,21,23,22,121],"Ç":[30,161,161,97,18],"È":[124,85,86,84,68],"É":[124,84,86,85,68],"Ê":[124,86,85,86,68],"Ë":[124,85,84,85,68],"Í":[0,68,126,69,0],"Ó":[56,68,70,69,56],"Û":[60,66,65,66,60],"á":[32,84,86,85,120],"â":[32,86,85,86,120],"ã":[34,85,87,86,121],"é":[56,84,86,85,24],"í":[0,72,122,65,0]},"small":{"°":[3,3,4,0,-5,[64,160,64,0,0,0,0]],"À":[3,6,4,0,-6,[128,64,224,160,224,160,0]],"Á":[3,6,4,0,-6,[32,64,224,160,224,160,0]],"Ã":[3,6,4,0,-6,[96,192,224,160,224,160,0]],"Ç":[3,7,4,0,-6,[0,96,128,128,128,96,64]],"È":[3,6,4,0,-6,[128,64,224,192,128,224,0]],"É":[3,6,4,0,-6,[32,64,224,192,128,224,0]],"Ê":[3,6,4,0,-6,[64,160,224,192,128,224,0]],"Ë":[3,6,4,0,-6,[160,0,224,192,128,224,0]],"Í":[3,6,4,0,-6,[32,64,224,64,64,224,0]],"Ó":[3,6,4,0,-6,[32,64,224,160,160,224,0]],"Û":[3,6,4,0,-6,[64,160,160,160,160,224,0]],"á":[3,6,4,0,-6,[32,64,0,96,160,96,0]],"â":[3,6,4,0,-6,[64,160,0,96,160,96,0]],"ã":[3,6,4,0,-6,[96,192,0,96,160,96,0]],"é":[3,6,4,0,-6,[32,64,96,160,192,96,0]],"í":[2,6,3,0,-6,[64,128,0,128,128,128,0]]}};
+// The panel's text for a key, in the language of state.lang (the firmware's panelstr::get).
+const accented = s => [...s].some(ch => ch.charCodeAt(0) > 127);  // such a text also uses the row above the 4x6 letters
+function tr(key) { return (PANEL.texts[state.lang] || PANEL.texts.en)[key]; }
 const W = 64, H = 32, S = 8;
 
 /* ---------- framebuffer and fonts ---------- */
@@ -140,13 +149,13 @@ function glcdCode(ch) { return ch === '°' ? 248 : ch.charCodeAt(0) & 255; }
 function w6(s, size) { return s.length * 6 * (size || 1); }
 // Pixel width of a 4x6 string, as the panel's ttWidth(): every glyph's advance, minus the empty column after the last glyph
 // (a trailing degree ring keeps its gap there, like the panel).
-function wTT(s) { let w = 0; for (const ch of s) { const g = FONTS.tt.glyphs[ch.charCodeAt(0)]; w += g ? g[3] : 4; } return s.length && s[s.length - 1] !== '°' ? w - 1 : w; }
+function wTT(s) { let w = 0; for (const ch of s) { const own = PANEL.small[ch], g = FONTS.tt.glyphs[ch.charCodeAt(0)]; w += own ? own[2] : g ? g[3] : 4; } return s.length && s[s.length - 1] !== '°' ? w - 1 : w; }
 function drawGlcd(fb, x, y, s, c, size) {
   size = size || 1;
   for (const ch of s) {
-    const code = glcdCode(ch);
+    const code = glcdCode(ch), own = PANEL.glyphs[ch];  // letters beyond ASCII come from the table the firmware uses too
     for (let col = 0; col < 5; col++) {
-      const b = FONTS.glcd[code * 5 + col];
+      const b = own ? own[col] : FONTS.glcd[code * 5 + col];
       for (let row = 0; row < 8; row++) if (b & (1 << row)) fb.fill(x + col * size, y + row * size, size, size, c);
     }
     x += 6 * size;
@@ -154,7 +163,12 @@ function drawGlcd(fb, x, y, s, c, size) {
 }
 function drawTT(fb, x, base, s, c) {
   for (const ch of s) {
-    const g = FONTS.tt.glyphs[ch.charCodeAt(0)];
+    const own = PANEL.small[ch], g = FONTS.tt.glyphs[ch.charCodeAt(0)];
+    if (own) {
+      const [w, h, adv, xo, yo, rows] = own;
+      for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) if (rows[yy] & (0x80 >> xx)) fb.px(x + xo + xx, base + yo + yy, c);
+      x += adv; continue;
+    }
     if (!g) { x += 4; continue; }
     const [off, w, h, adv, xo, yo] = g; let bit = 0;
     for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
@@ -243,10 +257,10 @@ const FLIGHTS = [
   { chip: 'United · GUA-LAX', air: 'United', route: 'GUA-LAX', type: '737 MAX 8', from: 'Guatemala Aurora', to: 'Los Angeles Intl', alt: '9812ft', spd: '367mph', trk: '279°', vr: '-7ft/s', logo: 'orb' },
   { chip: 'Pan Am · JFK>SEA', air: 'PAN AM', route: 'JFK>SEA', type: 'B787-8', from: 'John F Kennedy Intl', to: 'Seattle Tacoma Intl', alt: '12240ft', spd: '380mph', trk: '301°', vr: '+9ft/s', logo: 'globe' },
 ];
-// Example weather the three weather layouts show (same values as the panel's demo weather).
-const WX = { loc: 'HOME', temp: '18', text: 'Partly cloudy', line: 'H21 L12 10%', icon: 'part', cols: [['21h', 'part', '18'], ['00h', 'sun', '21'], ['03h', 'rain', '15']] };
-const HEADLINES = ['City council approves new tram line for the riverside', 'Local bakery wins national bread award', 'Heavy rain expected across the north tonight'];
-const state = { flight: 0, style: 'dots', bright: 1, paused: false };
+// Example weather the three weather layouts show (same values as the panel's demo weather). loc null is the example place, '' is no place.
+const WX = { loc: null, temp: '18', hi: '21', lo: '12', pop: '10', icon: 'part', cols: [['21h', 'part', '18'], ['00h', 'sun', '21'], ['03h', 'rain', '15']] };
+const headline = i => tr('news_' + (i % 3 + 1));  // the example headlines
+const state = { lang: 'en', flight: 0, style: 'dots', bright: 1, paused: false };
 // The display name (the Display name setting, up to 24 characters of a-z, 0-9 and hyphens): the display is reached at <name>.local and its
 // setup Wi-Fi has the same name. The Connected screen and the problem message show "<name>.local" (screens.cpp portalHost): a long one is
 // cut by TT() like any text. The setup screen shows the name as the network name (screens.cpp setupScreen).
@@ -268,7 +282,9 @@ const flightB = (fb, t, ctx) => {
   T6(fb, ctx, 19, 1, f.air, WHITE, 44);
   T6(fb, ctx, 19, 9, f.route, CYAN, 44);
   TT(fb, ctx, 1, 23, f.type, AMBER, 62);
-  TT(fb, ctx, 1, 30, 'to ' + f.to, GREY, 62);
+  // Portuguese and French leave "para" / "vers" out when the line does not fit with it, so the place gets all of it (screens.cpp flightB).
+  const line = tr('flight_to') + ' ' + f.to;
+  TT(fb, ctx, 1, 30, state.lang === 'en' || wTT(line) <= 62 ? line : f.to, GREY, 62);
 };
 const flightC = (fb, t, ctx) => {
   const f = FLIGHTS[state.flight];
@@ -278,17 +294,26 @@ const flightC = (fb, t, ctx) => {
   TT(fb, ctx, 2, 26, f.alt + ' ' + f.spd, GREY, 60);
   TT(fb, ctx, 2, 31, f.trk + ' ' + f.vr, GREY, 60);
 };
+const wxText = () => tr('wx_' + WX.icon);
+// High, low and chance of rain. Labels that do not fit next to very cold values and 100 % make way for plain "high/low".
+const wxLine = () => {
+  const pop = WX.pop === '' ? '' : ' ' + WX.pop + '%', line = tr('wx_high') + WX.hi + ' ' + tr('wx_low') + WX.lo + pop;
+  return wTT(line) <= 60 ? line : WX.hi + '/' + WX.lo + pop;
+};
 const wxA = (fb, t, ctx) => {
   wxIcon(fb, 1, 2, WX.icon, 16);
-  T6(fb, ctx, WX.temp.length === 1 ? 27 : 21, 3, WX.temp, WHITE, 26, 2); drawGlcd(fb, 45, 3, '°', WHITE, 1); drawGlcd(fb, 51, 3, 'C', WHITE, 1);
-  TT(fb, ctx, 2, 25, WX.text, AMBER, 60);
-  TT(fb, ctx, 2, 31, WX.line, GREY, 60);
+  // -10 and colder: three characters of 12 px do not fit beside the icon, so the minus is a short bar and the rest moves 3 px right.
+  const cold = /^-..$/.test(WX.temp), temp = cold ? WX.temp.slice(1) : WX.temp, shift = cold ? 3 : 0;
+  if (cold) fb.fill(18, 9, 4, 2, WHITE);
+  T6(fb, ctx, (temp.length === 1 ? 27 : 21) + shift, 3, temp, WHITE, 26, 2); drawGlcd(fb, 45 + shift, 3, '°', WHITE, 1); drawGlcd(fb, 51 + shift, 3, 'C', WHITE, 1);
+  TT(fb, ctx, 2, 25, wxText(), AMBER, 60);
+  TT(fb, ctx, 2, 31, wxLine(), GREY, 60);
 };
 const wxB = (fb, t, ctx) => {
   const big = WX.temp + '°C';
-  TT(fb, ctx, 2, 7, (WX.loc || 'WEATHER').toUpperCase(), AMBER, 60);
-  T6(fb, ctx, centerX(w6(big, 2)), 10, big, WHITE, 62, 2);
-  TT(fb, ctx, centerX(wTT(WX.text)), 30, WX.text, GREY, 62);  // baseline 30: a 'y' descender reaches the baseline row, row 31 stays black
+  TT(fb, ctx, 2, 7, WX.loc === null ? tr('wx_home') : (WX.loc || tr('wx_weather')).toUpperCase(), AMBER, 60);
+  T6(fb, ctx, centerX(w6(big, 2)), accented(wxText()) ? 9 : 10, big, WHITE, 62, 2);
+  TT(fb, ctx, centerX(wTT(wxText())), 30, wxText(), GREY, 62);  // baseline 30: a 'y' descender reaches the baseline row, row 31 stays black
 };
 const wxC = (fb, t, ctx) => {
   WX.cols.forEach(([lab, ic, tmp], i) => {
@@ -299,16 +324,16 @@ const wxC = (fb, t, ctx) => {
   });
 };
 const newsA = (fb, t, ctx) => {
-  const h = HEADLINES[Math.floor(t / 14) % HEADLINES.length];
-  fb.fill(0, 0, W, 8, [0, 40, 90]); TT(fb, ctx, 2, 6, 'NEWS', WHITE, 60);
+  const h = headline(Math.floor(t / 14));
+  fb.fill(0, 0, W, 8, [0, 40, 90]); TT(fb, ctx, 2, 6, tr('news'), WHITE, 60);
   const wpx = w6(h, 1), x = W - ((t % 14) / 14) * (W + wpx);
   drawGlcd(fb, Math.round(x), 16, h, AMBER, 1);
   fb.fill(0, 0, 1, H, [0, 0, 0]);
 };
 const wrap = (s, maxChars) => { const out = []; let cur = ''; s.split(' ').forEach(w => { if ((cur + ' ' + w).trim().length > maxChars) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); out.push(cur); return out; };
 const newsB = (fb, t, ctx) => {
-  const h = HEADLINES[Math.floor(t / 4) % HEADLINES.length];
-  TT(fb, ctx, 2, 6, 'NEWS', BLUE, 60);
+  const h = headline(Math.floor(t / 4));
+  TT(fb, ctx, 2, 6, tr('news'), BLUE, 60);
   wrap(h, 15).slice(0, 4).forEach((l, i) => TT(fb, ctx, 2, 13 + i * 6, l, WHITE, 62));
 };
 const idleA = (fb, t, ctx) => {
@@ -316,11 +341,12 @@ const idleA = (fb, t, ctx) => {
   const colon = Math.floor(t * 2) % 2 === 0 ? ':' : ' ';
   const s = hh + colon + mm;
   T6(fb, ctx, centerX(w6(s, 2)), 4, s, WHITE, 64, 2);
-  const date = d.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).replace(',', '').toUpperCase();
+  const day = String(d.getDate()).padStart(state.lang === 'en' ? 2 : 1, '0');  // Portuguese and French write 5 NOV, not 05 NOV
+  const date = tr('day_' + d.getDay()) + ' ' + day + ' ' + tr('month_' + d.getMonth());
   TT(fb, ctx, centerX(wTT(date)), 29, date, GREY, 62);
 };
 const idleB = (fb, t, ctx) => {
-  TT(fb, ctx, centerX(wTT('NO FLIGHTS')), 6, 'NO FLIGHTS', GREY, 62);
+  TT(fb, ctx, centerX(wTT(tr('draft_no_flights'))), 6, tr('draft_no_flights'), GREY, 62);
   const cx = 31.5, cy = 20, R = 10, ang = (t * 1.4) % (Math.PI * 2);
   for (let a = 0; a < 40; a++) { const aa = ang - a * 0.05, br = Math.max(0, 1 - a / 40); for (let r = 1; r <= R; r++) fb.px(cx + Math.cos(aa) * r, cy + Math.sin(aa) * r, [0, 120 * br, 40 * br]); }
   for (let a = 0; a < 40; a++) fb.px(cx + Math.cos(a / 40 * 6.283) * R, cy + Math.sin(a / 40 * 6.283) * R, [20, 60, 30]);
@@ -330,10 +356,10 @@ const idleC = (fb, t) => {
   for (let i = 0; i < 3; i++) { const v = 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.5 - i * 0.9)); fb.fill(24 + i * 8, 15, 3, 3, [255 * v, 176 * v, 0]); }
 };
 const setupA = (fb, t, ctx) => {
-  TT(fb, ctx, 2, 6, 'SETUP MODE', AMBER, 62);
+  TT(fb, ctx, 2, 6, tr('draft_setup'), AMBER, 62);
   TT(fb, ctx, 2, 14, 'WIFI ' + DEVICE.name, WHITE, 62);
-  TT(fb, ctx, 2, 21, 'PASS 7K3PQ9XM', WHITE, 62);
-  TT(fb, ctx, 2, 28, 'OPEN 192.168.4.1', CYAN, 62);
+  TT(fb, ctx, 2, 21, tr('draft_pass') + ' 7K3PQ9XM', WHITE, 62);
+  TT(fb, ctx, 2, 28, tr('draft_open') + ' 192.168.4.1', CYAN, 62);
 };
 // The layout in use (screens.cpp setupScreen). A network name of up to 10 characters is drawn big; a longer one in the 4x6 font on up to two
 // lines of 15 characters, so the whole name (up to 24) can be read, and the rest moves down a little.
@@ -341,13 +367,13 @@ const setupB = (fb, t, ctx) => {
   const ssid = DEVICE.name;
   if (ssid.length <= 10) {
     T6(fb, ctx, 2, 0, ssid, AMBER, 62);
-    TT(fb, ctx, 2, 14, 'WIFI PASSWORD', GREY, 62);
+    TT(fb, ctx, 2, 14, tr('setup_password'), GREY, 62);
     T6(fb, ctx, 2, 16, '7K3PQ9XM', WHITE, 62);
     TT(fb, ctx, 2, 30, '192.168.4.1', CYAN, 62);
   } else {
     TT(fb, ctx, 2, 5, ssid.slice(0, 15), AMBER, 62);
     if (ssid.length > 15) TT(fb, ctx, 2, 11, ssid.slice(15, 30), AMBER, 62);
-    TT(fb, ctx, 2, 18, 'WIFI PASSWORD', GREY, 62);
+    TT(fb, ctx, 2, 18, tr('setup_password'), GREY, 62);
     T6(fb, ctx, 2, 19, '7K3PQ9XM', WHITE, 62);
     TT(fb, ctx, 2, 31, '192.168.4.1', CYAN, 62);
   }
@@ -355,52 +381,61 @@ const setupB = (fb, t, ctx) => {
 const boot = (fb, t, ctx) => {
   T6(fb, ctx, centerX(w6('ledmatrix', 1)), 7, 'ledmatrix', WHITE, 62);
   const dots = '.'.repeat(1 + Math.floor(t * 2) % 3);
-  TT(fb, ctx, 14, 24, 'connecting' + dots, GREY, 50);
+  TT(fb, ctx, centerX(wTT(tr('connecting'))) + 1, 24, tr('connecting') + dots, GREY, 50);
 };
 const connected = (fb, t, ctx) => {
-  TT(fb, ctx, 2, 8, 'WIFI OK', GREEN, 60); TT(fb, ctx, 2, 16, '192.168.1.100', WHITE, 62); TT(fb, ctx, 2, 24, portalHost(), CYAN, 62);
+  TT(fb, ctx, 2, 8, tr('wifi_ok'), GREEN, 60); TT(fb, ctx, 2, 16, '192.168.1.100', WHITE, 62); TT(fb, ctx, 2, 24, portalHost(), CYAN, 62);
 };
 // The message that points to the portal after an hour of failure (screens.cpp problemScreen). Named problemMsg because the
 // portal page shares this scope and lists problems of its own.
 const problemMsg = (fb, t, ctx) => {
-  T6(fb, ctx, 2, 1, 'PROBLEM', AMBER, 62);
-  TT(fb, ctx, 2, 15, 'Data is failing', WHITE, 60);
-  TT(fb, ctx, 2, 22, 'See the portal:', GREY, 60);
+  T6(fb, ctx, 2, 1, tr('problem_1'), AMBER, 62);
+  TT(fb, ctx, 2, 15, tr('problem_2'), WHITE, 60);
+  TT(fb, ctx, 2, 22, tr('problem_3'), GREY, 60);
   TT(fb, ctx, 2, 29, portalHost(), CYAN, 60);
 };
 // The two firmware-update screens (screens.cpp updateCodeScreen and updateProgressScreen). They are drawn instead of the normal
 // screens, never dimmed or drifted, so they may use column 63 and row 31 (the countdown bar uses row 31). UPD is the panel's
 // UpdateView, with an example in it: a code with 150 s left, then a download of 0.10.1 at 42 %.
-const UPD = { code: '012345', secondsLeft: 150, version: '0.10.1', percent: 42, line: 'Downloading' };
+const UPD = { code: '012345', secondsLeft: 150, version: '0.10.1', percent: 42, line: 'upd_downloading' };  // line: the key of a text
 const UPDATE_CODE_SECONDS = 180;  // how long a code is valid: the countdown bar's full length
 const clampN = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+// The title of both screens: in the 6x8 font when it has at most 6 letters, else in the 4x6 font. Returns whether it is small.
+const updateTitle = (fb, ctx) => {
+  const s = tr('upd_title'), small = s.length > 6;
+  if (small) TT(fb, ctx, 2, 6, s, AMBER, 44); else T6(fb, ctx, 2, 0, s, AMBER, 36);
+  return small;
+};
 const updateCode = (fb, t, ctx) => {
-  T6(fb, ctx, 2, 0, 'UPDATE', AMBER, 36);
+  updateTitle(fb, ctx);
   const left = clampN(UPD.secondsLeft, 0, 5999), clockText = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
   TT(fb, ctx, 62 - wTT(clockText), 6, clockText, left <= 30 ? RED : GREY, 30);  // m:ss, its last pixel in column 61
   const a = UPD.code.slice(0, 3), b = UPD.code.slice(3), gap = b.length ? 6 : 0;  // six digits: two groups of three
   const wa = wTTn(a, 2), x0 = centerX(wa + gap + (b.length ? wTTn(b, 2) : 0));
   drawTTn(fb, x0, 19, a, WHITE, 2);
   if (b.length) drawTTn(fb, x0 + wa + gap, 19, b, WHITE, 2);
-  TT(fb, ctx, centerX(wTT('Type it in portal')), 27, 'Type it in portal', GREY, 62);
+  TT(fb, ctx, centerX(wTT(tr('upd_type'))), 27, tr('upd_type'), GREY, 62);
   fb.fill(2, H - 1, 60, 1, [40, 40, 50]);
   const fill = Math.floor(clampN(left, 0, UPDATE_CODE_SECONDS) * 60 / UPDATE_CODE_SECONDS);
   if (fill > 0) fb.fill(2, H - 1, fill, 1, left <= 30 ? RED : AMBER);
 };
 const updateProgress = (fb, t, ctx) => {
-  T6(fb, ctx, 2, 0, 'UPDATE', AMBER, 36);
-  const pct = clampN(UPD.percent, 0, 100), p = pct + '%';
-  T6(fb, ctx, 63 - p.length * 6, 0, p, WHITE, 26);  // right-aligned: its last pixel in column 61
+  const pct = clampN(UPD.percent, 0, 100), p = pct + '%', line = tr(UPD.line);
+  if (updateTitle(fb, ctx)) TT(fb, ctx, 62 - wTT(p), 6, p, WHITE, 16);  // right-aligned: its last pixel in column 61
+  else T6(fb, ctx, 63 - p.length * 6, 0, p, WHITE, 26);
   let barY;
-  if (UPD.version) { T6(fb, ctx, 2, 9, 'v' + UPD.version, WHITE, 60); TT(fb, ctx, 2, 30, UPD.line, CYAN, 60); barY = 18; }
-  else { T6(fb, ctx, 2, 10, UPD.line, WHITE, 60); barY = 20; }  // an uploaded file of unknown version: the status word takes the number's place
+  if (UPD.version) { T6(fb, ctx, 2, 9, 'v' + UPD.version, WHITE, 60); TT(fb, ctx, 2, accented(line) ? 31 : 30, line, CYAN, 60); barY = 18; }
+  else {  // an uploaded file of unknown version: the status word takes the number's place, in the small font when it is long
+    if (line.length <= 10) T6(fb, ctx, 2, 10, line, WHITE, 60); else TT(fb, ctx, 2, 16, line, WHITE, 60);
+    barY = 20;
+  }
   fb.rect(2, barY, 60, 6, GREY);
   const fill = Math.floor(pct * 58 / 100);
   if (fill > 0) fb.fill(3, barY + 1, fill, 4, GREEN);
 };
 const nowifi = (fb, t, ctx) => {
   for (let i = 0; i < 12; i++) { fb.px(3 + i, 9 + i, RED); fb.px(14 - i, 9 + i, RED); fb.px(4 + i, 9 + i, RED); fb.px(13 - i, 9 + i, RED); }
-  TT(fb, ctx, 20, 10, 'NO WIFI', RED, 44); TT(fb, ctx, 20, 17, 'hold UP 5s', WHITE, 44); TT(fb, ctx, 20, 24, 'to set up', GREY, 44);
+  TT(fb, ctx, 20, 10, tr('nowifi_1'), RED, 44); TT(fb, ctx, 20, 17, tr('nowifi_2'), WHITE, 44); TT(fb, ctx, 20, 24, tr('nowifi_3'), GREY, 44);
 };
 
 
@@ -476,8 +511,8 @@ addPanel('status-grid', 'Problem message, display name of 15 characters (cut)', 
 const withUpd = (data, fn) => (fb, t, ctx) => { const keep = Object.assign({}, UPD); Object.assign(UPD, data); fn(fb, t, ctx); Object.assign(UPD, keep); };
 addPanel('update-grid', 'Code, 150 s left', '6×8, 4×6 and 4×6 doubled', withUpd({ code: '012345', secondsLeft: 150 }, updateCode));
 addPanel('update-grid', 'Code, last 30 s (red bar)', '6×8, 4×6 and 4×6 doubled', withUpd({ code: '480192', secondsLeft: 20 }, updateCode));
-addPanel('update-grid', 'Downloading version 0.10.1', FB6, withUpd({ version: '0.10.1', percent: 42, line: 'Downloading' }, updateProgress));
-addPanel('update-grid', 'Uploaded file, no version', F6, withUpd({ version: '', percent: 60, line: 'Uploading' }, updateProgress));
+addPanel('update-grid', 'Downloading version 0.10.1', FB6, withUpd({ version: '0.10.1', percent: 42, line: 'upd_downloading' }, updateProgress));
+addPanel('update-grid', 'Uploaded file, no version', F6, withUpd({ version: '', percent: 60, line: 'upd_receiving' }, updateProgress));
 
 /* ---------- controls ---------- */
 const chips = document.getElementById('flight-chips');
@@ -489,6 +524,10 @@ FLIGHTS.forEach((f, i) => {
 function setStyle(s) { state.style = s; document.getElementById('style-dots').setAttribute('aria-pressed', String(s === 'dots')); document.getElementById('style-px').setAttribute('aria-pressed', String(s === 'px')); renderAll(clock()); }
 document.getElementById('style-dots').addEventListener('click', () => setStyle('dots'));
 document.getElementById('style-px').addEventListener('click', () => setStyle('px'));
+// The same page opened with #pt or #fr starts in that language.
+const langBox = document.getElementById('lang');
+function setLang(l) { state.lang = PANEL.texts[l] ? l : 'en'; langBox.value = state.lang; renderAll(clock()); }
+langBox.addEventListener('change', () => setLang(langBox.value));
 document.getElementById('bright').addEventListener('input', e => { state.bright = e.target.value / 100; renderAll(clock()); });
 const pauseBox = document.getElementById('pause');
 pauseBox.checked = window.matchMedia('(prefers-reduced-motion: reduce)').matches; state.paused = pauseBox.checked;
@@ -504,6 +543,6 @@ function loop(ts) {
   }
   requestAnimationFrame(loop);
 }
-renderAll(0);
+setLang(location.hash.slice(1));
 requestAnimationFrame(loop);
 </script>

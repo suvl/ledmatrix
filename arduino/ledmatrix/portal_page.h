@@ -25,7 +25,7 @@ input:disabled{opacity:.45}
 input[aria-invalid=true]{border-color:var(--warn)}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .switch{display:flex;align-items:center;gap:10px;margin:8px 0;color:var(--text);font-size:15px}
-.switch input{width:20px;height:20px;accent-color:var(--amber)}
+.switch input{flex:none;width:20px;height:20px;accent-color:var(--amber)}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
 .opt{background:#0b0d10;border:2px solid var(--line);border-radius:8px;padding:6px;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-align:center}
 .opt canvas{width:100%;height:auto;aspect-ratio:2/1;display:block;border-radius:4px;margin-bottom:4px}
@@ -38,11 +38,11 @@ button.primary{background:var(--amber);color:#1a1300;border:0;border-radius:8px;
 button.ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
 button.search{margin-top:8px}
 #status{font-size:14px;color:var(--muted)}#status.ok{color:var(--ok)}#status.err{color:var(--warn)}
-#probLog td{white-space:nowrap;overflow-wrap:anywhere;vertical-align:top}#probLog td:nth-child(3){white-space:normal}#probLog td:nth-child(2)::first-letter{text-transform:uppercase}
+#probLog td{white-space:nowrap;overflow-wrap:anywhere;vertical-align:top}#probLog td:nth-child(n+3){white-space:normal}#probLog td:nth-child(3){min-width:19em}#probLog td:nth-child(4){min-width:9em;overflow-wrap:normal}#probLog td:nth-child(2)::first-letter{text-transform:uppercase}
 .sub{display:block;color:var(--muted);font-size:12px}#probNow{color:var(--warn)}.note.ok{color:var(--ok)}
-@media(max-width:640px){#probLog,#probLog tbody{display:block}#probLog thead{display:none}#probLog tr{display:grid;grid-template-columns:auto 1fr;gap:0 12px;padding:8px 0;border-bottom:1px solid var(--line)}#probLog td{border:0;padding:1px 0;white-space:normal}#probLog td:nth-child(n+3){grid-column:1/-1}#probLog td:first-child,#probLog td:nth-child(4){color:var(--muted)}#probLog td:nth-child(2){font-weight:600}}
+@media(max-width:640px){#probLog,#probLog tbody{display:block}#probLog thead{display:none}#probLog tr{display:grid;grid-template-columns:auto 1fr;gap:0 12px;padding:8px 0;border-bottom:1px solid var(--line)}#probLog td{border:0;padding:1px 0;white-space:normal}#probLog td:nth-child(n+3){grid-column:1/-1;min-width:0}#probLog td:first-child,#probLog td:nth-child(4){color:var(--muted)}#probLog td:nth-child(2){font-weight:600}}
 [hidden]{display:none!important}
-h3{font-size:15px;margin:0 0 6px}
+h3{font-size:15px;margin:0 0 6px}label.h{font:inherit;color:inherit;margin:0}
 .note.err{color:var(--warn)}#fwMsg:empty,#upMsg:empty{margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .banner{display:block;margin:0 0 16px;padding:12px 14px;border:2px solid var(--amber);border-radius:10px;background:rgba(255,176,0,.1);color:var(--text);font-weight:600;text-decoration:none}.banner:hover{background:rgba(255,176,0,.17)}
@@ -69,9 +69,15 @@ code{background:#0b0d10;padding:2px 6px;border-radius:4px}
 </head>
 <body>
 <main>
-<h1>ledmatrix</h1>
+<h1 translate="no">ledmatrix</h1>
 <p class="lede">Settings for the display. Changes apply when you press Save, except brightness, which applies as soon as you release the slider.</p>
 <a class="banner" id="fwBanner" href="#fw" hidden></a>
+
+<section>
+<h2><label for="lang" class="h">Language</label></h2>
+<select id="lang" translate="no"><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option></select>
+<p class="note">The language of this page and of the words on the display. It changes when you press Save.</p>
+</section>
 
 <section>
 <h2>What to show</h2>
@@ -80,7 +86,7 @@ code{background:#0b0d10;padding:2px 6px;border-radius:4px}
 <p class="note" id="wxCredit">Weather works anywhere in the world. In Portugal the data is from <a href="https://www.ipma.pt" target="_blank" rel="noopener noreferrer">IPMA</a>; elsewhere it is <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> (CC BY 4.0), rounded and shown as four icons. Snow shows as rain for now.</p>
 <label class="switch"><input type="checkbox" id="showNews"> Headlines</label>
 <label class="switch"><input type="checkbox" id="showXmas"> Christmas</label>
-<p class="note">Thirteen animated Christmas scenes (a village, Santa's sleigh, the tree, a snowman, a fireplace, the nativity, the three kings, the Advent wreath and midnight Mass, and more) play one after the other in the place of weather, headlines and the clock, with a countdown in Portuguese. The weather scene shows the real temperature. Planes still come first. While Christmas is on, weather, headlines and the clock and idle screens are not shown, and their settings are greyed out (they are kept for when it is off). Off by default.</p>
+<p class="note">Thirteen animated Christmas scenes (a village, Santa's sleigh, the tree, a snowman, a fireplace, the nativity, the three kings, the Advent wreath and midnight Mass, and more) play one after the other in the place of weather, headlines and the clock, with a countdown in the display's language. The weather scene shows the real temperature. Planes still come first. While Christmas is on, weather, headlines and the clock and idle screens are not shown, and their settings are greyed out (they are kept for when it is off). Off by default.</p>
 <label for="dwell">Show each new plane for <b id="dwellVal">10</b> seconds</label>
 <input type="range" id="dwell" min="3" max="60" step="1" value="10">
 <label class="switch"><input type="checkbox" id="cyclePlanes"> Cycle every plane in range</label>
@@ -165,7 +171,7 @@ code{background:#0b0d10;padding:2px 6px;border-radius:4px}
 <h2>Data service</h2>
 <p class="note">The address of your ledmatrix-api service, for example <code>apis.example.com</code>. Leave it empty to show example screens. It also needs a location above for flights and weather. There is nothing to enter for access: the display signs every request to your service with a key that belongs to this board, and the service checks it. The key is put on the board over USB and cannot be set here.</p>
 <label for="svc">Service address</label>
-<input type="text" id="svc" maxlength="63" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="apis.example.com">
+<input type="text" id="svc" maxlength="63" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" placeholder="apis.example.com">
 <label id="devLabel">This board&rsquo;s ID</label>
 <p style="margin:0"><code id="devId" aria-labelledby="devLabel" title="Click once to select the whole ID, then copy it">…</code></p>
 <p class="note" id="idNote">Loading…</p>
@@ -248,20 +254,20 @@ code{background:#0b0d10;padding:2px 6px;border-radius:4px}
 <div id="queries"></div>
 <label for="edition">Headlines language and region</label>
 <select id="edition"><option value="0">Portuguese (Portugal)</option><option value="1">Portuguese (Brazil)</option><option value="2">English (United Kingdom)</option><option value="3">English (United States)</option><option value="4">English (Australia)</option><option value="5">English (Canada)</option><option value="6">Spanish (Spain)</option><option value="7">Spanish (Mexico)</option><option value="8">French (France)</option><option value="9">German (Germany)</option><option value="10">Italian (Italy)</option><option value="11">Dutch (Netherlands)</option></select>
-<p class="note">Which Google News edition the headlines come from. Your topics are searched in that edition, so write them in its language. The panel&rsquo;s fonts have no accented letters: they show as odd characters or are left out.</p>
+<p class="note">Which Google News edition the headlines come from. Your topics are searched in that edition, so write them in its language. Accented letters in headlines show as odd characters or are left out.</p>
 </section>
 
 <section>
 <h2>Wi-Fi and device</h2>
 <label for="devName">Display name</label>
-<input type="text" id="devName" maxlength="24" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ledmatrix" aria-describedby="devNameNote devNameRules devNameClash devNameChange">
+<input type="text" id="devName" maxlength="24" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" placeholder="ledmatrix" aria-describedby="devNameNote devNameRules devNameClash devNameChange">
 <p class="note" id="devNameNote">The display is reached at <b id="devNameHost">ledmatrix.local</b> and its setup Wi-Fi is called <b id="devNameAp">ledmatrix</b>. Change it only if you run more than one display on this network.</p>
 <p class="note" id="devNameRules">Use 1 to 24 letters, digits or hyphens, with no hyphen at the start or end. Capital letters become lower case.</p>
 <p class="note" id="devNameClash">Each display on a network needs a name of its own. If another device there already answers to the same name, the display adds <code>-2</code> to its own (for example <code>kitchen-2.local</code>). The address line on the display itself does not show that <code>-2</code>, but the IP address above it always works.</p>
 <p class="note" id="devNameChange" hidden>Saving a new name restarts the display, which takes about 20 seconds. Afterwards it is reached at <b id="devNewHost"></b> and its setup Wi-Fi is called <b id="devNewAp"></b>. This page opens the new address by itself once the display answers there.</p>
 <p class="note" id="devNameDone" role="status" aria-live="polite" hidden></p>
 <p id="wifi" class="note">Loading…</p>
-<form method="post" action="/forget" onsubmit="return confirm('Forget this Wi-Fi network and restart into setup mode?')"><button type="submit" class="ghost">Forget this Wi-Fi network</button></form>
+<form method="post" action="/forget" id="forget"><button type="submit" class="ghost">Forget this Wi-Fi network</button></form>
 </section>
 </main>
 
@@ -269,6 +275,12 @@ code{background:#0b0d10;padding:2px 6px;border-radius:4px}
 
 <script>
 const FONTS = {"glcd":[0,0,0,0,0,62,91,79,91,62,62,107,79,107,62,28,62,124,62,28,24,60,126,60,24,28,87,125,87,28,28,94,127,94,28,0,24,60,24,0,255,231,195,231,255,0,24,36,24,0,255,231,219,231,255,48,72,58,6,14,38,41,121,41,38,64,127,5,5,7,64,127,5,37,63,90,60,231,60,90,127,62,28,28,8,8,28,28,62,127,20,34,127,34,20,95,95,0,95,95,6,9,127,1,127,0,102,137,149,106,96,96,96,96,96,148,162,255,162,148,8,4,126,4,8,16,32,126,32,16,8,8,42,28,8,8,28,42,8,8,30,16,16,16,16,12,30,12,30,12,48,56,62,56,48,6,14,62,14,6,0,0,0,0,0,0,0,95,0,0,0,7,0,7,0,20,127,20,127,20,36,42,127,42,18,35,19,8,100,98,54,73,86,32,80,0,8,7,3,0,0,28,34,65,0,0,65,34,28,0,42,28,127,28,42,8,8,62,8,8,0,128,112,48,0,8,8,8,8,8,0,0,96,96,0,32,16,8,4,2,62,81,73,69,62,0,66,127,64,0,114,73,73,73,70,33,65,73,77,51,24,20,18,127,16,39,69,69,69,57,60,74,73,73,49,65,33,17,9,7,54,73,73,73,54,70,73,73,41,30,0,0,20,0,0,0,64,52,0,0,0,8,20,34,65,20,20,20,20,20,0,65,34,20,8,2,1,89,9,6,62,65,93,89,78,124,18,17,18,124,127,73,73,73,54,62,65,65,65,34,127,65,65,65,62,127,73,73,73,65,127,9,9,9,1,62,65,65,81,115,127,8,8,8,127,0,65,127,65,0,32,64,65,63,1,127,8,20,34,65,127,64,64,64,64,127,2,28,2,127,127,4,8,16,127,62,65,65,65,62,127,9,9,9,6,62,65,81,33,94,127,9,25,41,70,38,73,73,73,50,3,1,127,1,3,63,64,64,64,63,31,32,64,32,31,63,64,56,64,63,99,20,8,20,99,3,4,120,4,3,97,89,73,77,67,0,127,65,65,65,2,4,8,16,32,0,65,65,65,127,4,2,1,2,4,64,64,64,64,64,0,3,7,8,0,32,84,84,120,64,127,40,68,68,56,56,68,68,68,40,56,68,68,40,127,56,84,84,84,24,0,8,126,9,2,24,164,164,156,120,127,8,4,4,120,0,68,125,64,0,32,64,64,61,0,127,16,40,68,0,0,65,127,64,0,124,4,120,4,120,124,8,4,4,120,56,68,68,68,56,252,24,36,36,24,24,36,36,24,252,124,8,4,4,8,72,84,84,84,36,4,4,63,68,36,60,64,64,32,124,28,32,64,32,28,60,64,48,64,60,68,40,16,40,68,76,144,144,144,124,68,100,84,76,68,0,8,54,65,0,0,0,119,0,0,0,65,54,8,0,2,1,2,4,2,60,38,35,38,60,30,161,161,97,18,58,64,64,32,122,56,84,84,85,89,33,85,85,121,65,34,84,84,120,66,33,85,84,120,64,32,84,85,121,64,12,30,82,114,18,57,85,85,85,89,57,84,84,84,89,57,85,84,84,88,0,0,69,124,65,0,2,69,125,66,0,1,69,124,64,125,18,17,18,125,240,40,37,40,240,124,84,85,69,0,32,84,84,124,84,124,10,9,127,73,50,73,73,73,50,58,68,68,68,58,50,74,72,72,48,58,65,65,33,122,58,66,64,32,120,0,157,160,160,125,61,66,66,66,61,61,64,64,64,61,60,36,255,36,36,72,126,73,67,102,43,47,252,47,43,255,9,41,246,32,192,136,126,9,3,32,84,84,121,65,0,0,68,125,65,48,72,72,74,50,56,64,64,34,122,0,122,10,10,114,125,13,25,49,125,38,41,41,47,40,38,41,41,41,38,48,72,77,64,32,56,8,8,8,8,8,8,8,8,56,47,16,200,172,186,47,16,40,52,250,0,0,123,0,0,8,20,42,20,34,34,20,42,20,8,85,0,85,0,85,170,85,170,85,170,255,85,255,85,255,0,0,0,255,0,16,16,16,255,0,20,20,20,255,0,16,16,255,0,255,16,16,240,16,240,20,20,20,252,0,20,20,247,0,255,0,0,255,0,255,20,20,244,4,252,20,20,23,16,31,16,16,31,16,31,20,20,20,31,0,16,16,16,240,0,0,0,0,31,16,16,16,16,31,16,16,16,16,240,16,0,0,0,255,16,16,16,16,16,16,16,16,16,255,16,0,0,0,255,20,0,0,255,0,255,0,0,31,16,23,0,0,252,4,244,20,20,23,16,23,20,20,244,4,244,0,0,255,0,247,20,20,20,20,20,20,20,247,0,247,20,20,20,23,20,16,16,31,16,31,20,20,20,244,20,16,16,240,16,240,0,0,31,16,31,0,0,0,31,20,0,0,0,252,20,0,0,240,16,240,16,16,255,16,255,20,20,20,255,20,16,16,16,31,0,0,0,0,240,16,255,255,255,255,255,240,240,240,240,240,255,255,255,0,0,0,0,0,255,255,15,15,15,15,15,56,68,68,56,68,252,74,74,74,52,126,2,2,6,6,2,126,2,126,2,99,85,73,65,99,56,68,68,60,4,64,126,32,30,32,6,2,126,2,2,153,165,231,165,153,28,42,73,42,28,76,114,1,114,76,48,74,77,77,48,48,72,120,72,48,188,98,90,70,61,62,73,73,73,0,126,1,1,1,126,42,42,42,42,42,68,68,95,68,68,64,81,74,68,64,64,68,74,81,64,0,0,255,1,3,224,128,255,0,0,8,8,107,107,8,54,18,54,36,54,6,15,9,15,6,0,0,24,24,0,0,0,16,16,0,48,64,255,1,1,0,31,1,1,30,0,25,29,23,18,0,60,60,60,60,0,0,0,0,0],"tt":{"bitmaps":[0,232,180,190,250,121,228,133,66,219,214,192,106,64,149,128,170,128,93,0,96,224,128,37,72,118,220,117,64,197,78,197,28,183,146,243,28,115,222,229,72,247,222,247,156,160,70,42,34,227,128,136,168,229,4,87,198,87,218,215,92,114,70,214,220,243,206,243,200,115,214,183,218,233,46,36,212,183,90,146,78,191,218,191,250,86,212,215,72,86,246,215,234,113,28,233,36,182,214,182,164,183,250,181,90,181,36,229,78,242,78,136,128,228,158,84,224,144,206,240,154,220,114,48,46,214,119,48,43,164,119,148,154,218,184,32,154,128,151,106,201,46,255,208,214,208,86,160,214,232,118,178,114,64,121,224,93,38,182,176,183,160,191,240,169,80,181,148,239,112,106,38,216,200,172,120,184,94,116,107,174,171,170,181,116,216,106,172,160,113,128,119,142,100,228,192,218,128,224,85,0,93,14,201,128,239,128,96,182,232,117,182,255,128,71,0,224,85,14,152,144,50,144,102,216,50,65,78,69,122,81,122,225,122,121,122,170,250,218,250,123,238,114,50,128,71,238,83,238,227,238,163,238,71,174,83,174,227,174,163,174,215,220,206,250,71,222,83,222,227,222,207,222,163,222,170,128,119,220,138,222,42,222,226,222,162,222,42,244,158,248,119,93,0,69,222,81,222,225,222,121,222,161,222,109,222,127,224,113,148,69,246,81,246,225,246,161,246,154,128,101,64,225,36,161,36,121,214,207,90,69,84,81,84,225,84,205,84,161,84,67,132,126,224,138,214,42,214,226,214,162,214,42,178,128,154,232,162,178,128,0,123,230,127,112,175,60,175,60,162,164,189,238,189,238,0,0,128,160,127,230,234,170,224],"glyphs":{"32":[0,1,1,2,0,-5],"33":[1,1,5,2,0,-5],"34":[2,3,2,4,0,-5],"35":[3,3,5,4,0,-5],"36":[5,3,5,4,0,-5],"37":[7,3,5,4,0,-5],"38":[9,3,5,4,0,-5],"39":[11,1,2,2,0,-5],"40":[12,2,5,3,0,-5],"41":[14,2,5,3,0,-5],"42":[16,3,3,4,0,-5],"43":[18,3,3,4,0,-4],"44":[20,2,2,3,0,-2],"45":[21,3,1,4,0,-3],"46":[22,1,1,2,0,-1],"47":[23,3,5,4,0,-5],"48":[25,3,5,4,0,-5],"49":[27,2,5,3,0,-5],"50":[29,3,5,4,0,-5],"51":[31,3,5,4,0,-5],"52":[33,3,5,4,0,-5],"53":[35,3,5,4,0,-5],"54":[37,3,5,4,0,-5],"55":[39,3,5,4,0,-5],"56":[41,3,5,4,0,-5],"57":[43,3,5,4,0,-5],"58":[45,1,3,2,0,-4],"59":[46,2,4,3,0,-4],"60":[47,3,5,4,0,-5],"61":[49,3,3,4,0,-4],"62":[51,3,5,4,0,-5],"63":[53,3,5,4,0,-5],"64":[55,3,5,4,0,-5],"65":[57,3,5,4,0,-5],"66":[59,3,5,4,0,-5],"67":[61,3,5,4,0,-5],"68":[63,3,5,4,0,-5],"69":[65,3,5,4,0,-5],"70":[67,3,5,4,0,-5],"71":[69,3,5,4,0,-5],"72":[71,3,5,4,0,-5],"73":[73,3,5,4,0,-5],"74":[75,3,5,4,0,-5],"75":[77,3,5,4,0,-5],"76":[79,3,5,4,0,-5],"77":[81,3,5,4,0,-5],"78":[83,3,5,4,0,-5],"79":[85,3,5,4,0,-5],"80":[87,3,5,4,0,-5],"81":[89,3,5,4,0,-5],"82":[91,3,5,4,0,-5],"83":[93,3,5,4,0,-5],"84":[95,3,5,4,0,-5],"85":[97,3,5,4,0,-5],"86":[99,3,5,4,0,-5],"87":[101,3,5,4,0,-5],"88":[103,3,5,4,0,-5],"89":[105,3,5,4,0,-5],"90":[107,3,5,4,0,-5],"91":[109,3,5,4,0,-5],"92":[111,3,3,4,0,-4],"93":[113,3,5,4,0,-5],"94":[115,3,2,4,0,-5],"95":[116,3,1,4,0,-1],"96":[117,2,2,3,0,-5],"97":[118,3,4,4,0,-4],"98":[120,3,5,4,0,-5],"99":[122,3,4,4,0,-4],"100":[124,3,5,4,0,-5],"101":[126,3,4,4,0,-4],"102":[128,3,5,4,0,-5],"103":[130,3,5,4,0,-4],"104":[132,3,5,4,0,-5],"105":[134,1,5,2,0,-5],"106":[135,3,6,4,0,-5],"107":[138,3,5,4,0,-5],"108":[140,3,5,4,0,-5],"109":[142,3,4,4,0,-4],"110":[144,3,4,4,0,-4],"111":[146,3,4,4,0,-4],"112":[148,3,5,4,0,-4],"113":[150,3,5,4,0,-4],"114":[152,3,4,4,0,-4],"115":[154,3,4,4,0,-4],"116":[156,3,5,4,0,-5],"117":[158,3,4,4,0,-4],"118":[160,3,4,4,0,-4],"119":[162,3,4,4,0,-4],"120":[164,3,4,4,0,-4],"121":[166,3,5,4,0,-4],"122":[168,3,4,4,0,-4],"123":[170,3,5,4,0,-5],"124":[172,1,5,2,0,-5],"125":[173,3,5,4,0,-5],"126":[175,3,2,4,0,-5],"161":[176,1,5,2,0,-5],"162":[177,3,5,4,0,-5],"163":[179,3,5,4,0,-5],"164":[181,3,5,4,0,-5],"165":[183,3,5,4,0,-5],"166":[185,1,5,2,0,-5],"167":[186,3,5,4,0,-5],"168":[188,3,1,4,0,-5],"169":[189,3,3,4,0,-5],"170":[191,3,5,4,0,-5],"171":[193,2,3,3,0,-5],"172":[194,3,2,4,0,-4],"173":[195,2,1,3,0,-3],"174":[196,3,3,4,0,-5],"175":[198,3,1,4,0,-5],"176":[199,3,3,4,0,-5],"177":[201,3,5,4,0,-5],"178":[203,3,3,4,0,-5],"179":[205,3,3,4,0,-5],"180":[207,2,2,3,0,-5],"181":[208,3,5,4,0,-5],"182":[210,3,5,4,0,-5],"183":[212,3,3,4,0,-4],"184":[214,3,3,4,0,-3],"185":[216,1,3,2,0,-5],"186":[217,3,5,4,0,-5],"187":[219,2,3,3,0,-5],"188":[220,3,5,4,0,-5],"189":[222,3,5,4,0,-5],"190":[224,3,5,4,0,-5],"191":[226,3,5,4,0,-5],"192":[228,3,5,4,0,-5],"193":[230,3,5,4,0,-5],"194":[232,3,5,4,0,-5],"195":[234,3,5,4,0,-5],"196":[236,3,5,4,0,-5],"197":[238,3,5,4,0,-5],"198":[240,3,5,4,0,-5],"199":[242,3,6,4,0,-5],"200":[245,3,5,4,0,-5],"201":[247,3,5,4,0,-5],"202":[249,3,5,4,0,-5],"203":[251,3,5,4,0,-5],"204":[253,3,5,4,0,-5],"205":[255,3,5,4,0,-5],"206":[257,3,5,4,0,-5],"207":[259,3,5,4,0,-5],"208":[261,3,5,4,0,-5],"209":[263,3,5,4,0,-5],"210":[265,3,5,4,0,-5],"211":[267,3,5,4,0,-5],"212":[269,3,5,4,0,-5],"213":[271,3,5,4,0,-5],"214":[273,3,5,4,0,-5],"215":[275,3,3,4,0,-4],"216":[277,3,5,4,0,-5],"217":[279,3,5,4,0,-5],"218":[281,3,5,4,0,-5],"219":[283,3,5,4,0,-5],"220":[285,3,5,4,0,-5],"221":[287,3,5,4,0,-5],"222":[289,3,5,4,0,-5],"223":[291,3,6,4,0,-5],"224":[294,3,5,4,0,-5],"225":[296,3,5,4,0,-5],"226":[298,3,5,4,0,-5],"227":[300,3,5,4,0,-5],"228":[302,3,5,4,0,-5],"229":[304,3,5,4,0,-5],"230":[306,3,4,4,0,-4],"231":[308,3,5,4,0,-4],"232":[310,3,5,4,0,-5],"233":[312,3,5,4,0,-5],"234":[314,3,5,4,0,-5],"235":[316,3,5,4,0,-5],"236":[318,2,5,3,0,-5],"237":[320,2,5,3,0,-5],"238":[322,3,5,4,0,-5],"239":[324,3,5,4,0,-5],"240":[326,3,5,4,0,-5],"241":[328,3,5,4,0,-5],"242":[330,3,5,4,0,-5],"243":[332,3,5,4,0,-5],"244":[334,3,5,4,0,-5],"245":[336,3,5,4,0,-5],"246":[338,3,5,4,0,-5],"247":[340,3,5,4,0,-5],"248":[342,3,4,4,0,-4],"249":[344,3,5,4,0,-5],"250":[346,3,5,4,0,-5],"251":[348,3,5,4,0,-5],"252":[350,3,5,4,0,-5],"253":[352,3,6,4,0,-5],"254":[355,3,5,4,0,-4],"255":[357,3,6,4,0,-5],"285":[360,1,1,2,0,-1],"338":[361,3,5,4,0,-5],"339":[363,3,4,4,0,-4],"352":[365,3,5,4,0,-5],"353":[367,3,5,4,0,-5],"376":[369,3,5,4,0,-5],"381":[371,3,5,4,0,-5],"382":[373,3,5,4,0,-5],"3748":[375,1,1,2,0,-1],"5024":[376,1,1,2,0,-1],"8226":[377,1,1,2,0,-3],"8230":[378,3,1,4,0,-1],"8364":[379,3,5,4,0,-5],"65533":[381,4,5,5,0,-5]}}};
+// The panel's texts, {en: {key: text}, pt: ..., fr: ...}, and its letters beyond ASCII: glyphs {char: 5 columns}
+// for the 6x8 font, small {char: [w, h, advance, x offset, y offset, rows]} for the 4x6 font (shared/panel_strings.json and panel_glyphs.json).
+const PANEL = {"texts":{"en":{"wx_sun":"Clear","wx_part":"Partly cloudy","wx_rain":"Rain","wx_cloud":"Cloudy","wx_weather":"WEATHER","wx_home":"HOME","wx_high":"H","wx_low":"L","news":"NEWS","news_1":"City council approves new tram line for the riverside","news_2":"Local bakery wins national bread award","news_3":"Heavy rain expected across the north tonight","flight_to":"to","day_0":"SUN","day_1":"MON","day_2":"TUE","day_3":"WED","day_4":"THU","day_5":"FRI","day_6":"SAT","month_0":"JAN","month_1":"FEB","month_2":"MAR","month_3":"APR","month_4":"MAY","month_5":"JUN","month_6":"JUL","month_7":"AUG","month_8":"SEP","month_9":"OCT","month_10":"NOV","month_11":"DEC","connecting":"connecting","wifi_ok":"WIFI OK","nowifi_1":"NO WIFI","nowifi_2":"hold UP 5s","nowifi_3":"to set up","setup_password":"WIFI PASSWORD","problem_1":"PROBLEM","problem_2":"Data is failing","problem_3":"See the portal:","upd_title":"UPDATE","upd_type":"Type it in portal","upd_checking":"Checking","upd_downloading":"Downloading","upd_receiving":"Receiving","upd_installing":"Installing","upd_restarting":"Restarting","upd_screen_off":"Screen off","draft_no_flights":"NO FLIGHTS","draft_setup":"SETUP MODE","draft_pass":"PASS","draft_open":"OPEN","xmas_hoho":"HO HO HO!","xmas_cold":"BRRR","xmas_wish_1a":"MERRY","xmas_wish_1b":"XMAS","xmas_wish_2a":"WARM","xmas_wish_2b":"WISHES","xmas_wish_3a":"PEACE","xmas_wish_3b":"& LOVE","xmas_wish_4a":"HO HO","xmas_wish_4b":"HO!","xmas_day_left":"# DAY TO GO","xmas_days_left":"# DAYS TO GO","xmas_gloria_a":"GLORY","xmas_gloria_b":"TO GOD","xmas_kings":"WISE MEN","xmas_advent":"ADVENT","xmas_mass_a":"MIDNIGHT","xmas_mass_b":"MASS"},"pt":{"wx_sun":"Céu limpo","wx_part":"Pouco nublado","wx_rain":"Chuva","wx_cloud":"Nublado","wx_weather":"TEMPO","wx_home":"CASA","wx_high":"Máx","wx_low":"Mín","news":"NOTÍCIAS","news_1":"Câmara aprova nova linha de elétrico junto ao rio","news_2":"Padaria local vence prémio nacional do pão","news_3":"Chuva forte esperada esta noite no Norte","flight_to":"para","day_0":"DOM","day_1":"SEG","day_2":"TER","day_3":"QUA","day_4":"QUI","day_5":"SEX","day_6":"SÁB","month_0":"JAN","month_1":"FEV","month_2":"MAR","month_3":"ABR","month_4":"MAI","month_5":"JUN","month_6":"JUL","month_7":"AGO","month_8":"SET","month_9":"OUT","month_10":"NOV","month_11":"DEZ","connecting":"a ligar","wifi_ok":"WIFI LIGADO","nowifi_1":"SEM WIFI","nowifi_2":"prima UP 5s","nowifi_3":"e configure","setup_password":"PALAVRA-PASSE","problem_1":"PROBLEMA","problem_2":"Falha nos dados","problem_3":"Veja o portal:","upd_title":"ATUALIZAÇÃO","upd_type":"Insira no portal","upd_checking":"A verificar","upd_downloading":"A transferir","upd_receiving":"A receber","upd_installing":"A instalar","upd_restarting":"A reiniciar","upd_screen_off":"Ecrã apagado","draft_no_flights":"SEM VOOS","draft_setup":"CONFIGURAÇÃO","draft_pass":"PASSE","draft_open":"ABRIR","xmas_hoho":"HO HO HO!","xmas_cold":"BRRR","xmas_wish_1a":"FELIZ","xmas_wish_1b":"NATAL","xmas_wish_2a":"BOAS","xmas_wish_2b":"FESTAS","xmas_wish_3a":"PAZ E","xmas_wish_3b":"AMOR","xmas_wish_4a":"HO HO","xmas_wish_4b":"HO!","xmas_day_left":"FALTA # DIA","xmas_days_left":"FALTAM # DIAS","xmas_gloria_a":"GLÓRIA","xmas_gloria_b":"A DEUS","xmas_kings":"REIS MAGOS","xmas_advent":"ADVENTO","xmas_mass_a":"MISSA","xmas_mass_b":"DO GALO"},"fr":{"wx_sun":"Ciel dégagé","wx_part":"Peu nuageux","wx_rain":"Pluie","wx_cloud":"Nuageux","wx_weather":"MÉTÉO","wx_home":"MAISON","wx_high":"Max","wx_low":"Min","news":"ACTUALITÉS","news_1":"La mairie approuve le nouveau tram des quais","news_2":"Une boulangerie locale primée au niveau national","news_3":"Fortes pluies attendues cette nuit dans le nord","flight_to":"vers","day_0":"DIM","day_1":"LUN","day_2":"MAR","day_3":"MER","day_4":"JEU","day_5":"VEN","day_6":"SAM","month_0":"JANV","month_1":"FÉVR","month_2":"MARS","month_3":"AVR","month_4":"MAI","month_5":"JUIN","month_6":"JUIL","month_7":"AOÛT","month_8":"SEPT","month_9":"OCT","month_10":"NOV","month_11":"DÉC","connecting":"connexion","wifi_ok":"WIFI CONNECTÉ","nowifi_1":"PAS DE WIFI","nowifi_2":"tenez UP 5s","nowifi_3":"pour régler","setup_password":"MOT DE PASSE WIFI","problem_1":"PROBLÈME","problem_2":"Panne de données","problem_3":"Voir le portail :","upd_title":"MISE À JOUR","upd_type":"Saisir au portail","upd_checking":"Vérification","upd_downloading":"Téléchargement","upd_receiving":"Réception","upd_installing":"Installation","upd_restarting":"Redémarrage","upd_screen_off":"Écran éteint","draft_no_flights":"AUCUN VOL","draft_setup":"CONFIGURATION","draft_pass":"PASSE","draft_open":"OUVRIR","xmas_hoho":"HO HO HO!","xmas_cold":"BRRR","xmas_wish_1a":"JOYEUX","xmas_wish_1b":"NOËL","xmas_wish_2a":"BONNES","xmas_wish_2b":"FÊTES","xmas_wish_3a":"PAIX ET","xmas_wish_3b":"AMOUR","xmas_wish_4a":"HO HO","xmas_wish_4b":"HO!","xmas_day_left":"DANS # JOUR","xmas_days_left":"DANS # JOURS","xmas_gloria_a":"GLOIRE","xmas_gloria_b":"À DIEU","xmas_kings":"ROIS MAGES","xmas_advent":"AVENT","xmas_mass_a":"MESSE DE","xmas_mass_b":"MINUIT"}},"glyphs":{"°":[6,15,9,15,6],"À":[120,21,22,20,120],"Á":[120,20,22,21,120],"Ã":[122,21,23,22,121],"Ç":[30,161,161,97,18],"È":[124,85,86,84,68],"É":[124,84,86,85,68],"Ê":[124,86,85,86,68],"Ë":[124,85,84,85,68],"Í":[0,68,126,69,0],"Ó":[56,68,70,69,56],"Û":[60,66,65,66,60],"á":[32,84,86,85,120],"â":[32,86,85,86,120],"ã":[34,85,87,86,121],"é":[56,84,86,85,24],"í":[0,72,122,65,0]},"small":{"°":[3,3,4,0,-5,[64,160,64,0,0,0,0]],"À":[3,6,4,0,-6,[128,64,224,160,224,160,0]],"Á":[3,6,4,0,-6,[32,64,224,160,224,160,0]],"Ã":[3,6,4,0,-6,[96,192,224,160,224,160,0]],"Ç":[3,7,4,0,-6,[0,96,128,128,128,96,64]],"È":[3,6,4,0,-6,[128,64,224,192,128,224,0]],"É":[3,6,4,0,-6,[32,64,224,192,128,224,0]],"Ê":[3,6,4,0,-6,[64,160,224,192,128,224,0]],"Ë":[3,6,4,0,-6,[160,0,224,192,128,224,0]],"Í":[3,6,4,0,-6,[32,64,224,64,64,224,0]],"Ó":[3,6,4,0,-6,[32,64,224,160,160,224,0]],"Û":[3,6,4,0,-6,[64,160,160,160,160,224,0]],"á":[3,6,4,0,-6,[32,64,0,96,160,96,0]],"â":[3,6,4,0,-6,[64,160,0,96,160,96,0]],"ã":[3,6,4,0,-6,[96,192,0,96,160,96,0]],"é":[3,6,4,0,-6,[32,64,96,160,192,96,0]],"í":[2,6,3,0,-6,[64,128,0,128,128,128,0]]}};
+// The panel's text for a key, in the language of state.lang (the firmware's panelstr::get).
+const accented = s => [...s].some(ch => ch.charCodeAt(0) > 127);  // such a text also uses the row above the 4x6 letters
+function tr(key) { return (PANEL.texts[state.lang] || PANEL.texts.en)[key]; }
 const W = 64, H = 32, S = 8;
 
 /* ---------- framebuffer and fonts ---------- */
@@ -289,13 +301,13 @@ function glcdCode(ch) { return ch === '°' ? 248 : ch.charCodeAt(0) & 255; }
 function w6(s, size) { return s.length * 6 * (size || 1); }
 // Pixel width of a 4x6 string, as the panel's ttWidth(): every glyph's advance, minus the empty column after the last glyph
 // (a trailing degree ring keeps its gap there, like the panel).
-function wTT(s) { let w = 0; for (const ch of s) { const g = FONTS.tt.glyphs[ch.charCodeAt(0)]; w += g ? g[3] : 4; } return s.length && s[s.length - 1] !== '°' ? w - 1 : w; }
+function wTT(s) { let w = 0; for (const ch of s) { const own = PANEL.small[ch], g = FONTS.tt.glyphs[ch.charCodeAt(0)]; w += own ? own[2] : g ? g[3] : 4; } return s.length && s[s.length - 1] !== '°' ? w - 1 : w; }
 function drawGlcd(fb, x, y, s, c, size) {
   size = size || 1;
   for (const ch of s) {
-    const code = glcdCode(ch);
+    const code = glcdCode(ch), own = PANEL.glyphs[ch];  // letters beyond ASCII come from the table the firmware uses too
     for (let col = 0; col < 5; col++) {
-      const b = FONTS.glcd[code * 5 + col];
+      const b = own ? own[col] : FONTS.glcd[code * 5 + col];
       for (let row = 0; row < 8; row++) if (b & (1 << row)) fb.fill(x + col * size, y + row * size, size, size, c);
     }
     x += 6 * size;
@@ -303,7 +315,12 @@ function drawGlcd(fb, x, y, s, c, size) {
 }
 function drawTT(fb, x, base, s, c) {
   for (const ch of s) {
-    const g = FONTS.tt.glyphs[ch.charCodeAt(0)];
+    const own = PANEL.small[ch], g = FONTS.tt.glyphs[ch.charCodeAt(0)];
+    if (own) {
+      const [w, h, adv, xo, yo, rows] = own;
+      for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) if (rows[yy] & (0x80 >> xx)) fb.px(x + xo + xx, base + yo + yy, c);
+      x += adv; continue;
+    }
     if (!g) { x += 4; continue; }
     const [off, w, h, adv, xo, yo] = g; let bit = 0;
     for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
@@ -392,10 +409,10 @@ const FLIGHTS = [
   { chip: 'United · GUA-LAX', air: 'United', route: 'GUA-LAX', type: '737 MAX 8', from: 'Guatemala Aurora', to: 'Los Angeles Intl', alt: '9812ft', spd: '367mph', trk: '279°', vr: '-7ft/s', logo: 'orb' },
   { chip: 'Pan Am · JFK>SEA', air: 'PAN AM', route: 'JFK>SEA', type: 'B787-8', from: 'John F Kennedy Intl', to: 'Seattle Tacoma Intl', alt: '12240ft', spd: '380mph', trk: '301°', vr: '+9ft/s', logo: 'globe' },
 ];
-// Example weather the three weather layouts show (same values as the panel's demo weather).
-const WX = { loc: 'HOME', temp: '18', text: 'Partly cloudy', line: 'H21 L12 10%', icon: 'part', cols: [['21h', 'part', '18'], ['00h', 'sun', '21'], ['03h', 'rain', '15']] };
-const HEADLINES = ['City council approves new tram line for the riverside', 'Local bakery wins national bread award', 'Heavy rain expected across the north tonight'];
-const state = { flight: 0, style: 'dots', bright: 1, paused: false };
+// Example weather the three weather layouts show (same values as the panel's demo weather). loc null is the example place, '' is no place.
+const WX = { loc: null, temp: '18', hi: '21', lo: '12', pop: '10', icon: 'part', cols: [['21h', 'part', '18'], ['00h', 'sun', '21'], ['03h', 'rain', '15']] };
+const headline = i => tr('news_' + (i % 3 + 1));  // the example headlines
+const state = { lang: 'en', flight: 0, style: 'dots', bright: 1, paused: false };
 // The display name (the Display name setting, up to 24 characters of a-z, 0-9 and hyphens): the display is reached at <name>.local and its
 // setup Wi-Fi has the same name. The Connected screen and the problem message show "<name>.local" (screens.cpp portalHost): a long one is
 // cut by TT() like any text. The setup screen shows the name as the network name (screens.cpp setupScreen).
@@ -417,7 +434,9 @@ const flightB = (fb, t, ctx) => {
   T6(fb, ctx, 19, 1, f.air, WHITE, 44);
   T6(fb, ctx, 19, 9, f.route, CYAN, 44);
   TT(fb, ctx, 1, 23, f.type, AMBER, 62);
-  TT(fb, ctx, 1, 30, 'to ' + f.to, GREY, 62);
+  // Portuguese and French leave "para" / "vers" out when the line does not fit with it, so the place gets all of it (screens.cpp flightB).
+  const line = tr('flight_to') + ' ' + f.to;
+  TT(fb, ctx, 1, 30, state.lang === 'en' || wTT(line) <= 62 ? line : f.to, GREY, 62);
 };
 const flightC = (fb, t, ctx) => {
   const f = FLIGHTS[state.flight];
@@ -427,17 +446,26 @@ const flightC = (fb, t, ctx) => {
   TT(fb, ctx, 2, 26, f.alt + ' ' + f.spd, GREY, 60);
   TT(fb, ctx, 2, 31, f.trk + ' ' + f.vr, GREY, 60);
 };
+const wxText = () => tr('wx_' + WX.icon);
+// High, low and chance of rain. Labels that do not fit next to very cold values and 100 % make way for plain "high/low".
+const wxLine = () => {
+  const pop = WX.pop === '' ? '' : ' ' + WX.pop + '%', line = tr('wx_high') + WX.hi + ' ' + tr('wx_low') + WX.lo + pop;
+  return wTT(line) <= 60 ? line : WX.hi + '/' + WX.lo + pop;
+};
 const wxA = (fb, t, ctx) => {
   wxIcon(fb, 1, 2, WX.icon, 16);
-  T6(fb, ctx, WX.temp.length === 1 ? 27 : 21, 3, WX.temp, WHITE, 26, 2); drawGlcd(fb, 45, 3, '°', WHITE, 1); drawGlcd(fb, 51, 3, 'C', WHITE, 1);
-  TT(fb, ctx, 2, 25, WX.text, AMBER, 60);
-  TT(fb, ctx, 2, 31, WX.line, GREY, 60);
+  // -10 and colder: three characters of 12 px do not fit beside the icon, so the minus is a short bar and the rest moves 3 px right.
+  const cold = /^-..$/.test(WX.temp), temp = cold ? WX.temp.slice(1) : WX.temp, shift = cold ? 3 : 0;
+  if (cold) fb.fill(18, 9, 4, 2, WHITE);
+  T6(fb, ctx, (temp.length === 1 ? 27 : 21) + shift, 3, temp, WHITE, 26, 2); drawGlcd(fb, 45 + shift, 3, '°', WHITE, 1); drawGlcd(fb, 51 + shift, 3, 'C', WHITE, 1);
+  TT(fb, ctx, 2, 25, wxText(), AMBER, 60);
+  TT(fb, ctx, 2, 31, wxLine(), GREY, 60);
 };
 const wxB = (fb, t, ctx) => {
   const big = WX.temp + '°C';
-  TT(fb, ctx, 2, 7, (WX.loc || 'WEATHER').toUpperCase(), AMBER, 60);
-  T6(fb, ctx, centerX(w6(big, 2)), 10, big, WHITE, 62, 2);
-  TT(fb, ctx, centerX(wTT(WX.text)), 30, WX.text, GREY, 62);  // baseline 30: a 'y' descender reaches the baseline row, row 31 stays black
+  TT(fb, ctx, 2, 7, WX.loc === null ? tr('wx_home') : (WX.loc || tr('wx_weather')).toUpperCase(), AMBER, 60);
+  T6(fb, ctx, centerX(w6(big, 2)), accented(wxText()) ? 9 : 10, big, WHITE, 62, 2);
+  TT(fb, ctx, centerX(wTT(wxText())), 30, wxText(), GREY, 62);  // baseline 30: a 'y' descender reaches the baseline row, row 31 stays black
 };
 const wxC = (fb, t, ctx) => {
   WX.cols.forEach(([lab, ic, tmp], i) => {
@@ -448,16 +476,16 @@ const wxC = (fb, t, ctx) => {
   });
 };
 const newsA = (fb, t, ctx) => {
-  const h = HEADLINES[Math.floor(t / 14) % HEADLINES.length];
-  fb.fill(0, 0, W, 8, [0, 40, 90]); TT(fb, ctx, 2, 6, 'NEWS', WHITE, 60);
+  const h = headline(Math.floor(t / 14));
+  fb.fill(0, 0, W, 8, [0, 40, 90]); TT(fb, ctx, 2, 6, tr('news'), WHITE, 60);
   const wpx = w6(h, 1), x = W - ((t % 14) / 14) * (W + wpx);
   drawGlcd(fb, Math.round(x), 16, h, AMBER, 1);
   fb.fill(0, 0, 1, H, [0, 0, 0]);
 };
 const wrap = (s, maxChars) => { const out = []; let cur = ''; s.split(' ').forEach(w => { if ((cur + ' ' + w).trim().length > maxChars) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); out.push(cur); return out; };
 const newsB = (fb, t, ctx) => {
-  const h = HEADLINES[Math.floor(t / 4) % HEADLINES.length];
-  TT(fb, ctx, 2, 6, 'NEWS', BLUE, 60);
+  const h = headline(Math.floor(t / 4));
+  TT(fb, ctx, 2, 6, tr('news'), BLUE, 60);
   wrap(h, 15).slice(0, 4).forEach((l, i) => TT(fb, ctx, 2, 13 + i * 6, l, WHITE, 62));
 };
 const idleA = (fb, t, ctx) => {
@@ -465,11 +493,12 @@ const idleA = (fb, t, ctx) => {
   const colon = Math.floor(t * 2) % 2 === 0 ? ':' : ' ';
   const s = hh + colon + mm;
   T6(fb, ctx, centerX(w6(s, 2)), 4, s, WHITE, 64, 2);
-  const date = d.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).replace(',', '').toUpperCase();
+  const day = String(d.getDate()).padStart(state.lang === 'en' ? 2 : 1, '0');  // Portuguese and French write 5 NOV, not 05 NOV
+  const date = tr('day_' + d.getDay()) + ' ' + day + ' ' + tr('month_' + d.getMonth());
   TT(fb, ctx, centerX(wTT(date)), 29, date, GREY, 62);
 };
 const idleB = (fb, t, ctx) => {
-  TT(fb, ctx, centerX(wTT('NO FLIGHTS')), 6, 'NO FLIGHTS', GREY, 62);
+  TT(fb, ctx, centerX(wTT(tr('draft_no_flights'))), 6, tr('draft_no_flights'), GREY, 62);
   const cx = 31.5, cy = 20, R = 10, ang = (t * 1.4) % (Math.PI * 2);
   for (let a = 0; a < 40; a++) { const aa = ang - a * 0.05, br = Math.max(0, 1 - a / 40); for (let r = 1; r <= R; r++) fb.px(cx + Math.cos(aa) * r, cy + Math.sin(aa) * r, [0, 120 * br, 40 * br]); }
   for (let a = 0; a < 40; a++) fb.px(cx + Math.cos(a / 40 * 6.283) * R, cy + Math.sin(a / 40 * 6.283) * R, [20, 60, 30]);
@@ -479,10 +508,10 @@ const idleC = (fb, t) => {
   for (let i = 0; i < 3; i++) { const v = 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.5 - i * 0.9)); fb.fill(24 + i * 8, 15, 3, 3, [255 * v, 176 * v, 0]); }
 };
 const setupA = (fb, t, ctx) => {
-  TT(fb, ctx, 2, 6, 'SETUP MODE', AMBER, 62);
+  TT(fb, ctx, 2, 6, tr('draft_setup'), AMBER, 62);
   TT(fb, ctx, 2, 14, 'WIFI ' + DEVICE.name, WHITE, 62);
-  TT(fb, ctx, 2, 21, 'PASS 7K3PQ9XM', WHITE, 62);
-  TT(fb, ctx, 2, 28, 'OPEN 192.168.4.1', CYAN, 62);
+  TT(fb, ctx, 2, 21, tr('draft_pass') + ' 7K3PQ9XM', WHITE, 62);
+  TT(fb, ctx, 2, 28, tr('draft_open') + ' 192.168.4.1', CYAN, 62);
 };
 // The layout in use (screens.cpp setupScreen). A network name of up to 10 characters is drawn big; a longer one in the 4x6 font on up to two
 // lines of 15 characters, so the whole name (up to 24) can be read, and the rest moves down a little.
@@ -490,13 +519,13 @@ const setupB = (fb, t, ctx) => {
   const ssid = DEVICE.name;
   if (ssid.length <= 10) {
     T6(fb, ctx, 2, 0, ssid, AMBER, 62);
-    TT(fb, ctx, 2, 14, 'WIFI PASSWORD', GREY, 62);
+    TT(fb, ctx, 2, 14, tr('setup_password'), GREY, 62);
     T6(fb, ctx, 2, 16, '7K3PQ9XM', WHITE, 62);
     TT(fb, ctx, 2, 30, '192.168.4.1', CYAN, 62);
   } else {
     TT(fb, ctx, 2, 5, ssid.slice(0, 15), AMBER, 62);
     if (ssid.length > 15) TT(fb, ctx, 2, 11, ssid.slice(15, 30), AMBER, 62);
-    TT(fb, ctx, 2, 18, 'WIFI PASSWORD', GREY, 62);
+    TT(fb, ctx, 2, 18, tr('setup_password'), GREY, 62);
     T6(fb, ctx, 2, 19, '7K3PQ9XM', WHITE, 62);
     TT(fb, ctx, 2, 31, '192.168.4.1', CYAN, 62);
   }
@@ -504,52 +533,61 @@ const setupB = (fb, t, ctx) => {
 const boot = (fb, t, ctx) => {
   T6(fb, ctx, centerX(w6('ledmatrix', 1)), 7, 'ledmatrix', WHITE, 62);
   const dots = '.'.repeat(1 + Math.floor(t * 2) % 3);
-  TT(fb, ctx, 14, 24, 'connecting' + dots, GREY, 50);
+  TT(fb, ctx, centerX(wTT(tr('connecting'))) + 1, 24, tr('connecting') + dots, GREY, 50);
 };
 const connected = (fb, t, ctx) => {
-  TT(fb, ctx, 2, 8, 'WIFI OK', GREEN, 60); TT(fb, ctx, 2, 16, '192.168.1.100', WHITE, 62); TT(fb, ctx, 2, 24, portalHost(), CYAN, 62);
+  TT(fb, ctx, 2, 8, tr('wifi_ok'), GREEN, 60); TT(fb, ctx, 2, 16, '192.168.1.100', WHITE, 62); TT(fb, ctx, 2, 24, portalHost(), CYAN, 62);
 };
 // The message that points to the portal after an hour of failure (screens.cpp problemScreen). Named problemMsg because the
 // portal page shares this scope and lists problems of its own.
 const problemMsg = (fb, t, ctx) => {
-  T6(fb, ctx, 2, 1, 'PROBLEM', AMBER, 62);
-  TT(fb, ctx, 2, 15, 'Data is failing', WHITE, 60);
-  TT(fb, ctx, 2, 22, 'See the portal:', GREY, 60);
+  T6(fb, ctx, 2, 1, tr('problem_1'), AMBER, 62);
+  TT(fb, ctx, 2, 15, tr('problem_2'), WHITE, 60);
+  TT(fb, ctx, 2, 22, tr('problem_3'), GREY, 60);
   TT(fb, ctx, 2, 29, portalHost(), CYAN, 60);
 };
 // The two firmware-update screens (screens.cpp updateCodeScreen and updateProgressScreen). They are drawn instead of the normal
 // screens, never dimmed or drifted, so they may use column 63 and row 31 (the countdown bar uses row 31). UPD is the panel's
 // UpdateView, with an example in it: a code with 150 s left, then a download of 0.10.1 at 42 %.
-const UPD = { code: '012345', secondsLeft: 150, version: '0.10.1', percent: 42, line: 'Downloading' };
+const UPD = { code: '012345', secondsLeft: 150, version: '0.10.1', percent: 42, line: 'upd_downloading' };  // line: the key of a text
 const UPDATE_CODE_SECONDS = 180;  // how long a code is valid: the countdown bar's full length
 const clampN = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+// The title of both screens: in the 6x8 font when it has at most 6 letters, else in the 4x6 font. Returns whether it is small.
+const updateTitle = (fb, ctx) => {
+  const s = tr('upd_title'), small = s.length > 6;
+  if (small) TT(fb, ctx, 2, 6, s, AMBER, 44); else T6(fb, ctx, 2, 0, s, AMBER, 36);
+  return small;
+};
 const updateCode = (fb, t, ctx) => {
-  T6(fb, ctx, 2, 0, 'UPDATE', AMBER, 36);
+  updateTitle(fb, ctx);
   const left = clampN(UPD.secondsLeft, 0, 5999), clockText = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
   TT(fb, ctx, 62 - wTT(clockText), 6, clockText, left <= 30 ? RED : GREY, 30);  // m:ss, its last pixel in column 61
   const a = UPD.code.slice(0, 3), b = UPD.code.slice(3), gap = b.length ? 6 : 0;  // six digits: two groups of three
   const wa = wTTn(a, 2), x0 = centerX(wa + gap + (b.length ? wTTn(b, 2) : 0));
   drawTTn(fb, x0, 19, a, WHITE, 2);
   if (b.length) drawTTn(fb, x0 + wa + gap, 19, b, WHITE, 2);
-  TT(fb, ctx, centerX(wTT('Type it in portal')), 27, 'Type it in portal', GREY, 62);
+  TT(fb, ctx, centerX(wTT(tr('upd_type'))), 27, tr('upd_type'), GREY, 62);
   fb.fill(2, H - 1, 60, 1, [40, 40, 50]);
   const fill = Math.floor(clampN(left, 0, UPDATE_CODE_SECONDS) * 60 / UPDATE_CODE_SECONDS);
   if (fill > 0) fb.fill(2, H - 1, fill, 1, left <= 30 ? RED : AMBER);
 };
 const updateProgress = (fb, t, ctx) => {
-  T6(fb, ctx, 2, 0, 'UPDATE', AMBER, 36);
-  const pct = clampN(UPD.percent, 0, 100), p = pct + '%';
-  T6(fb, ctx, 63 - p.length * 6, 0, p, WHITE, 26);  // right-aligned: its last pixel in column 61
+  const pct = clampN(UPD.percent, 0, 100), p = pct + '%', line = tr(UPD.line);
+  if (updateTitle(fb, ctx)) TT(fb, ctx, 62 - wTT(p), 6, p, WHITE, 16);  // right-aligned: its last pixel in column 61
+  else T6(fb, ctx, 63 - p.length * 6, 0, p, WHITE, 26);
   let barY;
-  if (UPD.version) { T6(fb, ctx, 2, 9, 'v' + UPD.version, WHITE, 60); TT(fb, ctx, 2, 30, UPD.line, CYAN, 60); barY = 18; }
-  else { T6(fb, ctx, 2, 10, UPD.line, WHITE, 60); barY = 20; }  // an uploaded file of unknown version: the status word takes the number's place
+  if (UPD.version) { T6(fb, ctx, 2, 9, 'v' + UPD.version, WHITE, 60); TT(fb, ctx, 2, accented(line) ? 31 : 30, line, CYAN, 60); barY = 18; }
+  else {  // an uploaded file of unknown version: the status word takes the number's place, in the small font when it is long
+    if (line.length <= 10) T6(fb, ctx, 2, 10, line, WHITE, 60); else TT(fb, ctx, 2, 16, line, WHITE, 60);
+    barY = 20;
+  }
   fb.rect(2, barY, 60, 6, GREY);
   const fill = Math.floor(pct * 58 / 100);
   if (fill > 0) fb.fill(3, barY + 1, fill, 4, GREEN);
 };
 const nowifi = (fb, t, ctx) => {
   for (let i = 0; i < 12; i++) { fb.px(3 + i, 9 + i, RED); fb.px(14 - i, 9 + i, RED); fb.px(4 + i, 9 + i, RED); fb.px(13 - i, 9 + i, RED); }
-  TT(fb, ctx, 20, 10, 'NO WIFI', RED, 44); TT(fb, ctx, 20, 17, 'hold UP 5s', WHITE, 44); TT(fb, ctx, 20, 24, 'to set up', GREY, 44);
+  TT(fb, ctx, 20, 10, tr('nowifi_1'), RED, 44); TT(fb, ctx, 20, 17, tr('nowifi_2'), WHITE, 44); TT(fb, ctx, 20, 24, tr('nowifi_3'), GREY, 44);
 };
 
 </script>
@@ -558,6 +596,88 @@ const nowifi = (fb, t, ctx) => {
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+
+  /* ---- languages. English is the source text and stays in this page; portal/i18n/pt.json and fr.json are keyed by it, and
+     tools/build_web.py puts them here as { English text: [Portuguese, French] }. A text without an entry shows in English.
+       _t('text {value}', { value })       a text of this page; the values go in as they are and the result is only ever set as text
+       _n(n, 'one ...', 'many ...', v)     the same, choosing by the number n, which is also {n} (French counts 0 as one)
+       _dev(text)                          a sentence that came from the display, which always speaks English
+     tools/test_portal_i18n.py reads the calls, so the texts must be written in them as plain '...' literals. ---- */
+  const I18N = {"Settings for the display. Changes apply when you press Save, except brightness, which applies as soon as you release the slider.":["Definições do ecrã. As alterações aplicam-se ao premir «Guardar», exceto o brilho, que se aplica assim que largar o cursor.","Réglages de l’afficheur. Les changements s’appliquent quand vous appuyez sur « Enregistrer », sauf la luminosité, qui s’applique dès que vous relâchez le curseur."],"Language":["Idioma","Langue"],"The language of this page and of the words on the display. It changes when you press Save.":["O idioma desta página e das palavras no ecrã. Muda ao premir «Guardar».","La langue de cette page et des textes de l’afficheur. Elle change quand vous appuyez sur « Enregistrer »."],"What to show":["O que mostrar","Ce qui s’affiche"],"Nearby flights":["Voos próximos","Vols à proximité"],"Weather":["Meteorologia","Météo"],"Weather works anywhere in the world. In Portugal the data is from <0>IPMA</0>; elsewhere it is <1>Weather data by Open-Meteo.com</1> (CC BY 4.0), rounded and shown as four icons. Snow shows as rain for now.":["A meteorologia funciona em qualquer parte do mundo. Em Portugal, os dados são do <0>IPMA</0>; no resto do mundo são <1>Weather data by Open-Meteo.com</1> (CC BY 4.0), arredondados e mostrados com quatro ícones. Por agora, a neve aparece como chuva.","La météo fonctionne partout dans le monde. Au Portugal, les données viennent de l’<0>IPMA</0> ; ailleurs, la source est <1>Weather data by Open-Meteo.com</1> (CC BY 4.0), arrondies et représentées par quatre icônes. Pour l’instant, la neige s’affiche comme de la pluie."],"Headlines":["Notícias","Actualités"],"Christmas":["Natal","Noël"],"Thirteen animated Christmas scenes (a village, Santa's sleigh, the tree, a snowman, a fireplace, the nativity, the three kings, the Advent wreath and midnight Mass, and more) play one after the other in the place of weather, headlines and the clock, with a countdown in the display's language. The weather scene shows the real temperature. Planes still come first. While Christmas is on, weather, headlines and the clock and idle screens are not shown, and their settings are greyed out (they are kept for when it is off). Off by default.":["Treze cenas de Natal animadas (uma aldeia, o trenó do Pai Natal, a árvore, um boneco de neve, uma lareira, o presépio, os três Reis Magos, a coroa do Advento, a Missa do Galo e outras) passam uma a seguir à outra no lugar da meteorologia, das notícias e do relógio, com uma contagem decrescente no idioma do ecrã. A cena da meteorologia mostra a temperatura real. Os aviões continuam a ter prioridade. Enquanto o Natal está ligado, a meteorologia, as notícias, o relógio e os ecrãs de repouso não aparecem e as respetivas definições ficam a cinzento (são mantidas para quando for desligado). Desligado de origem.","Treize scènes de Noël animées (un village, le traîneau du père Noël, le sapin, un bonhomme de neige, une cheminée, la crèche, les Rois mages, la couronne de l’Avent, la messe de minuit et d’autres) défilent l’une après l’autre à la place de la météo, des actualités et de l’horloge, avec un compte à rebours dans la langue de l’afficheur. La scène de la météo montre la température réelle. Les avions restent prioritaires. Tant que Noël est activé, la météo, les actualités, l’horloge et les écrans de repos ne s’affichent pas et leurs réglages sont grisés (ils sont conservés pour le moment où vous désactiverez Noël). Désactivé par défaut."],"Show each new plane for <0/> seconds":["Mostrar cada novo avião durante <0/> segundos","Afficher chaque nouvel avion pendant <0/> secondes"],"Cycle every plane in range":["Percorrer todos os aviões ao alcance","Faire défiler tous les avions à portée"],"Off by default. Shows each plane in range for the number of seconds set above, nearest first, for as long as it stays in range. Planes keep priority, so weather, clock and headlines appear only when the radar is empty.":["Desligado de origem. Mostra cada avião ao alcance durante o número de segundos definido acima, do mais próximo para o mais distante, enquanto estiver ao alcance. Os aviões têm prioridade, pelo que a meteorologia, o relógio e as notícias só aparecem quando o radar está vazio.","Désactivé par défaut. Affiche chaque avion à portée pendant le nombre de secondes réglé ci-dessus, du plus proche au plus éloigné, tant qu’il reste à portée. Les avions sont prioritaires : la météo, l’horloge et les actualités n’apparaissent que lorsque le radar est vide."],"Display":["Ecrã","Affichage"],"Brightness <0/>%":["Brilho <0/>%","Luminosité <0/> %"],"Panel protection":["Proteção do painel","Protection du panneau"],"A picture that stays on for hours can wear the same LEDs. These settings take effect when you press Save.":["Uma imagem parada durante horas pode desgastar sempre os mesmos LED. Estas definições aplicam-se ao premir «Guardar».","Une image qui reste affichée pendant des heures peut user toujours les mêmes LED. Ces réglages s’appliquent quand vous appuyez sur « Enregistrer »."],"Pixel drift":["Deslocação dos píxeis","Décalage des pixels"],"Moves static pictures one pixel every few minutes.":["Desloca as imagens paradas um píxel de poucos em poucos minutos.","Décale les images fixes d’un pixel à intervalles de quelques minutes."],"Dim when nothing new":["Escurecer quando não há nada de novo","Réduire la luminosité quand il n’y a rien de nouveau"],"After (minutes)":["Após (minutos)","Après (minutes)"],"Dim level (%)":["Brilho reduzido (%)","Luminosité réduite (%)"],"After this many minutes with no new plane, the clock, weather and idle screens dim to this percent of full brightness, never above your brightness setting. Planes are never dimmed. A new plane or a button press brings the brightness back.":["Após este número de minutos sem um novo avião, o relógio, a meteorologia e os ecrãs de repouso escurecem para esta percentagem do brilho máximo, sem nunca ultrapassar o brilho definido. O painel nunca escurece enquanto mostra um avião. Um novo avião ou um toque num botão repõe o brilho.","Après ce nombre de minutes sans nouvel avion, l’horloge, la météo et les écrans de repos passent à ce pourcentage de la luminosité maximale, sans jamais dépasser la luminosité réglée. La luminosité n’est jamais réduite pour les avions. Un nouvel avion ou un appui sur un bouton rétablit la luminosité."],"Night blanking":["Apagar à noite","Extinction nocturne"],"Dark from":["Hora de apagar","Éteint à partir de"],"Dark until":["Hora de acender","Éteint jusqu’à"],"The panel is dark between these local times, using the time zone set below<0/>. A start later than the end runs past midnight; equal times mean no blanking. Planes and headlines do not wake it. A short press of UP or DOWN lights it for 30 seconds.":["O painel fica apagado entre estas horas locais, segundo o fuso horário definido abaixo<0/>. Se o início for mais tarde do que o fim, o período passa da meia-noite; horas iguais significam que o painel não se apaga. Os aviões e as notícias não o acendem. Um toque curto em UP ou DOWN acende-o durante 30 segundos.","Le panneau est éteint entre ces deux heures locales, selon le fuseau horaire réglé plus bas<0/>. Si le début est plus tardif que la fin, la période passe minuit ; si les deux heures sont égales, il n’y a pas d’extinction. Les avions et les actualités ne le rallument pas. Un appui court sur UP ou DOWN le rallume pendant 30 secondes."],"Swap weather and clock":["Alternar meteorologia e relógio","Alterner météo et horloge"],"Every (minutes)":["A cada (minutos)","Intervalle (minutes)"],"Off by default. Swaps the weather and clock screens every this many minutes when nothing else is showing.":["Desligado de origem. Alterna os ecrãs da meteorologia e do relógio com este intervalo em minutos, quando não há mais nada a mostrar.","Désactivé par défaut. Alterne, à cet intervalle, les écrans de la météo et de l’horloge quand rien d’autre n’est affiché."],"Layouts":["Disposições","Dispositions"],"One layout is active for each screen. These are drawn at the panel's real 64×32 pixels with example data.":["Há uma disposição ativa para cada tipo de ecrã. As imagens abaixo têm os 64×32 píxeis reais do painel e usam dados de exemplo.","Une disposition est active pour chaque écran. Elles sont dessinées avec les 64×32 pixels réels du panneau et des données d’exemple."],"Flight card":["Cartão de voo","Fiche de vol"],"When there is nothing to show":["Quando não há nada a mostrar","Quand il n’y a rien à afficher"],"24-hour clock":["Relógio de 24 horas","Horloge sur 24 heures"],"Location":["Localização","Emplacement"],"Click the map, drag the pin, search for a place, or type the coordinates.":["Clique no mapa, arraste o marcador, procure um local ou escreva as coordenadas.","Cliquez sur la carte, faites glisser le repère, cherchez un lieu ou saisissez les coordonnées."],"Map for choosing the location":["Mapa para escolher a localização","Carte pour choisir l’emplacement"],"Search for an address or place":["Procurar uma morada ou um local","Chercher une adresse ou un lieu"],"Search for a place":["Procurar um local","Chercher un lieu"],"Search":["Procurar","Chercher"],"Latitude":["Latitude","Latitude"],"Longitude":["Longitude","Longitude"],"Radius (km)":["Raio (km)","Rayon (km)"],"Lowest altitude (ft)":["Altitude mínima (ft)","Altitude minimale (ft)"],"Highest altitude (ft)":["Altitude máxima (ft)","Altitude maximale (ft)"],"Time zone":["Fuso horário","Fuseau horaire"],"Moving the pin on the map picks the time zone for that place. Choose one by hand if it is wrong, or if the map cannot load.":["Mover o marcador no mapa escolhe o fuso horário desse local. Escolha-o à mão se estiver errado ou se o mapa não carregar.","Quand vous déplacez le repère sur la carte, le fuseau horaire du lieu est choisi automatiquement. Choisissez-le à la main s’il est faux ou si la carte ne se charge pas."],"Type to search, for example Europe/Lisbon":["Escreva para procurar, por exemplo Europe/Lisbon","Tapez pour chercher, par exemple Europe/Lisbon"],"Recent planes":["Aviões recentes","Avions récents"],"Planes the display has seen enter your radar, newest first. The list is kept in memory and starts empty after a restart.":["Aviões que o ecrã viu entrar no radar, do mais recente para o mais antigo. A lista é guardada em memória e fica vazia após um reinício.","Avions que l’afficheur a vus entrer dans votre radar, du plus récent au plus ancien. La liste est gardée en mémoire et repart de zéro après un redémarrage."],"Time":["Hora","Heure"],"Flight":["Voo","Vol"],"Airline":["Companhia","Compagnie"],"Route":["Rota","Trajet"],"Aircraft":["Avião","Appareil"],"Alt (ft)":["Alt. (ft)","Alt. (ft)"],"Data service":["Serviço de dados","Service de données"],"The address of your ledmatrix-api service, for example <0/>. Leave it empty to show example screens. It also needs a location above for flights and weather. There is nothing to enter for access: the display signs every request to your service with a key that belongs to this board, and the service checks it. The key is put on the board over USB and cannot be set here.":["O endereço do seu serviço ledmatrix-api, por exemplo <0/>. Deixe em branco para mostrar ecrãs de exemplo. Os voos e a meteorologia também precisam de uma localização, definida acima. Não há nada a introduzir para o acesso: o ecrã assina cada pedido ao serviço com uma chave que pertence a esta placa, e o serviço verifica-a. A chave é colocada na placa por USB e não pode ser definida aqui.","L’adresse de votre service ledmatrix-api, par exemple <0/>. Laissez le champ vide pour afficher des écrans d’exemple. Les vols et la météo ont aussi besoin d’un emplacement, réglé plus haut. Il n’y a rien à saisir pour l’accès : l’afficheur signe chaque requête à votre service avec une clé propre à cette carte, et le service la vérifie. La clé est placée sur la carte par USB et ne peut pas être réglée ici."],"Service address":["Endereço do serviço","Adresse du service"],"This board's ID":["ID desta placa","Identifiant de cette carte"],"Click once to select the whole ID, then copy it":["Clique uma vez para selecionar o ID completo e depois copie-o","Cliquez une fois pour sélectionner l’identifiant entier, puis copiez-le"],"Loading…":["A carregar…","Chargement…"],"Test connections":["Testar ligações","Tester les connexions"],"Problems":["Problemas","Problèmes"],"The display keeps the last <0/> problems it ran into, newest first. They are kept in memory: the list is empty after a restart.":["O ecrã guarda os últimos <0/> problemas que encontrou, do mais recente para o mais antigo. Ficam em memória: a lista fica vazia após um reinício.","L’afficheur garde les <0/> derniers problèmes rencontrés, du plus récent au plus ancien. Ils sont gardés en mémoire : la liste est vide après un redémarrage."],"When":["Quando","Quand"],"What":["O quê","Élément"],"What happened":["O que aconteceu","Ce qui s’est passé"],"Times":["Vezes","Nombre"],"Firmware":["Firmware","Micrologiciel"],"Nothing here needs Save: the buttons act at once.":["Aqui não é preciso premir «Guardar»: os botões atuam de imediato.","Ici, pas besoin d’enregistrer : les boutons agissent aussitôt."],"Check now":["Verificar agora","Vérifier maintenant"],"An update was refused":["Uma atualização foi recusada","Une mise à jour a été refusée"],"New firmware available":["Novo firmware disponível","Nouveau micrologiciel disponible"],"From:":["De:","De :"],"Update":["Atualizar","Mettre à jour"],"A 6-digit code is now on the display. Type it here:":["O ecrã mostra agora um código de 6 algarismos. Escreva-o aqui:","Un code à 6 chiffres est maintenant sur l’afficheur. Saisissez-le ici :"],"Confirm":["Confirmar","Confirmer"],"Cancel":["Cancelar","Annuler"],"Firmware update progress":["Progresso da atualização do firmware","Progression de la mise à jour du micrologiciel"],"Install a .bin file":["Instalar um ficheiro .bin","Installer un fichier .bin"],"For when the normal update does not work: a bad release, no internet, a bad certificate store. Choose a firmware file built for this display.":["Para quando a atualização normal não funciona: uma versão com defeito, falta de Internet, certificados danificados. Escolha um ficheiro de firmware feito para este ecrã.","Pour les cas où la mise à jour normale ne fonctionne pas : une version défectueuse, pas d’Internet, des certificats de sécurité défectueux. Choisissez un fichier de micrologiciel fait pour cet afficheur."],"Read this first":["Leia isto primeiro","À lire d’abord"],"This skips the checksum. The display only checks that the file is a valid image for this chip, not that it is the right one or a good one. Only install a file you built yourself or trust.":["Este método não verifica a soma de controlo. O ecrã só verifica se o ficheiro é uma imagem válida para este chip, não se é o ficheiro certo nem se funciona bem. Instale apenas um ficheiro que tenha criado ou em que confie.","Avec cette méthode, la somme de contrôle n’est pas vérifiée. L’afficheur vérifie seulement que le fichier est une image valide pour cette puce, mais pas que c’est la bonne ni qu’elle fonctionne. N’installez qu’un fichier que vous avez créé vous-même ou auquel vous faites confiance."],"Firmware file (.bin)":["Ficheiro de firmware (.bin)","Fichier de micrologiciel (.bin)"],"Install this file":["Instalar este ficheiro","Installer ce fichier"],"Install":["Instalar","Installer"],"Firmware file progress":["Progresso do ficheiro de firmware","Progression de l’installation du fichier de micrologiciel"],"Headline topics":["Temas das notícias","Thèmes des actualités"],"Up to five searches, one per line. Leave empty for none.":["Até cinco pesquisas, uma por linha. Deixe em branco se não quiser nenhuma.","Jusqu’à cinq recherches, une par ligne. Laissez les champs vides si vous n’en voulez aucune."],"Headlines language and region":["Idioma e região das notícias","Langue et région des actualités"],"Which Google News edition the headlines come from. Your topics are searched in that edition, so write them in its language. Accented letters in headlines show as odd characters or are left out.":["A edição do Google Notícias de onde vêm as notícias. Os temas são pesquisados nessa edição, por isso escreva-os no idioma dela. Nas notícias, as letras acentuadas aparecem como caracteres estranhos ou são omitidas.","L’édition de Google Actualités d’où viennent les titres. Vos thèmes sont recherchés dans cette édition : écrivez-les donc dans sa langue. Dans les titres, les lettres accentuées apparaissent comme des caractères étranges ou sont omises."],"Wi-Fi and device":["Wi-Fi e dispositivo","Wi-Fi et appareil"],"Display name":["Nome do ecrã","Nom de l’afficheur"],"The display is reached at <0/> and its setup Wi-Fi is called <1/>. Change it only if you run more than one display on this network.":["O ecrã está acessível em <0/> e o seu Wi-Fi de configuração chama-se <1/>. Altere o nome apenas se tiver mais do que um ecrã nesta rede.","L’afficheur est joignable à l’adresse <0/> et son Wi-Fi de configuration s’appelle <1/>. Ne changez ce nom que si vous avez plusieurs afficheurs sur ce réseau."],"Use 1 to 24 letters, digits or hyphens, with no hyphen at the start or end. Capital letters become lower case.":["Use 1 a 24 letras, algarismos ou hífenes, sem hífen no início nem no fim. As maiúsculas passam a minúsculas.","Utilisez de 1 à 24 lettres, chiffres ou traits d’union, sans trait d’union au début ni à la fin. Les majuscules deviennent des minuscules."],"Each display on a network needs a name of its own. If another device there already answers to the same name, the display adds <0/> to its own (for example <1/>). The address line on the display itself does not show that <2/>, but the IP address above it always works.":["Cada ecrã numa rede precisa de um nome próprio. Se outro dispositivo já responder pelo mesmo nome, o ecrã acrescenta <0/> ao seu (por exemplo <1/>). A linha do endereço no próprio ecrã não mostra esse <2/>, mas o endereço IP por cima dela funciona sempre.","Chaque afficheur d’un réseau a besoin d’un nom à lui. Si un autre appareil y répond déjà au même nom, l’afficheur ajoute <0/> au sien (par exemple <1/>). La ligne d’adresse sur l’afficheur lui-même ne montre pas ce <2/>, mais l’adresse IP au-dessus fonctionne toujours."],"Saving a new name restarts the display, which takes about 20 seconds. Afterwards it is reached at <0/> and its setup Wi-Fi is called <1/>. This page opens the new address by itself once the display answers there.":["Guardar um novo nome reinicia o ecrã, o que demora cerca de 20 segundos. Depois, fica acessível em <0/> e o seu Wi-Fi de configuração chama-se <1/>. Esta página abre sozinha o novo endereço quando o ecrã responder aí.","L’enregistrement d’un nouveau nom fait redémarrer l’afficheur, ce qui prend environ 20 secondes. Il est ensuite joignable à l’adresse <0/> et son Wi-Fi de configuration s’appelle <1/>. Cette page ouvre d’elle-même la nouvelle adresse dès que l’afficheur y répond."],"Forget this Wi-Fi network":["Esquecer esta rede Wi-Fi","Oublier ce réseau Wi-Fi"],"Save":["Guardar","Enregistrer"],"A · scrolling":["A · deslizante","A · défilement"],"B · pages":["B · páginas","B · pages"],"Clock and date":["Relógio e data","Heure et date"],"Black screen":["Ecrã preto","Écran noir"],"Layout {name}":["Disposição {name}","Disposition {name}"],"Marker":["Marcador","Repère"],"The map could not load (it needs internet). Type the coordinates below instead.":["Não foi possível carregar o mapa (precisa de Internet). Em alternativa, escreva as coordenadas abaixo.","La carte n’a pas pu se charger (elle a besoin d’Internet). Saisissez plutôt les coordonnées ci-dessous."],"© OpenStreetMap contributors":["© contribuidores do OpenStreetMap","© les contributeurs d’OpenStreetMap"],"Zoom in":["Ampliar","Zoom avant"],"Zoom out":["Reduzir","Zoom arrière"],"Searching…":["A procurar…","Recherche…"],"Nothing found for that search.":["Essa pesquisa não encontrou nada.","Cette recherche n’a rien donné."],"Search needs internet and is unavailable. Type the coordinates instead.":["A pesquisa precisa de Internet e não está disponível. Em alternativa, escreva as coordenadas.","La recherche a besoin d’Internet et n’est pas disponible. Saisissez plutôt les coordonnées."],"It is {time} in {zone} right now.":["Hora atual no fuso {zone}: {time}.","Heure actuelle dans le fuseau {zone} : {time}."],"The display's clock reads {time}.":["O relógio do ecrã marca {time}.","L’horloge de l’afficheur indique {time}."],"The map lookup could not load (it needs internet): choose the zone from the list.":["Não foi possível carregar a consulta do mapa (precisa de Internet): escolha o fuso na lista.","La recherche par la carte n’a pas pu se charger (elle a besoin d’Internet) : choisissez le fuseau dans la liste."],"Set from the map position.":["Definido pela posição no mapa.","Réglé d’après la position sur la carte."],"The map gave no usable zone for this spot: choose it from the list.":["O mapa não indicou um fuso utilizável para este ponto: escolha-o na lista.","La carte n’a donné aucun fuseau utilisable pour ce point : choisissez-le dans la liste."],"Chosen by hand.":["Escolhido à mão.","Choisi à la main."],"That is not a known zone name. Pick one from the list.":["Esse nome de fuso não é conhecido. Escolha um da lista.","Ce nom de fuseau n’est pas connu. Choisissez-en un dans la liste."],"Headline topic {n}":["Tema de notícias {n}","Thème d’actualités {n}"],"{field}: enter a whole number of minutes from {lo} to {hi}.":["{field}: introduza um número inteiro de minutos de {lo} a {hi}.","{field} : saisissez un nombre entier de minutes de {lo} à {hi}."],"{field}: enter a whole percent from {lo} to {hi}.":["{field}: introduza uma percentagem inteira de {lo} a {hi}.","{field} : saisissez un pourcentage entier de {lo} à {hi}."],"{field}: enter a time.":["{field}: introduza uma hora.","{field} : saisissez une heure."],"Dim after":["Escurecer após","Réduire la luminosité après"],"Dim level":["Brilho reduzido","Luminosité réduite"],"Night blanking, dark from":["Apagar à noite, hora de apagar","Extinction nocturne, éteint à partir de"],"Night blanking, dark until":["Apagar à noite, hora de acender","Extinction nocturne, éteint jusqu’à"],"Turn its switch on to change it.":["Para alterar este valor, ligue primeiro a opção correspondente.","Activez l’option correspondante pour modifier cette valeur."],"The display name cannot be empty.":["O nome do ecrã não pode ficar vazio.","Le nom de l’afficheur ne peut pas être vide."],"The display name can be at most 24 characters.":["O nome do ecrã pode ter no máximo 24 caracteres.","Le nom de l’afficheur ne peut pas dépasser 24 caractères."],"The display name can only have letters, digits and hyphens, with no spaces.":["O nome do ecrã só pode ter letras, algarismos e hífenes, sem espaços.","Le nom de l’afficheur ne peut contenir que des lettres, des chiffres et des traits d’union, sans espace."],"The display name cannot start or end with a hyphen.":["O nome do ecrã não pode começar nem acabar com um hífen.","Le nom de l’afficheur ne peut ni commencer ni finir par un trait d’union."],"Saved. The display is restarting to use the name {name}. This takes about 20 seconds.":["Guardado. O ecrã está a reiniciar para usar o nome {name}. Demora cerca de 20 segundos.","Enregistré. L’afficheur redémarre pour utiliser le nom {name}. Cela prend environ 20 secondes."],"From now on it is reached at {url}, and this page opens that address by itself when the display answers there.":["A partir de agora está acessível em {url}, e esta página abre esse endereço sozinha quando o ecrã responder aí.","Il est désormais joignable à l’adresse {url}, et cette page ouvre d’elle-même cette adresse quand l’afficheur y répond."],"From now on it is reached at {url}, and this page reloads by itself when the display answers again.":["A partir de agora está acessível em {url}, e esta página recarrega sozinha quando o ecrã voltar a responder.","Il est désormais joignable à l’adresse {url}, et cette page se recharge d’elle-même quand l’afficheur répond à nouveau."],"Saved. The display is restarting.":["Guardado. O ecrã está a reiniciar.","Enregistré. L’afficheur redémarre."],"The display has not answered at {url} yet. Give it another minute, then open that address yourself.":["O ecrã ainda não respondeu em {url}. Aguarde mais um minuto e depois abra esse endereço.","L’afficheur n’a pas encore répondu à l’adresse {url}. Attendez encore une minute, puis ouvrez cette adresse vous-même."],"If that does not work, open the display by its IP address, {ip} (the panel shows it too), or check that the display has power and is on your Wi-Fi.":["Se não funcionar, abra o ecrã pelo seu endereço IP, {ip} (o painel também o mostra), ou verifique se o ecrã está ligado à corrente e ao seu Wi-Fi.","Si cela ne fonctionne pas, ouvrez l’afficheur par son adresse IP, {ip} (le panneau l’indique aussi), ou vérifiez que l’afficheur est alimenté et connecté à votre Wi-Fi."],"If that does not work, check that the display has power and is on your Wi-Fi.":["Se não funcionar, verifique se o ecrã está ligado à corrente e ao seu Wi-Fi.","Si cela ne fonctionne pas, vérifiez que l’afficheur est alimenté et connecté à votre Wi-Fi."],"If another device already used the name {name}, the display is at {other} instead.":["Se outro dispositivo já usava o nome {name}, o ecrã está em {other}.","Si un autre appareil utilisait déjà le nom {name}, l’afficheur se trouve à l’adresse {other}."],"Could not save the brightness.":["Não foi possível guardar o brilho.","Impossible d’enregistrer la luminosité."],"Brightness saved.":["Brilho guardado.","Luminosité enregistrée."],"Could not reach the display.":["Não foi possível contactar o ecrã.","Impossible de joindre l’afficheur."],"Saving…":["A guardar…","Enregistrement…"],"Could not save.":["Não foi possível guardar.","Impossible d’enregistrer."],"Saved.":["Guardado.","Enregistré."],"Forget this Wi-Fi network and restart into setup mode?":["Esquecer esta rede Wi-Fi e reiniciar em modo de configuração?","Oublier ce réseau Wi-Fi et redémarrer en mode configuration ?"],"{n} s ago":["há {n} s","il y a {n} s"],"{n} min ago":["há {n} min","il y a {n} min"],"{n} %":["{n} %","{n} %"],"dimmed to {pct}":["com brilho reduzido ({pct})","luminosité réduite à {pct}"],"dimmed":["escurecido","luminosité réduite"],"dark (night blanking)":["apagado («Apagar à noite»)","éteint (extinction nocturne)"],"lit for a moment after a button press (night blanking)":["aceso por momentos após um toque num botão («Apagar à noite»)","allumé un instant après un appui sur un bouton (extinction nocturne)"],"normal brightness ({pct})":["brilho normal ({pct})","luminosité normale ({pct})"],"normal brightness":["brilho normal","luminosité normale"],"at {pct}":["a {pct}","à {pct}"],"Panel now: {state}.":["Painel neste momento: {state}.","Panneau en ce moment : {state}."],"Cycling the planes in range.":["A percorrer os aviões ao alcance.","Défilement des avions à portée."],"Clock synchronised.":["Relógio sincronizado.","Horloge synchronisée."],"Clock not synchronised yet.":["Relógio ainda não sincronizado.","Horloge pas encore synchronisée."],"Flights {age} ({n} in range).":["Voos: {age} ({n} ao alcance).","Vols : {age} ({n} à portée)."],"Weather {age}.":["Meteorologia: {age}.","Météo : {age}."],"Headlines {age}.":["Notícias: {age}.","Actualités : {age}."],"Last connection over IP{family}.":["Última ligação por IP{family}.","Dernière connexion en IP{family}."],"Last problem: {what}":["Último problema: {what}","Dernier problème : {what}"],"Last problem: {what}: {why}":["Último problema: {what}: {why}","Dernier problème : {what} : {why}"],"Testing, this takes up to half a minute…":["A testar, demora até meio minuto…","Test en cours, cela peut prendre jusqu’à 30 secondes…"],"This display has a global IPv6 address: yes":["Este ecrã tem um endereço IPv6 global: sim","Cet afficheur a une adresse IPv6 globale : oui"],"This display has a global IPv6 address: no":["Este ecrã tem um endereço IPv6 global: não","Cet afficheur a une adresse IPv6 globale : non"],"FAIL":["FALHA","ÉCHEC"],"over IP{family} in {ms} ms":["por IP{family} em {ms} ms","en IP{family}, {ms} ms"],"The test could not run.":["Não foi possível executar o teste.","Le test n’a pas pu être effectué."],"{d} d {h} h":["{d} d {h} h","{d} j {h} h"],"No planes seen yet. They appear here as they enter your radar.":["Ainda não foi visto nenhum avião. Aparecem aqui quando entram no radar.","Aucun avion vu pour l’instant. Ils apparaissent ici quand ils entrent dans votre radar."],"{time} after start":["{time} após o arranque","{time} après le démarrage"],"{n} times":["{n} vezes","{n} fois"],"once":["uma vez","une fois"],"since {time}":["primeira vez: {time}","première fois : {time}"],"No problems since the last restart.":["Sem problemas desde o último reinício.","Aucun problème depuis le dernier redémarrage."],"Failing now: {list}.":["A falhar neste momento: {list}.","En échec en ce moment : {list}."],"{what} for {time}":["{what} há {time}","{what} depuis {time}"],"The panel is showing a short message that points to this page: 5 seconds once a minute, never over a plane and never while it is dark at night. It stops by itself when the problem clears.":["O painel está a mostrar uma mensagem curta que remete para esta página: 5 segundos uma vez por minuto, nunca por cima de um avião nem enquanto está apagado à noite. Desaparece sozinha quando o problema se resolve.","Le panneau affiche un court message qui renvoie à cette page : 5 secondes une fois par minute, jamais par-dessus un avion ni pendant qu’il est éteint la nuit. Il s’arrête de lui-même quand le problème disparaît."],"If a problem lasts an hour, the panel starts showing a short message that points to this page.":["Se um problema durar uma hora, o painel começa a mostrar uma mensagem curta que remete para esta página.","Si un problème dure une heure, le panneau commence à afficher un court message qui renvoie à cette page."],"Could not read the problem list.":["Não foi possível ler a lista de problemas.","Impossible de lire la liste des problèmes."],"Checking for a new version.":["A verificar se há uma nova versão.","Recherche d’une nouvelle version."],"A code is now on the display.":["O ecrã mostra agora um código.","Un code est maintenant sur l’afficheur."],"Downloading the update.":["A transferir a atualização.","Téléchargement de la mise à jour."],"Installing the update. Do not unplug the display.":["A instalar a atualização. Não desligue o ecrã da corrente.","Installation de la mise à jour. Ne débranchez pas l’afficheur."],"The display is restarting.":["O ecrã está a reiniciar.","L’afficheur redémarre."],"The update did not work.":["A atualização não funcionou.","La mise à jour n’a pas fonctionné."],"The display restarted on the new version.":["O ecrã reiniciou com a nova versão.","L’afficheur a redémarré avec la nouvelle version."],"just now":["agora mesmo","à l’instant"],"The display did not accept that (HTTP {n}).":["O ecrã não aceitou o pedido (HTTP {n}).","L’afficheur n’a pas accepté la demande (HTTP {n})."],"The display restarted and is running version {v} again.":["O ecrã reiniciou e voltou a executar a versão {v}.","L’afficheur a redémarré et utilise à nouveau la version {v}."],"Done: the display now runs version {v}.":["Concluído: o ecrã executa agora a versão {v}.","Terminé : l’afficheur utilise maintenant la version {v}."],"It is on probation: for the next 3 minutes it checks that Wi-Fi, this page and the data service work, and if not it goes back to the previous version by itself.":["Está em período de prova: durante os próximos 3 minutos verifica se o Wi-Fi, esta página e o serviço de dados funcionam e, se não funcionarem, volta sozinho à versão anterior.","Elle est à l’essai : pendant les 3 prochaines minutes, l’afficheur vérifie que le Wi-Fi, cette page et le service de données fonctionnent ; sinon, il revient de lui-même à la version précédente."],"The display restarted and still runs version {v}.":["O ecrã reiniciou e continua a executar a versão {v}.","L’afficheur a redémarré et utilise toujours la version {v}."],"The code is no longer valid: it expired, or too many wrong codes were typed. Press {button} to get a new one.":["O código já não é válido: expirou ou foram escritos demasiados códigos errados. Prima «{button}» para obter um novo.","Le code n’est plus valable : il a expiré, ou trop de codes erronés ont été saisis. Appuyez sur « {button} » pour en obtenir un nouveau."],"A firmware update is under way. See Firmware below.":["Está em curso uma atualização do firmware. Consulte a secção Firmware, abaixo.","Une mise à jour du micrologiciel est en cours. Voir « Micrologiciel » ci-dessous."],"New firmware {v} is available. See Firmware below.":["Está disponível o novo firmware {v}. Consulte a secção Firmware, abaixo.","Le nouveau micrologiciel {v} est disponible. Voir « Micrologiciel » ci-dessous."],"This display's firmware cannot be updated from this page yet.":["O firmware deste ecrã ainda não pode ser atualizado nesta página.","Le micrologiciel de cet afficheur ne peut pas encore être mis à jour depuis cette page."],"Version {v} is running on this display.":["Este ecrã está a executar a versão {v}.","Cet afficheur utilise la version {v}."],"The display is still checking the new firmware. This takes a few minutes.":["O ecrã ainda está a verificar o novo firmware. Demora alguns minutos.","L’afficheur vérifie encore le nouveau micrologiciel. Cela prend quelques minutes."],"It checks that Wi-Fi, this page and the data service work, and if they do not within 3 minutes it goes back to the previous version by itself.":["Verifica se o Wi-Fi, esta página e o serviço de dados funcionam e, se não funcionarem dentro de 3 minutos, volta sozinho à versão anterior.","Il vérifie que le Wi-Fi, cette page et le service de données fonctionnent ; si ce n’est pas le cas dans les 3 minutes, il revient de lui-même à la version précédente."],"The display does not answer right now. This page keeps trying.":["O ecrã não responde neste momento. Esta página continua a tentar.","L’afficheur ne répond pas pour l’instant. Cette page continue d’essayer."],"Checking for a new version…":["A verificar se há uma nova versão…","Recherche d’une nouvelle version…"],"Not checked for a new version yet.":["Ainda não foi verificado se há uma nova versão.","Pas encore de recherche de nouvelle version."],"Checked {ago}.":["Verificado {ago}.","Vérifié {ago}."],"You have the newest version.":["Tem a versão mais recente.","Vous avez la version la plus récente."],"Development build: updates are installed without checking a signature.":["Versão de desenvolvimento: as atualizações são instaladas sem verificar a assinatura.","Version de développement : les mises à jour sont installées sans vérification de la signature."],"Updates must be signed.":["As atualizações têm de estar assinadas.","Les mises à jour doivent être signées."],"Accepted keys: {keys}.":["Chaves aceites: {keys}.","Clés acceptées : {keys}."],"Version {v} failed on this display and was rolled back: {why}":["A versão {v} falhou neste ecrã e foi substituída pela anterior: {why}","La version {v} n’a pas fonctionné sur cet afficheur, qui est revenu à la version précédente : {why}"],"Version {v} ({size} KB)":["Versão {v} ({size} KB)","Version {v} ({size} Ko)"],"Version {v}":["Versão {v}","Version {v}"],"Signed with key {key}.":["Assinada com a chave {key}.","Signé avec la clé {key}."],"Signature not checked (development build).":["Assinatura não verificada (versão de desenvolvimento).","Signature non vérifiée (version de développement)."],". Only update if this is your own service.":[". Atualize apenas se for o seu próprio serviço.",". Ne mettez à jour que s’il s’agit de votre propre service."],"The update comes from the service address saved on this display. Only update if that is your own service.":["A atualização vem do endereço de serviço guardado neste ecrã. Atualize apenas se for o seu próprio serviço.","La mise à jour vient de l’adresse de service enregistrée sur cet afficheur. Ne mettez à jour que s’il s’agit de votre propre service."],"The file is sent. The display is checking it and writing it…":["O ficheiro foi enviado. O ecrã está a verificá-lo e a gravá-lo…","Le fichier est envoyé. L’afficheur le vérifie et l’écrit dans sa mémoire…"],"Do not close this page or unplug the display.":["Não feche esta página nem desligue o ecrã da corrente.","Ne fermez pas cette page et ne débranchez pas l’afficheur."],"Sending the file: {done} of {total} KB ({pct} %)":["A enviar o ficheiro: {done} de {total} KB ({pct} %)","Envoi du fichier : {done} sur {total} Ko ({pct} %)"],"The display is restarting. This page reconnects by itself.":["O ecrã está a reiniciar. Esta página volta a ligar-se sozinha.","L’afficheur redémarre. Cette page se reconnecte d’elle-même."],"The display has not answered for {n} minutes. Check that it has power and Wi-Fi. A new version that does not start is replaced by the previous one by itself, which can take a few minutes.":["O ecrã não responde há {n} minutos. Verifique se está ligado à corrente e ao Wi-Fi. Uma nova versão que não arranca é substituída automaticamente pela anterior, o que pode demorar alguns minutos.","L’afficheur ne répond pas depuis {n} minutes. Vérifiez qu’il est alimenté et connecté au Wi-Fi. Une nouvelle version qui ne démarre pas est remplacée automatiquement par la précédente, ce qui peut prendre quelques minutes."],"Downloading version {v}: {done} of {total} KB ({pct} %)":["A transferir a versão {v}: {done} de {total} KB ({pct} %)","Téléchargement de la version {v} : {done} sur {total} Ko ({pct} %)"],"Downloading the new firmware: {done} of {total} KB ({pct} %)":["A transferir o novo firmware: {done} de {total} KB ({pct} %)","Téléchargement du nouveau micrologiciel : {done} sur {total} Ko ({pct} %)"],"Downloading version {v}…":["A transferir a versão {v}…","Téléchargement de la version {v}…"],"Downloading the new firmware…":["A transferir o novo firmware…","Téléchargement du nouveau micrologiciel…"],"Installing version {v}. Do not unplug the display.":["A instalar a versão {v}. Não desligue o ecrã da corrente.","Installation de la version {v}. Ne débranchez pas l’afficheur."],"Installing. Do not unplug the display.":["A instalar. Não desligue o ecrã da corrente.","Installation en cours. Ne débranchez pas l’afficheur."],"That file is larger than the display's 2 MB program slot, so it cannot be a firmware image.":["Esse ficheiro é maior do que o espaço de 2 MB para o programa do ecrã, por isso não pode ser uma imagem de firmware.","Ce fichier dépasse les 2 Mo réservés au programme de l’afficheur : il ne peut pas s’agir d’une image de micrologiciel."],"That file is empty.":["Esse ficheiro está vazio.","Ce fichier est vide."],"Choose the file again: this page needs it to send it once the code is right.":["Escolha o ficheiro outra vez: esta página precisa dele para o enviar quando o código estiver certo.","Choisissez à nouveau le fichier : cette page en a besoin pour l’envoyer une fois le bon code saisi."],"The code works for {time} more.":["O código é válido durante mais {time}.","Le code est encore valable pendant {time}."],"The code has expired.":["O código expirou.","Le code a expiré."],"The code is no longer valid. Press {button} to get a new one (after wrong codes the display makes you wait a little first).":["O código já não é válido. Prima «{button}» para obter um novo (após códigos errados, o ecrã obriga a esperar um pouco).","Le code n’est plus valable. Appuyez sur « {button} » pour en obtenir un nouveau (après des codes erronés, l’afficheur vous fait d’abord patienter un peu)."],"That is not the code on the display.":["Esse não é o código mostrado no ecrã.","Ce n’est pas le code indiqué par l’afficheur."],"Type all 6 digits of the code shown on the display.":["Escreva os 6 algarismos do código mostrado no ecrã.","Saisissez les 6 chiffres du code indiqué par l’afficheur."],"Choose the firmware file first.":["Escolha primeiro o ficheiro de firmware.","Choisissez d’abord le fichier de micrologiciel."],"The display accepted the file. It installs it and restarts; this page reconnects by itself.":["O ecrã aceitou o ficheiro. Vai instalá-lo e reiniciar; esta página volta a ligar-se sozinha.","L’afficheur a accepté le fichier. Il l’installe et redémarre ; cette page se reconnecte d’elle-même."],"The upload was stopped before the end. Check the code on the display and try again ({tries}).":["O envio foi interrompido antes do fim. Verifique o código no ecrã e tente novamente ({tries}).","L’envoi a été interrompu avant la fin. Vérifiez le code sur l’afficheur et réessayez ({tries})."],"The upload was stopped before the end. Check the code on the display and try again.":["O envio foi interrompido antes do fim. Verifique o código no ecrã e tente novamente.","L’envoi a été interrompu avant la fin. Vérifiez le code sur l’afficheur et réessayez."],"The upload did not go through.":["O envio não foi concluído.","L’envoi n’a pas abouti."],"The identity record is in place. The display signs its requests to the service with this ID.":["O registo de identidade está presente. O ecrã assina os seus pedidos ao serviço com este ID.","L’identité de la carte est en place. L’afficheur signe avec cet identifiant les requêtes qu’il envoie au service."],"This board has no identity record. It must be provisioned over USB.":["Esta placa não tem registo de identidade. É preciso gravá-lo por USB.","Cette carte n’a pas encore d’identité. Son identité doit être installée par USB."],"This board's identity record is not valid. It must be provisioned again over USB.":["O registo de identidade desta placa não é válido. É preciso gravá-lo novamente por USB.","L’identité de cette carte n’est pas valable. Elle doit être réinstallée par USB."],"This board's identity record is for another board. It must be provisioned again over USB.":["O registo de identidade desta placa pertence a outra placa. É preciso gravar novamente a identidade desta placa por USB.","L’identité installée sur cette carte est celle d’une autre carte. La bonne identité doit être installée par USB."],"This board's record says the key is burned into the chip but the chip has no key. It must be provisioned again over USB.":["O registo desta placa diz que a chave está gravada no chip, mas o chip não tem chave. É preciso gravar novamente a identidade desta placa por USB.","Selon les données d’identité de cette carte, la clé est gravée dans la puce, mais la puce n’a pas de clé. L’identité de la carte doit être réinstallée par USB."],"This board's record says the key is burned into the chip but the burned key is not fully protected, so it is not used. It must be provisioned again over USB.":["O registo desta placa diz que a chave está gravada no chip, mas a chave gravada não está totalmente protegida, por isso não é usada. É preciso gravar novamente a identidade desta placa por USB.","Selon les données d’identité de cette carte, la clé est gravée dans la puce, mais la clé gravée n’est pas entièrement protégée : elle n’est donc pas utilisée. L’identité de la carte doit être réinstallée par USB."],"Identity: {status}.":["Identidade: {status}.","Identité : {status}."],"This firmware does not report an identity status.":["Este firmware não indica o estado da identidade.","Ce micrologiciel n’indique pas l’état de l’identité."],"unknown":["desconhecido","inconnu"],"Connected to {ssid} (signal {rssi} dBm). IPv4 {ip}, IPv6 {ip6}. Up {min} min.":["Ligado a {ssid} (sinal {rssi} dBm). IPv4 {ip}, IPv6 {ip6}. Em funcionamento há {min} min.","Connecté à {ssid} (signal {rssi} dBm). IPv4 {ip}, IPv6 {ip6}. En marche depuis {min} min."],"Connected to {ssid} (signal {rssi} dBm). IPv4 {ip}. Up {min} min.":["Ligado a {ssid} (sinal {rssi} dBm). IPv4 {ip}. Em funcionamento há {min} min.","Connecté à {ssid} (signal {rssi} dBm). IPv4 {ip}. En marche depuis {min} min."],"Status unavailable.":["Estado indisponível.","État indisponible."],"Could not load the settings.":["Não foi possível carregar as definições.","Impossible de charger les réglages."],"Cycling {n} plane.":["A percorrer {n} avião.","Défilement de {n} avion."],"Cycling {n} planes.":["A percorrer {n} aviões.","Défilement de {n} avions."],"The last plane that entered your radar (it keeps up to {max}). Kept in memory: it starts empty after a restart.":["O último avião que entrou no radar (a lista guarda até {max}). Fica em memória: a lista fica vazia após um reinício.","Le dernier avion entré dans votre radar (la liste en garde jusqu’à {max}). La liste est gardée en mémoire et repart de zéro après un redémarrage."],"The last {n} planes that entered your radar (it keeps up to {max}), newest first. Kept in memory: it starts empty after a restart.":["Os últimos {n} aviões que entraram no radar (a lista guarda até {max}), do mais recente para o mais antigo. Ficam em memória: a lista fica vazia após um reinício.","Les {n} derniers avions entrés dans votre radar (la liste en garde jusqu’à {max}), du plus récent au plus ancien. La liste est gardée en mémoire et repart de zéro après un redémarrage."],"{n} minute ago":["há {n} minuto","il y a {n} minute"],"{n} minutes ago":["há {n} minutos","il y a {n} minutes"],"{n} hour ago":["há {n} hora","il y a {n} heure"],"{n} hours ago":["há {n} horas","il y a {n} heures"],"{n} day ago":["há {n} dia","il y a {n} jour"],"{n} days ago":["há {n} dias","il y a {n} jours"],"{n} try left":["{n} tentativa restante","{n} essai restant"],"{n} tries left":["{n} tentativas restantes","{n} essais restants"],"flights":["voos","vols"],"weather":["meteorologia","météo"],"headlines":["notícias","actualités"],"logo":["logótipo","logo"],"clock":["relógio","horloge"],"update check":["verificação de atualizações","recherche de mises à jour"],"identity":["identidade","identité"],"The service answered, but it has no firmware published to offer.":["O serviço respondeu, mas não tem nenhum firmware publicado para oferecer.","Le service a répondu, mais il n’a aucun micrologiciel publié à proposer."],"The firmware details from the service are not valid, so no update is offered.":["Os dados do firmware enviados pelo serviço não são válidos, por isso não é proposta nenhuma atualização.","Les informations du service sur le micrologiciel ne sont pas valables : aucune mise à jour n’est donc proposée."],"The service offers a firmware update that is not signed, so it was not offered. This board accepts only updates signed with the key built into it.":["O serviço propõe uma atualização de firmware que não está assinada, por isso não foi apresentada. Esta placa só aceita atualizações assinadas com a chave que tem incorporada.","Le service propose une mise à jour du micrologiciel qui n’est pas signée : elle n’a donc pas été présentée. Cette carte n’accepte que les mises à jour signées avec la clé qu’elle contient."],"The firmware update is signed with a key this board does not know, so it was refused and nothing was changed. A USB flash may be needed.":["A atualização de firmware está assinada com uma chave que esta placa não conhece, por isso foi recusada e nada foi alterado. Pode ser necessário instalar o firmware por USB.","La mise à jour du micrologiciel est signée avec une clé que cette carte ne connaît pas : elle a été refusée et rien n’a été modifié. Une installation par USB peut être nécessaire."],"The signature on the firmware update does not check out, so it was refused and nothing was changed. Check that the service address is yours.":["A assinatura da atualização de firmware não é válida, por isso foi recusada e nada foi alterado. Verifique se o endereço do serviço é o seu.","La signature de la mise à jour du micrologiciel n’est pas correcte : elle a été refusée et rien n’a été modifié. Vérifiez que l’adresse du service est bien la vôtre."],"The board could not check the signature on the firmware update (it ran short of memory). Nothing was changed. It tries again at the next check.":["A placa não conseguiu verificar a assinatura da atualização de firmware (ficou sem memória). Nada foi alterado. Volta a tentar na próxima verificação.","La carte n’a pas pu vérifier la signature de la mise à jour du micrologiciel (mémoire insuffisante). Rien n’a été modifié. Elle réessaiera à la prochaine vérification."],"No service address is saved, so there is nothing to check for updates.":["Não há nenhum endereço de serviço guardado, por isso não há onde procurar atualizações.","Aucune adresse de service n’est enregistrée : il n’y a donc nulle part où chercher des mises à jour."],"The clock is not set yet, and secure connections need the right time. Try again in a minute.":["O relógio ainda não está certo, e as ligações seguras precisam da hora correta. Tente novamente dentro de um minuto.","L’horloge n’est pas encore à l’heure, et les connexions sécurisées ont besoin de l’heure exacte. Réessayez dans une minute."],"The firmware download did not finish, so nothing was changed. Try again later.":["A transferência do firmware não terminou, por isso nada foi alterado. Tente novamente mais tarde.","Le téléchargement du micrologiciel ne s’est pas terminé : rien n’a été modifié. Réessayez plus tard."],"The firmware file did not finish arriving, so nothing was changed. Try the upload again.":["O ficheiro de firmware não chegou completo, por isso nada foi alterado. Tente enviá-lo novamente.","Le fichier de micrologiciel n’est pas arrivé en entier : rien n’a été modifié. Essayez de l’envoyer à nouveau."],"The downloaded firmware is not the size the service announced, so it was thrown away. Nothing was changed.":["O firmware transferido não tem o tamanho anunciado pelo serviço, por isso foi eliminado. Nada foi alterado.","Le micrologiciel téléchargé n’a pas la taille annoncée par le service : il a été supprimé. Rien n’a été modifié."],"The downloaded firmware does not match the checksum the service announced, so it was thrown away. Nothing was changed.":["O firmware transferido não corresponde à soma de controlo anunciada pelo serviço, por isso foi eliminado. Nada foi alterado.","Le micrologiciel téléchargé ne correspond pas à la somme de contrôle annoncée par le service : il a été supprimé. Rien n’a été modifié."],"The downloaded firmware is a different version from the one the service announced, so it was not installed. Nothing was changed.":["O firmware transferido é de uma versão diferente da anunciada pelo serviço, por isso não foi instalado. Nada foi alterado.","Le micrologiciel téléchargé est d’une autre version que celle annoncée par le service : il n’a pas été installé. Rien n’a été modifié."],"The firmware file is not a valid program for this board's chip, so it was not installed. Nothing was changed.":["O ficheiro de firmware não é um programa válido para o chip desta placa, por isso não foi instalado. Nada foi alterado.","Le fichier de micrologiciel n’est pas un programme valable pour la puce de cette carte : il n’a pas été installé. Rien n’a été modifié."],"The firmware is too big for the space kept for updates, so it was not installed. Nothing was changed.":["O firmware é demasiado grande para o espaço reservado às atualizações, por isso não foi instalado. Nada foi alterado.","Le micrologiciel est trop volumineux pour l’espace réservé aux mises à jour : il n’a pas été installé. Rien n’a été modifié."],"Writing the new firmware to the board's memory failed. The board keeps running the current firmware.":["A gravação do novo firmware na memória da placa falhou. A placa continua a usar o firmware atual.","L’écriture du nouveau micrologiciel dans la mémoire de la carte a échoué. La carte continue d’utiliser le micrologiciel actuel."],"The update was refused: the code was typed wrong three times. Starting again is blocked for a while.":["A atualização foi recusada: foram escritos três códigos errados. Não é possível recomeçar durante algum tempo.","La mise à jour a été refusée : le code a été mal saisi trois fois. Il est impossible de recommencer pendant un moment."],"The update was refused: the code on the panel ran out of time. Start again if you still want to update.":["A atualização foi recusada: o código no painel expirou. Comece de novo se ainda quiser atualizar.","La mise à jour a été refusée : le code affiché sur le panneau a expiré. Recommencez si vous voulez toujours mettre à jour."],"The new firmware failed its start-up check, but there is no previous firmware to go back to, so it keeps running.":["O novo firmware falhou a verificação de arranque, mas não há firmware anterior a que voltar, por isso continua em uso.","Le nouveau micrologiciel a échoué à sa vérification de démarrage, mais il n’y a pas de micrologiciel précédent auquel revenir : il reste donc en service."],"The new firmware passed its start-up check, but the board could not record that, so it may go back after a few restarts.":["O novo firmware passou na verificação de arranque, mas a placa não conseguiu registá-lo, por isso pode voltar ao anterior após alguns reinícios.","Le nouveau micrologiciel a réussi sa vérification de démarrage, mais la carte n’a pas pu l’enregistrer : elle peut donc revenir au précédent après quelques redémarrages."],"The new firmware did not pass its start-up check, so the board went back to the previous firmware.":["O novo firmware não passou na verificação de arranque, por isso a placa voltou ao firmware anterior.","Le nouveau micrologiciel n’a pas réussi sa vérification de démarrage : la carte est donc revenue au micrologiciel précédent."],"The key in the chip is not fully protected (was a burn interrupted?), so the board does not use it and keeps signing with the saved key.":["A chave no chip não está totalmente protegida (terá sido interrompida uma gravação?), por isso a placa não a usa e continua a assinar com a chave guardada.","La clé dans la puce n’est pas entièrement protégée (une gravure a-t-elle été interrompue ?) : la carte ne l’utilise donc pas et continue de signer avec la clé enregistrée."],"The chip's key and the saved key give different answers, so the board keeps signing with the saved key. The burn may have used the wrong key.":["A chave do chip e a chave guardada dão respostas diferentes, por isso a placa continua a assinar com a chave guardada. A gravação pode ter usado a chave errada.","La clé de la puce et la clé enregistrée donnent des réponses différentes : la carte continue donc de signer avec la clé enregistrée. La gravure a peut-être utilisé la mauvaise clé."],"The board could not sign the request. Restart it; if this keeps happening the firmware needs an update.":["A placa não conseguiu assinar o pedido. Reinicie-a; se continuar a acontecer, o firmware precisa de ser atualizado.","La carte n’a pas pu signer la requête. Redémarrez-la ; si cela se reproduit, le micrologiciel a besoin d’une mise à jour."],"The service did not receive a signature on the request. Something between the board and the service may be removing it.":["O serviço não recebeu nenhuma assinatura com o pedido. Algo entre a placa e o serviço pode estar a removê-la.","Le service n’a pas reçu de signature avec la requête. Quelque chose entre la carte et le service la supprime peut-être."],"The service could not read the signature on the request. The board and the service may run versions that do not match.":["O serviço não conseguiu ler a assinatura do pedido. As versões da placa e do serviço podem não ser compatíveis.","Le service n’a pas pu lire la signature de la requête. Les versions de la carte et du service ne sont peut-être pas compatibles."],"The service does not accept this board's key. Either the service is set up for other boards, or this board must be provisioned again over USB.":["O serviço não aceita a chave desta placa. Ou o serviço está configurado para outras placas, ou é preciso gravar novamente a identidade desta placa por USB.","Le service n’accepte pas la clé de cette carte. Soit le service est configuré pour d’autres cartes, soit l’identité de cette carte doit être réinstallée par USB."],"The service has revoked this board. The owner of the service has to allow it again.":["O serviço revogou a autorização desta placa. O proprietário do serviço tem de voltar a autorizá-la.","Le service a révoqué l’accès de cette carte. Le propriétaire du service doit l’autoriser à nouveau."],"The service says this board's clock is too far off from its own. Check that both clocks are right.":["O serviço indica que o relógio desta placa está demasiado desfasado do relógio do serviço. Verifique se ambos estão certos.","Le service indique que l’horloge de cette carte est trop décalée par rapport à la sienne. Vérifiez que les deux horloges sont à l’heure."],"The server hung up or did not answer in time.":["O servidor interrompeu a ligação ou não respondeu a tempo.","Le serveur a coupé la connexion ou n’a pas répondu à temps."],"The server name could not be looked up (DNS). Check the service address and the router's DNS.":["Não foi possível encontrar o nome do servidor (DNS). Verifique o endereço do serviço e o DNS do router.","Le nom du serveur est introuvable (DNS). Vérifiez l’adresse du service et le DNS du routeur."],"The server's certificate could not be checked. The board's clock may be wrong, the certificate authority may be unknown, or this is not the real server.":["Não foi possível verificar o certificado do servidor. O relógio da placa pode estar errado, a autoridade de certificação pode ser desconhecida, ou este não é o servidor verdadeiro.","Le certificat du serveur n’a pas pu être vérifié. L’horloge de la carte n’est peut-être pas à l’heure, l’autorité de certification est peut-être inconnue, ou ce n’est pas le vrai serveur."],"The secure handshake timed out: the server did not answer in time.":["A negociação da ligação segura demorou demasiado: o servidor não respondeu a tempo.","L’établissement de la connexion sécurisée a pris trop de temps : le serveur n’a pas répondu à temps."],"The server did not answer in time.":["O servidor não respondeu a tempo.","Le serveur n’a pas répondu à temps."],"The server refused the connection.":["O servidor recusou a ligação.","Le serveur a refusé la connexion."],"The server closed the connection before it finished answering.":["O servidor fechou a ligação antes de acabar de responder.","Le serveur a fermé la connexion avant d’avoir fini de répondre."],"Could not connect to the server (nothing answered on port 443).":["Não foi possível ligar ao servidor (nada respondeu na porta 443).","Impossible de se connecter au serveur (rien n’a répondu sur le port 443)."],"The service answered with something this device cannot read.":["O serviço respondeu com algo que este dispositivo não consegue ler.","Cet appareil n’a pas pu lire la réponse du service."],"The device was busy with another request and gave up waiting.":["O dispositivo estava ocupado com outro pedido e desistiu de esperar.","L’appareil était occupé par une autre requête et a renoncé à attendre."],"The new firmware (version {v}) did not pass its start-up check, so the board went back to the previous firmware.":["O novo firmware (versão {v}) não passou na verificação de arranque, por isso a placa voltou ao firmware anterior.","Le nouveau micrologiciel (version {v}) n’a pas réussi sa vérification de démarrage : la carte est donc revenue au micrologiciel précédent."],"The service refused the request (HTTP {n}) without a reason this device knows. Check the service address.":["O serviço recusou o pedido (HTTP {n}) sem um motivo que este dispositivo conheça. Verifique o endereço do serviço.","Le service a refusé la requête (HTTP {n}) sans raison connue de cet appareil. Vérifiez l’adresse du service."],"The address answered, but it is not the data service (HTTP 404). Check the service address.":["O endereço respondeu, mas não é o serviço de dados (HTTP 404). Verifique o endereço do serviço.","L’adresse a répondu, mais ce n’est pas le service de données (HTTP 404). Vérifiez l’adresse du service."],"The service is limiting requests (HTTP 429). It should recover by itself.":["O serviço está a limitar os pedidos (HTTP 429). Deve recuperar sozinho.","Le service limite les requêtes (HTTP 429). Cela devrait se rétablir tout seul."],"The service, or the server in front of it, is down or had an error (HTTP {n}).":["O serviço, ou o servidor à frente dele, está em baixo ou teve um erro (HTTP {n}).","Le service, ou le serveur placé devant lui, est en panne ou a rencontré une erreur (HTTP {n})."],"The service answered with an unexpected status (HTTP {n}).":["O serviço respondeu com um estado inesperado (HTTP {n}).","Le service a répondu avec un code d’état inattendu (HTTP {n})."],"Unknown problem.":["Problema desconhecido.","Problème inconnu."],"An update is being installed right now.":["Está a ser instalada uma atualização neste momento.","Une mise à jour est en cours d’installation."],"The new firmware is still being checked; try again in a few minutes.":["O novo firmware ainda está a ser verificado; tente novamente dentro de alguns minutos.","Le nouveau micrologiciel est encore en cours de vérification ; réessayez dans quelques minutes."],"No update is available. Press Check now first.":["Não há nenhuma atualização disponível. Prima primeiro «Verificar agora».","Aucune mise à jour n’est disponible. Appuyez d’abord sur « Vérifier maintenant »."],"No update is waiting for a code. Press Update first.":["Nenhuma atualização está à espera de um código. Prima primeiro «Atualizar».","Aucune mise à jour n’attend de code. Appuyez d’abord sur « Mettre à jour »."],"The code on the panel is for the other kind of update. Press Update again.":["O código no painel é para o outro tipo de atualização. Prima novamente «Atualizar».","Le code affiché sur le panneau correspond à l’autre type de mise à jour. Appuyez à nouveau sur « Mettre à jour »."],"A check is already running.":["Já está em curso uma verificação.","Une recherche est déjà en cours."],"The request could not be understood.":["Não foi possível compreender o pedido.","La demande n’a pas pu être comprise."],"The update was refused.":["A atualização foi recusada.","La mise à jour a été refusée."],"That is not possible right now.":["Isso não é possível neste momento.","Ce n’est pas possible pour l’instant."],"The file is too big.":["O ficheiro é demasiado grande.","Le fichier est trop volumineux."],"The firmware file was not accepted.":["O ficheiro de firmware não foi aceite.","Le fichier de micrologiciel n’a pas été accepté."],"Too many tries. Wait a little and try again.":["Demasiadas tentativas. Espere um pouco e tente novamente.","Trop de tentatives. Patientez un peu et réessayez."],"Something went wrong.":["Algo correu mal.","Une erreur s’est produite."],"That code is not right. Check the panel and try again.":["Esse código não está certo. Verifique o painel e tente novamente.","Ce code n’est pas le bon. Regardez le panneau et réessayez."],"The code expired. Press Update to get a new one.":["O código expirou. Prima «Atualizar» para obter um novo.","Le code a expiré. Appuyez sur « Mettre à jour » pour en obtenir un nouveau."],"Too many wrong codes. Wait {n} second, then press Update.":["Demasiados códigos errados. Espere {n} segundo e depois prima «Atualizar».","Trop de codes erronés. Attendez {n} seconde, puis appuyez sur « Mettre à jour »."],"Too many wrong codes. Wait {n} seconds, then press Update.":["Demasiados códigos errados. Espere {n} segundos e depois prima «Atualizar».","Trop de codes erronés. Attendez {n} secondes, puis appuyez sur « Mettre à jour »."],"The panel stalled for more than a second.":["O painel parou durante mais de um segundo.","Le panneau s’est figé pendant plus d’une seconde."],"The board did not join Wi-Fi within 3 minutes of starting.":["A placa não se ligou ao Wi-Fi nos 3 minutos após o arranque.","La carte n’a pas rejoint le Wi-Fi dans les 3 minutes suivant le démarrage."],"The portal did not answer within 3 minutes of starting.":["O portal não respondeu nos 3 minutos após o arranque.","Le portail n’a pas répondu dans les 3 minutes suivant le démarrage."],"The panel did not draw 100 frames within 3 minutes of starting.":["O painel não desenhou 100 imagens nos 3 minutos após o arranque.","Le panneau n’a pas dessiné 100 images dans les 3 minutes suivant le démarrage."],"The service did not answer within 3 minutes of starting.":["O serviço não respondeu nos 3 minutos após o arranque.","Le service n’a pas répondu dans les 3 minutes suivant le démarrage."],"The new version kept restarting.":["A nova versão reiniciava constantemente.","La nouvelle version redémarrait sans cesse."],"The new firmware failed its start-up check.":["O novo firmware falhou a verificação de arranque.","Le nouveau micrologiciel a échoué à sa vérification de démarrage."],"Send {\"source\":\"service\"} or {\"source\":\"upload\"}.":["Envie {\"source\":\"service\"} ou {\"source\":\"upload\"}.","Envoyez {\"source\":\"service\"} ou {\"source\":\"upload\"}."],"The source must be \"service\" or \"upload\".":["A origem tem de ser \"service\" ou \"upload\".","La source doit être \"service\" ou \"upload\"."],"Send {\"code\":\"123456\"}: the six digits shown on the panel.":["Envie {\"code\":\"123456\"}: os seis algarismos mostrados no painel.","Envoyez {\"code\":\"123456\"} : les six chiffres affichés sur le panneau."],"Send one file only.":["Envie apenas um ficheiro.","N’envoyez qu’un seul fichier."],"The firmware file must be sent in the form field \"file\".":["O ficheiro de firmware tem de ser enviado no campo de formulário \"file\".","Le fichier de micrologiciel doit être envoyé dans le champ de formulaire \"file\"."],"The code must be sent before the file.":["O código tem de ser enviado antes do ficheiro.","Le code doit être envoyé avant le fichier."],"No file was sent.":["Não foi enviado nenhum ficheiro.","Aucun fichier n’a été envoyé."],"The display name must be text, such as ledmatrix.":["O nome do ecrã tem de ser texto, como ledmatrix.","Le nom de l’afficheur doit être du texte, par exemple ledmatrix."],"That was not valid JSON.":["O JSON recebido não era válido.","Le JSON reçu n’était pas valable."],"The flight layout must be A, B or C.":["A disposição dos voos tem de ser A, B ou C.","La disposition des vols doit être A, B ou C."],"The weather layout must be A, B or C.":["A disposição da meteorologia tem de ser A, B ou C.","La disposition de la météo doit être A, B ou C."],"The headlines layout must be A or B.":["A disposição das notícias tem de ser A ou B.","La disposition des actualités doit être A ou B."],"A plane must stay on screen between 3 and 120 seconds.":["Um avião tem de ficar no ecrã entre 3 e 120 segundos.","Un avion doit rester affiché entre 3 et 120 secondes."],"Brightness must be between 10 and 100 percent.":["O brilho tem de estar entre 10 e 100 por cento.","La luminosité doit être comprise entre 10 et 100 pour cent."],"Cycling through the planes must be on or off.":["A opção de percorrer os aviões tem de estar ligada ou desligada.","Le défilement des avions doit être activé ou désactivé."],"The panel protection settings must be a group of fields.":["As definições de proteção do painel têm de ser um grupo de campos.","Les réglages de protection du panneau doivent être un groupe de champs."],"Pixel drift must be on or off.":["A deslocação dos píxeis tem de estar ligada ou desligada.","Le décalage des pixels doit être activé ou désactivé."],"The dim settings must be a group of fields.":["As definições de escurecimento têm de ser um grupo de campos.","Les réglages de luminosité réduite doivent être un groupe de champs."],"Dimming must be on or off.":["O escurecimento tem de estar ligado ou desligado.","La réduction de la luminosité doit être activée ou désactivée."],"Dim after must be between 1 and 120 minutes.":["«Escurecer após» tem de estar entre 1 e 120 minutos.","Le délai avant la réduction de la luminosité doit être compris entre 1 et 120 minutes."],"The dim level must be between 5 and 100 percent.":["O brilho reduzido tem de estar entre 5 e 100 por cento.","La luminosité réduite doit être comprise entre 5 et 100 pour cent."],"The night settings must be a group of fields.":["As definições noturnas têm de ser um grupo de campos.","Les réglages de nuit doivent être un groupe de champs."],"Night blanking must be on or off.":["A opção «Apagar à noite» tem de estar ligada ou desligada.","L’extinction nocturne doit être activée ou désactivée."],"Night times must look like 23:30 (00:00 to 23:59).":["As horas de apagar e de acender têm de ter o formato 23:30 (de 00:00 a 23:59).","Les heures de nuit doivent avoir la forme 23:30 (de 00:00 à 23:59)."],"The rotation settings must be a group of fields.":["As definições de alternância têm de ser um grupo de campos.","Les réglages d’alternance doivent être un groupe de champs."],"Rotation must be on or off.":["A alternância tem de estar ligada ou desligada.","L’alternance doit être activée ou désactivée."],"Rotation must be every 1 to 240 minutes.":["A alternância tem de ser a cada 1 a 240 minutos.","L’intervalle d’alternance doit être compris entre 1 et 240 minutes."],"Latitude must be between -90 and 90.":["A latitude tem de estar entre -90 e 90.","La latitude doit être comprise entre -90 et 90."],"Longitude must be between -180 and 180.":["A longitude tem de estar entre -180 e 180.","La longitude doit être comprise entre -180 et 180."],"The radius must be between 1 and 250 km.":["O raio tem de estar entre 1 e 250 km.","Le rayon doit être compris entre 1 et 250 km."],"Altitudes must be 0 to 60000 ft, lowest not above highest.":["As altitudes têm de estar entre 0 e 60000 ft, e a mínima não pode ser superior à máxima.","Les altitudes doivent être comprises entre 0 et 60000 ft, et la minimale ne peut pas dépasser la maximale."],"Each headline topic can be at most 40 characters.":["Cada tema de notícias pode ter no máximo 40 caracteres.","Chaque thème d’actualités ne peut pas dépasser 40 caractères."],"Pick the headlines language and region from the list.":["Escolha na lista o idioma e a região das notícias.","Choisissez dans la liste la langue et la région des actualités."],"The service address must be a host name such as apis.example.com.":["O endereço do serviço tem de ser um nome de servidor, como apis.example.com.","L’adresse du service doit être un nom d’hôte, par exemple apis.example.com."],"The language must be en, pt or fr.":["O idioma tem de ser en, pt ou fr.","La langue doit être en, pt ou fr."],"The time zone needs both a name and a rule.":["O fuso horário precisa de um nome e de uma regra.","Le fuseau horaire a besoin d’un nom et d’une règle."],"The time zone name must be 1 to 39 characters: letters, digits and _ / + -":["O nome do fuso horário tem de ter 1 a 39 caracteres: letras, algarismos e _ / + -","Le nom du fuseau horaire doit avoir de 1 à 39 caractères : lettres, chiffres et _ / + -"],"The time zone rule must be a POSIX rule of 1 to 47 characters, such as WET0WEST,M3.5.0/1,M10.5.0/2":["A regra do fuso horário tem de ser uma regra POSIX de 1 a 47 caracteres, como WET0WEST,M3.5.0/1,M10.5.0/2","La règle du fuseau horaire doit être une règle POSIX de 1 à 47 caractères, par exemple WET0WEST,M3.5.0/1,M10.5.0/2"],"This display answers only to its own name (for example ledmatrix.local) or its own IP address. Open it that way.":["Este ecrã só responde ao seu próprio nome (por exemplo ledmatrix.local) ou ao seu endereço IP. Abra-o dessa forma.","Cet afficheur ne répond qu’à son propre nom (par exemple ledmatrix.local) ou à sa propre adresse IP. Ouvrez-le ainsi."],"The display refused this request because it came from another web page. Use the display's own portal page.":["O ecrã recusou este pedido porque veio de outra página Web. Use a página do portal do próprio ecrã.","L’afficheur a refusé cette requête parce qu’elle venait d’une autre page web. Utilisez la page du portail de l’afficheur lui-même."],"An update is being installed right now. Try the connection test afterwards.":["Está a ser instalada uma atualização neste momento. Depois, volte a testar as ligações.","Une mise à jour est en cours d’installation. Lancez le test de connexion ensuite."],"The clock is not set: the time servers did not answer. Secure connections need the right time.":["O relógio não está certo: os servidores de hora não responderam. As ligações seguras precisam da hora correta.","L’horloge n’est pas à l’heure : les serveurs de temps n’ont pas répondu. Les connexions sécurisées ont besoin de l’heure exacte."],"service (IPv4 only today)":["serviço (por agora só IPv4)","service (IPv4 seulement pour l’instant)"],"IPv6-only host":["servidor só com IPv6","hôte IPv6 uniquement"],"dual-stack host":["servidor com IPv4 e IPv6","hôte IPv4 et IPv6"],"skipped: no service address saved":["não testado: não há nenhum endereço de serviço guardado","ignoré : aucune adresse de service enregistrée"]};
+  const LANGS = ['en', 'pt', 'fr'], TAGS = { en: 'en', pt: 'pt-PT', fr: 'fr-FR' };
+  // Dates in English follow the browser's own English (day or month first); plain 'en' would put the month first for everybody.
+  const dateTag = () => lang !== 'en' ? TAGS[lang] : /^en\b/i.test(navigator.language || '') ? navigator.language : 'en-GB';
+  let lang = '';  // set by setLang() before anything is drawn
+  const known = k => { const e = I18N[k.replace(/\u2019/g, "'")]; return (e && e[LANGS.indexOf(lang) - 1]) || ''; };  // the keys hold the plain apostrophe
+  const fillIn = (s, v) => v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s;
+  const say = (k, v) => fillIn(known(k) || k, v);
+  const _t = say;
+  const _n = (n, one, many, v) => say((lang === 'fr' ? n < 2 : n === 1) ? one : many, Object.assign({ n }, v));
+
+  /* the display's sentences that hold a value; the other ones are found as they are */
+  const DEV_PATTERNS = [
+    'The new firmware (version {v}) did not pass its start-up check, so the board went back to the previous firmware.',
+    'The service refused the request (HTTP {n}) without a reason this device knows. Check the service address.',
+    'The service, or the server in front of it, is down or had an error (HTTP {n}).',
+    'The service answered with an unexpected status (HTTP {n}).',
+    'Too many wrong codes. Wait {n} second, then press Update.',
+    'Too many wrong codes. Wait {n} seconds, then press Update.',
+  ].map(k => ({ k, re: new RegExp('^' + k.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(\w+)\}/g, '(?<$1>[\\d.]+)') + '$') }));
+  const DEV_CUT = 95;  // the display's shortest text buffer for a sentence: a text at least this long may have lost its end
+  function _dev(text) {
+    if (typeof text !== 'string') return '';
+    if (lang === 'en') return text;
+    const whole = known(text); if (whole) return whole;
+    if (text.length >= DEV_CUT) { const k = Object.keys(I18N).find(key => key.startsWith(text)); if (k) return known(k); }
+    for (const p of DEV_PATTERNS) { const m = p.re.exec(text); if (m) return say(p.k, m.groups); }
+    return text;
+  }
+
+  /* The text written in the HTML above. A sentence is translated whole: the elements inside it are kept (the same nodes, with their
+     ids, links and present values) and stand in the key as <0>words</0>, or as <0/> when their content is not ours to translate (an
+     element with an id holds a value; <code> holds a name). Nothing here is parsed as HTML. */
+  const texts = [], attrs = [];
+  (function collectTexts(e, inside) {
+    if (e.tagName === 'SCRIPT' || e.getAttribute('translate') === 'no') return;
+    for (const a of ['title', 'placeholder', 'aria-label']) if (e.hasAttribute(a)) attrs.push({ e, a, key: e.getAttribute(a) });
+    const nodes = [...e.childNodes], sentence = !inside && nodes.some(n => n.nodeType === 3 && /[a-z]/i.test(n.data));
+    if (sentence) {
+      const first = [], parts = [];  // the switch at the start of a label is not part of its words
+      while (nodes[0].tagName === 'INPUT') first.push(nodes.shift());
+      const raw = nodes.map(n => {
+        if (n.nodeType !== 1) return n.nodeType === 3 ? n.data : '';
+        const i = parts.push(n) - 1;
+        return n.id || n.tagName === 'CODE' ? '<' + i + '/>' : '<' + i + '>' + n.textContent + '</' + i + '>';
+      }).join('').replace(/[ \t\r\n]+/g, ' ');
+      texts.push({ e, first, parts, key: raw.trim(), pre: raw[0] === ' ' ? ' ' : '', post: raw.endsWith(' ') ? ' ' : '', now: nodes });
+    }
+    [...e.children].forEach(c => collectTexts(c, inside || sentence));
+  })(document.body, false);
+  function translatePage() {
+    for (const t of texts) {
+      if (t.now.some(n => n.parentNode !== t.e)) continue;  // the script has put a text of its own here since
+      const out = [], add = s => { if (s) out.push(document.createTextNode(s)); };
+      const s = t.pre + say(t.key) + t.post, re = /<(\d+)(?:\/>|>(.*?)<\/\1>)/g;
+      let at = 0;
+      for (let m; (m = re.exec(s)); at = re.lastIndex) {
+        const el = t.parts[+m[1]];
+        add(s.slice(at, m.index)); if (m[2] !== undefined) el.textContent = m[2]; out.push(el);
+      }
+      add(s.slice(at)); t.e.replaceChildren(...t.first, ...out); t.now = out;
+    }
+    for (const t of attrs) t.e.setAttribute(t.a, say(t.key));
+  }
+  /* Everything the page draws follows `lang`. The browser remembers it only so that the next visit does not start in English for a
+     moment; what the display has saved always wins. */
+  const LANG_HINT = 'ledmatrix-lang';
+  let afterLang = () => {};  // draws again what the display has already told us (set once that has been asked for)
+  function setLang(l) {
+    const next = LANGS.includes(l) ? l : 'en';  // firmware without the setting: English
+    try { localStorage.setItem(LANG_HINT, next); } catch (e) { /* private mode: no hint */ }
+    if (next === lang) return;
+    lang = next; document.documentElement.lang = TAGS[lang]; state.lang = lang;  // state.lang: the panel's words in the thumbnails
+    translatePage(); groups = makeGroups(); Object.keys(groups).forEach(buildGroup); refreshGroups(); afterLang();
+  }
   const sel = { flight: 0, weather: 0, news: 0, idle: 'clock' };
   let hasLoc = false, map = null, marker = null, circle = null;
   const TZ = {"Africa/Abidjan":"GMT0","Africa/Accra":"GMT0","Africa/Addis_Ababa":"EAT-3","Africa/Algiers":"CET-1","Africa/Asmara":"EAT-3","Africa/Bamako":"GMT0","Africa/Bangui":"WAT-1","Africa/Banjul":"GMT0","Africa/Bissau":"GMT0","Africa/Blantyre":"CAT-2","Africa/Brazzaville":"WAT-1","Africa/Bujumbura":"CAT-2","Africa/Cairo":"EET-2EEST,M4.5.5/0,M10.5.4/24","Africa/Casablanca":"<+00>0","Africa/Ceuta":"CET-1CEST,M3.5.0,M10.5.0/3","Africa/Conakry":"GMT0","Africa/Dakar":"GMT0","Africa/Dar_es_Salaam":"EAT-3","Africa/Djibouti":"EAT-3","Africa/Douala":"WAT-1","Africa/El_Aaiun":"<+00>0","Africa/Freetown":"GMT0","Africa/Gaborone":"CAT-2","Africa/Harare":"CAT-2","Africa/Johannesburg":"SAST-2","Africa/Juba":"CAT-2","Africa/Kampala":"EAT-3","Africa/Khartoum":"CAT-2","Africa/Kigali":"CAT-2","Africa/Kinshasa":"WAT-1","Africa/Lagos":"WAT-1","Africa/Libreville":"WAT-1","Africa/Lome":"GMT0","Africa/Luanda":"WAT-1","Africa/Lubumbashi":"CAT-2","Africa/Lusaka":"CAT-2","Africa/Malabo":"WAT-1","Africa/Maputo":"CAT-2","Africa/Maseru":"SAST-2","Africa/Mbabane":"SAST-2","Africa/Mogadishu":"EAT-3","Africa/Monrovia":"GMT0","Africa/Nairobi":"EAT-3","Africa/Ndjamena":"WAT-1","Africa/Niamey":"WAT-1","Africa/Nouakchott":"GMT0","Africa/Ouagadougou":"GMT0","Africa/Porto-Novo":"WAT-1","Africa/Sao_Tome":"GMT0","Africa/Tripoli":"EET-2","Africa/Tunis":"CET-1","Africa/Windhoek":"CAT-2","America/Adak":"HST10HDT,M3.2.0,M11.1.0","America/Anchorage":"AKST9AKDT,M3.2.0,M11.1.0","America/Anguilla":"AST4","America/Antigua":"AST4","America/Araguaina":"<-03>3","America/Argentina/Buenos_Aires":"<-03>3","America/Argentina/Catamarca":"<-03>3","America/Argentina/Cordoba":"<-03>3","America/Argentina/Jujuy":"<-03>3","America/Argentina/La_Rioja":"<-03>3","America/Argentina/Mendoza":"<-03>3","America/Argentina/Rio_Gallegos":"<-03>3","America/Argentina/Salta":"<-03>3","America/Argentina/San_Juan":"<-03>3","America/Argentina/San_Luis":"<-03>3","America/Argentina/Tucuman":"<-03>3","America/Argentina/Ushuaia":"<-03>3","America/Aruba":"AST4","America/Asuncion":"<-03>3","America/Atikokan":"EST5","America/Bahia":"<-03>3","America/Bahia_Banderas":"CST6","America/Barbados":"AST4","America/Belem":"<-03>3","America/Belize":"CST6","America/Blanc-Sablon":"AST4","America/Boa_Vista":"<-04>4","America/Bogota":"<-05>5","America/Boise":"MST7MDT,M3.2.0,M11.1.0","America/Cambridge_Bay":"MST7MDT,M3.2.0,M11.1.0","America/Campo_Grande":"<-04>4","America/Cancun":"EST5","America/Caracas":"<-04>4","America/Cayenne":"<-03>3","America/Cayman":"EST5","America/Chicago":"CST6CDT,M3.2.0,M11.1.0","America/Chihuahua":"CST6","America/Ciudad_Juarez":"MST7MDT,M3.2.0,M11.1.0","America/Costa_Rica":"CST6","America/Coyhaique":"<-03>3","America/Creston":"MST7","America/Cuiaba":"<-04>4","America/Curacao":"AST4","America/Danmarkshavn":"GMT0","America/Dawson":"MST7","America/Dawson_Creek":"MST7","America/Denver":"MST7MDT,M3.2.0,M11.1.0","America/Detroit":"EST5EDT,M3.2.0,M11.1.0","America/Dominica":"AST4","America/Edmonton":"CST6","America/Eirunepe":"<-05>5","America/El_Salvador":"CST6","America/Fort_Nelson":"MST7","America/Fortaleza":"<-03>3","America/Glace_Bay":"AST4ADT,M3.2.0,M11.1.0","America/Goose_Bay":"AST4ADT,M3.2.0,M11.1.0","America/Grand_Turk":"EST5EDT,M3.2.0,M11.1.0","America/Grenada":"AST4","America/Guadeloupe":"AST4","America/Guatemala":"CST6","America/Guayaquil":"<-05>5","America/Guyana":"<-04>4","America/Halifax":"AST4ADT,M3.2.0,M11.1.0","America/Havana":"CST5CDT,M3.2.0/0,M11.1.0/1","America/Hermosillo":"MST7","America/Indiana/Indianapolis":"EST5EDT,M3.2.0,M11.1.0","America/Indiana/Knox":"CST6CDT,M3.2.0,M11.1.0","America/Indiana/Marengo":"EST5EDT,M3.2.0,M11.1.0","America/Indiana/Petersburg":"EST5EDT,M3.2.0,M11.1.0","America/Indiana/Tell_City":"CST6CDT,M3.2.0,M11.1.0","America/Indiana/Vevay":"EST5EDT,M3.2.0,M11.1.0","America/Indiana/Vincennes":"EST5EDT,M3.2.0,M11.1.0","America/Indiana/Winamac":"EST5EDT,M3.2.0,M11.1.0","America/Inuvik":"CST6","America/Iqaluit":"EST5EDT,M3.2.0,M11.1.0","America/Jamaica":"EST5","America/Juneau":"AKST9AKDT,M3.2.0,M11.1.0","America/Kentucky/Louisville":"EST5EDT,M3.2.0,M11.1.0","America/Kentucky/Monticello":"EST5EDT,M3.2.0,M11.1.0","America/Kralendijk":"AST4","America/La_Paz":"<-04>4","America/Lima":"<-05>5","America/Los_Angeles":"PST8PDT,M3.2.0,M11.1.0","America/Lower_Princes":"AST4","America/Maceio":"<-03>3","America/Managua":"CST6","America/Manaus":"<-04>4","America/Marigot":"AST4","America/Martinique":"AST4","America/Matamoros":"CST6CDT,M3.2.0,M11.1.0","America/Mazatlan":"MST7","America/Menominee":"CST6CDT,M3.2.0,M11.1.0","America/Merida":"CST6","America/Metlakatla":"AKST9AKDT,M3.2.0,M11.1.0","America/Mexico_City":"CST6","America/Miquelon":"<-03>3<-02>,M3.2.0,M11.1.0","America/Moncton":"AST4ADT,M3.2.0,M11.1.0","America/Monterrey":"CST6","America/Montevideo":"<-03>3","America/Montserrat":"AST4","America/Nassau":"EST5EDT,M3.2.0,M11.1.0","America/New_York":"EST5EDT,M3.2.0,M11.1.0","America/Nome":"AKST9AKDT,M3.2.0,M11.1.0","America/Noronha":"<-02>2","America/North_Dakota/Beulah":"CST6CDT,M3.2.0,M11.1.0","America/North_Dakota/Center":"CST6CDT,M3.2.0,M11.1.0","America/North_Dakota/New_Salem":"CST6CDT,M3.2.0,M11.1.0","America/Nuuk":"<-02>2<-01>,M3.5.0/0,M10.5.0/0","America/Ojinaga":"CST6CDT,M3.2.0,M11.1.0","America/Panama":"EST5","America/Paramaribo":"<-03>3","America/Phoenix":"MST7","America/Port-au-Prince":"EST5EDT,M3.2.0,M11.1.0","America/Port_of_Spain":"AST4","America/Porto_Velho":"<-04>4","America/Puerto_Rico":"AST4","America/Punta_Arenas":"<-03>3","America/Rankin_Inlet":"CST6CDT,M3.2.0,M11.1.0","America/Recife":"<-03>3","America/Regina":"CST6","America/Resolute":"CST6CDT,M3.2.0,M11.1.0","America/Rio_Branco":"<-05>5","America/Santarem":"<-03>3","America/Santiago":"<-04>4<-03>,M9.1.6/24,M4.1.6/24","America/Santo_Domingo":"AST4","America/Sao_Paulo":"<-03>3","America/Scoresbysund":"<-02>2<-01>,M3.5.0/0,M10.5.0/0","America/Sitka":"AKST9AKDT,M3.2.0,M11.1.0","America/St_Barthelemy":"AST4","America/St_Johns":"NST3:30NDT,M3.2.0,M11.1.0","America/St_Kitts":"AST4","America/St_Lucia":"AST4","America/St_Thomas":"AST4","America/St_Vincent":"AST4","America/Swift_Current":"CST6","America/Tegucigalpa":"CST6","America/Thule":"AST4ADT,M3.2.0,M11.1.0","America/Tijuana":"PST8PDT,M3.2.0,M11.1.0","America/Toronto":"EST5EDT,M3.2.0,M11.1.0","America/Tortola":"AST4","America/Vancouver":"MST7","America/Whitehorse":"MST7","America/Winnipeg":"EST5","America/Yakutat":"AKST9AKDT,M3.2.0,M11.1.0","Antarctica/Casey":"<+08>-8","Antarctica/Davis":"<+07>-7","Antarctica/DumontDUrville":"<+10>-10","Antarctica/Macquarie":"AEST-10AEDT,M10.1.0,M4.1.0/3","Antarctica/Mawson":"<+05>-5","Antarctica/McMurdo":"NZST-12NZDT,M9.5.0,M4.1.0/3","Antarctica/Palmer":"<-03>3","Antarctica/Rothera":"<-03>3","Antarctica/Syowa":"<+03>-3","Antarctica/Troll":"<+00>0<+02>-2,M3.5.0/1,M10.5.0/3","Antarctica/Vostok":"<+05>-5","Arctic/Longyearbyen":"CET-1CEST,M3.5.0,M10.5.0/3","Asia/Aden":"<+03>-3","Asia/Almaty":"<+05>-5","Asia/Amman":"<+03>-3","Asia/Anadyr":"<+12>-12","Asia/Aqtau":"<+05>-5","Asia/Aqtobe":"<+05>-5","Asia/Ashgabat":"<+05>-5","Asia/Atyrau":"<+05>-5","Asia/Baghdad":"<+03>-3","Asia/Bahrain":"<+03>-3","Asia/Baku":"<+04>-4","Asia/Bangkok":"<+07>-7","Asia/Barnaul":"<+07>-7","Asia/Beirut":"EET-2EEST,M3.5.0/0,M10.5.0/0","Asia/Bishkek":"<+06>-6","Asia/Brunei":"<+08>-8","Asia/Chita":"<+09>-9","Asia/Colombo":"<+0530>-5:30","Asia/Damascus":"<+03>-3","Asia/Dhaka":"<+06>-6","Asia/Dili":"<+09>-9","Asia/Dubai":"<+04>-4","Asia/Dushanbe":"<+05>-5","Asia/Famagusta":"EET-2EEST,M3.5.0/3,M10.5.0/4","Asia/Gaza":"EET-2EEST,M3.4.4/50,M10.4.4/50","Asia/Hebron":"EET-2EEST,M3.4.4/50,M10.4.4/50","Asia/Ho_Chi_Minh":"<+07>-7","Asia/Hong_Kong":"HKT-8","Asia/Hovd":"<+07>-7","Asia/Irkutsk":"<+08>-8","Asia/Jakarta":"WIB-7","Asia/Jayapura":"WIT-9","Asia/Jerusalem":"IST-2IDT,M3.4.4/26,M10.5.0","Asia/Kabul":"<+0430>-4:30","Asia/Kamchatka":"<+12>-12","Asia/Karachi":"PKT-5","Asia/Kathmandu":"<+0545>-5:45","Asia/Khandyga":"<+09>-9","Asia/Kolkata":"IST-5:30","Asia/Krasnoyarsk":"<+07>-7","Asia/Kuala_Lumpur":"<+08>-8","Asia/Kuching":"<+08>-8","Asia/Kuwait":"<+03>-3","Asia/Macau":"CST-8","Asia/Magadan":"<+11>-11","Asia/Makassar":"WITA-8","Asia/Manila":"PST-8","Asia/Muscat":"<+04>-4","Asia/Nicosia":"EET-2EEST,M3.5.0/3,M10.5.0/4","Asia/Novokuznetsk":"<+07>-7","Asia/Novosibirsk":"<+07>-7","Asia/Omsk":"<+06>-6","Asia/Oral":"<+05>-5","Asia/Phnom_Penh":"<+07>-7","Asia/Pontianak":"WIB-7","Asia/Pyongyang":"KST-9","Asia/Qatar":"<+03>-3","Asia/Qostanay":"<+05>-5","Asia/Qyzylorda":"<+05>-5","Asia/Riyadh":"<+03>-3","Asia/Sakhalin":"<+11>-11","Asia/Samarkand":"<+05>-5","Asia/Seoul":"KST-9","Asia/Shanghai":"CST-8","Asia/Singapore":"<+08>-8","Asia/Srednekolymsk":"<+11>-11","Asia/Taipei":"CST-8","Asia/Tashkent":"<+05>-5","Asia/Tbilisi":"<+04>-4","Asia/Tehran":"<+0330>-3:30","Asia/Thimphu":"<+06>-6","Asia/Tokyo":"JST-9","Asia/Tomsk":"<+07>-7","Asia/Ulaanbaatar":"<+08>-8","Asia/Urumqi":"<+06>-6","Asia/Ust-Nera":"<+10>-10","Asia/Vientiane":"<+07>-7","Asia/Vladivostok":"<+10>-10","Asia/Yakutsk":"<+09>-9","Asia/Yangon":"<+0630>-6:30","Asia/Yekaterinburg":"<+05>-5","Asia/Yerevan":"<+04>-4","Atlantic/Azores":"<-01>1<+00>,M3.5.0/0,M10.5.0/1","Atlantic/Bermuda":"AST4ADT,M3.2.0,M11.1.0","Atlantic/Canary":"WET0WEST,M3.5.0/1,M10.5.0","Atlantic/Cape_Verde":"<-01>1","Atlantic/Faroe":"WET0WEST,M3.5.0/1,M10.5.0","Atlantic/Madeira":"WET0WEST,M3.5.0/1,M10.5.0","Atlantic/Reykjavik":"GMT0","Atlantic/South_Georgia":"<-02>2","Atlantic/St_Helena":"GMT0","Atlantic/Stanley":"<-03>3","Australia/Adelaide":"ACST-9:30ACDT,M10.1.0,M4.1.0/3","Australia/Brisbane":"AEST-10","Australia/Broken_Hill":"ACST-9:30ACDT,M10.1.0,M4.1.0/3","Australia/Darwin":"ACST-9:30","Australia/Eucla":"<+0845>-8:45","Australia/Hobart":"AEST-10AEDT,M10.1.0,M4.1.0/3","Australia/Lindeman":"AEST-10","Australia/Lord_Howe":"<+1030>-10:30<+11>-11,M10.1.0,M4.1.0","Australia/Melbourne":"AEST-10AEDT,M10.1.0,M4.1.0/3","Australia/Perth":"AWST-8","Australia/Sydney":"AEST-10AEDT,M10.1.0,M4.1.0/3","Etc/GMT":"GMT0","Etc/GMT+1":"<-01>1","Etc/GMT+10":"<-10>10","Etc/GMT+11":"<-11>11","Etc/GMT+12":"<-12>12","Etc/GMT+2":"<-02>2","Etc/GMT+3":"<-03>3","Etc/GMT+4":"<-04>4","Etc/GMT+5":"<-05>5","Etc/GMT+6":"<-06>6","Etc/GMT+7":"<-07>7","Etc/GMT+8":"<-08>8","Etc/GMT+9":"<-09>9","Etc/GMT-1":"<+01>-1","Etc/GMT-10":"<+10>-10","Etc/GMT-11":"<+11>-11","Etc/GMT-12":"<+12>-12","Etc/GMT-2":"<+02>-2","Etc/GMT-3":"<+03>-3","Etc/GMT-4":"<+04>-4","Etc/GMT-5":"<+05>-5","Etc/GMT-6":"<+06>-6","Etc/GMT-7":"<+07>-7","Etc/GMT-8":"<+08>-8","Etc/GMT-9":"<+09>-9","Etc/UTC":"UTC0","Europe/Amsterdam":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Andorra":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Astrakhan":"<+04>-4","Europe/Athens":"EET-2EEST,M3.5.0/3,M10.5.0/4","Europe/Belgrade":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Berlin":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Bratislava":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Brussels":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Bucharest":"EET-2EEST,M3.5.0/3,M10.5.0/4","Europe/Budapest":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Busingen":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Chisinau":"EET-2EEST,M3.5.0/3,M10.5.0/4","Europe/Copenhagen":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Dublin":"IST-1GMT0,M10.5.0,M3.5.0/1","Europe/Gibraltar":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Guernsey":"GMT0BST,M3.5.0/1,M10.5.0","Europe/Helsinki":"EET-2EEST,M3.5.0/3,M10.5.0/4","Europe/Isle_of_Man":"GMT0BST,M3.5.0/1,M10.5.0","Europe/Istanbul":"<+03>-3","Europe/Jersey":"GMT0BST,M3.5.0/1,M10.5.0","Europe/Kaliningrad":"EET-2","Europe/Kirov":"MSK-3","Europe/Kyiv":"EET-2EEST,M3.5.0/3,M10.5.0/4","Europe/Lisbon":"WET0WEST,M3.5.0/1,M10.5.0","Europe/Ljubljana":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/London":"GMT0BST,M3.5.0/1,M10.5.0","Europe/Luxembourg":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Madrid":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Malta":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Mariehamn":"EET-2EEST,M3.5.0/3,M10.5.0/4","Europe/Minsk":"<+03>-3","Europe/Monaco":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Moscow":"MSK-3","Europe/Oslo":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Paris":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Podgorica":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Prague":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Riga":"EET-2EEST,M3.5.0/3,M10.5.0/4","Europe/Rome":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Samara":"<+04>-4","Europe/San_Marino":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Sarajevo":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Saratov":"<+04>-4","Europe/Simferopol":"MSK-3","Europe/Skopje":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Sofia":"EET-2EEST,M3.5.0/3,M10.5.0/4","Europe/Stockholm":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Tallinn":"EET-2EEST,M3.5.0/3,M10.5.0/4","Europe/Tirane":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Ulyanovsk":"<+04>-4","Europe/Vaduz":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Vatican":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Vienna":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Vilnius":"EET-2EEST,M3.5.0/3,M10.5.0/4","Europe/Volgograd":"MSK-3","Europe/Warsaw":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Zagreb":"CET-1CEST,M3.5.0,M10.5.0/3","Europe/Zurich":"CET-1CEST,M3.5.0,M10.5.0/3","Indian/Antananarivo":"EAT-3","Indian/Chagos":"<+06>-6","Indian/Christmas":"<+07>-7","Indian/Cocos":"<+0630>-6:30","Indian/Comoro":"EAT-3","Indian/Kerguelen":"<+05>-5","Indian/Mahe":"<+04>-4","Indian/Maldives":"<+05>-5","Indian/Mauritius":"<+04>-4","Indian/Mayotte":"EAT-3","Indian/Reunion":"<+04>-4","Pacific/Apia":"<+13>-13","Pacific/Auckland":"NZST-12NZDT,M9.5.0,M4.1.0/3","Pacific/Bougainville":"<+11>-11","Pacific/Chatham":"<+1245>-12:45<+1345>,M9.5.0/2:45,M4.1.0/3:45","Pacific/Chuuk":"<+10>-10","Pacific/Easter":"<-06>6<-05>,M9.1.6/22,M4.1.6/22","Pacific/Efate":"<+11>-11","Pacific/Fakaofo":"<+13>-13","Pacific/Fiji":"<+12>-12","Pacific/Funafuti":"<+12>-12","Pacific/Galapagos":"<-06>6","Pacific/Gambier":"<-09>9","Pacific/Guadalcanal":"<+11>-11","Pacific/Guam":"ChST-10","Pacific/Honolulu":"HST10","Pacific/Kanton":"<+13>-13","Pacific/Kiritimati":"<+14>-14","Pacific/Kosrae":"<+11>-11","Pacific/Kwajalein":"<+12>-12","Pacific/Majuro":"<+12>-12","Pacific/Marquesas":"<-0930>9:30","Pacific/Midway":"SST11","Pacific/Nauru":"<+12>-12","Pacific/Niue":"<-11>11","Pacific/Norfolk":"<+11>-11<+12>,M10.1.0,M4.1.0/3","Pacific/Noumea":"<+11>-11","Pacific/Pago_Pago":"SST11","Pacific/Palau":"<+09>-9","Pacific/Pitcairn":"<-08>8","Pacific/Pohnpei":"<+11>-11","Pacific/Port_Moresby":"<+10>-10","Pacific/Rarotonga":"<-10>10","Pacific/Saipan":"ChST-10","Pacific/Tahiti":"<-10>10","Pacific/Tarawa":"<+12>-12","Pacific/Tongatapu":"<+13>-13","Pacific/Wake":"<+12>-12","Pacific/Wallis":"<+12>-12"};  // zone name -> POSIX rule, generated by tools/make_tz.py from the tz database
@@ -576,19 +696,20 @@ const nowifi = (fb, t, ctx) => {
     }
   }
   state.flight = 1;
-  const groups = {
+  let groups = {};
+  const makeGroups = () => ({
     flight: [['A', flightA], ['B', flightB], ['C', flightC]],
     weather: [['A', wxA], ['B', wxB], ['C', wxC]],
-    news: [['A · scrolling', (fb, t, c) => newsA(fb, 3, c)], ['B · pages', (fb, t, c) => newsB(fb, 0, c)]],
-    idle: [['Clock and date', idleA], ['Black screen', () => {}]],
-  };
+    news: [[_t('A · scrolling'), (fb, t, c) => newsA(fb, 3, c)], [_t('B · pages'), (fb, t, c) => newsB(fb, 0, c)]],
+    idle: [[_t('Clock and date'), idleA], [_t('Black screen'), () => {}]],
+  });
   const idleValues = ['clock', 'black'];
   function buildGroup(key) {
     const box = $('lay-' + key); box.textContent = '';
     groups[key].forEach(([label, draw], i) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'opt';
       const cv = document.createElement('canvas'); cv.width = W * 4; cv.height = H * 4; paint(cv, draw, 0);
-      b.append(cv, document.createTextNode(label.length === 1 ? 'Layout ' + label : label));
+      b.append(cv, document.createTextNode(label.length === 1 ? _t('Layout {name}', { name: label }) : label));
       b.addEventListener('click', () => { sel[key] = key === 'idle' ? idleValues[i] : i; refreshGroups(); });
       box.append(b);
     });
@@ -606,7 +727,7 @@ const nowifi = (fb, t, ctx) => {
     const [lat, lon] = currentLatLon();
     if (isNaN(lat) || isNaN(lon) || !hasLoc) return;
     if (!marker) {
-      marker = L.marker([lat, lon], { draggable: true }).addTo(map);
+      marker = L.marker([lat, lon], { draggable: true, alt: _t('Marker') }).addTo(map);
       marker.on('dragend', () => { const p = marker.getLatLng(); setLoc(p.lat, p.lng, false); });
       circle = L.circle([lat, lon], { radius: 1000, color: '#ffb000', weight: 2, fillOpacity: .08 }).addTo(map);
     }
@@ -618,9 +739,10 @@ const nowifi = (fb, t, ctx) => {
     hasLoc = true; $('lat').value = lat.toFixed(5); $('lon').value = lon.toFixed(5); drawMapState(fit); zoneFromMap(lat, lon);
   }
   function initMap() {
-    if (!window.L) { $('mapNote').textContent = 'The map could not load (it needs internet). Type the coordinates below instead.'; $('map').hidden = true; return; }
-    map = L.map('map').setView(hasLoc ? currentLatLon() : [30, 0], hasLoc ? 11 : 2);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap contributors' }).addTo(map);
+    if (!window.L) { $('mapNote').textContent = _t('The map could not load (it needs internet). Type the coordinates below instead.'); $('map').hidden = true; return; }
+    map = L.map('map', { zoomControl: false }).setView(hasLoc ? currentLatLon() : [30, 0], hasLoc ? 11 : 2);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: _t('© OpenStreetMap contributors') }).addTo(map);
+    L.control.zoom({ zoomInTitle: _t('Zoom in'), zoomOutTitle: _t('Zoom out') }).addTo(map);
     map.on('click', e => setLoc(e.latlng.lat, e.latlng.lng, false));
     drawMapState(true);
   }
@@ -628,13 +750,13 @@ const nowifi = (fb, t, ctx) => {
   $('radius').addEventListener('input', () => drawMapState(true));
   $('go').addEventListener('click', async () => {
     const q = $('q').value.trim(); if (!q) return;
-    setStatus('Searching…');
+    setStatus(_t('Searching…'));
     try {
       const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(q));
       const j = await r.json();
-      if (!j.length) { setStatus('Nothing found for that search.', 'err'); return; }
+      if (!j.length) { setStatus(_t('Nothing found for that search.'), 'err'); return; }
       setLoc(parseFloat(j[0].lat), parseFloat(j[0].lon), true); if (map) map.setView([j[0].lat, j[0].lon], 12); setStatus('');
-    } catch (e) { setStatus('Search needs internet and is unavailable. Type the coordinates instead.', 'err'); }
+    } catch (e) { setStatus(_t('Search needs internet and is unavailable. Type the coordinates instead.'), 'err'); }
   });
   $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('go').click(); } });
 
@@ -642,15 +764,15 @@ const nowifi = (fb, t, ctx) => {
   const tzNames = Object.keys(TZ).sort();
   tzNames.forEach(n => { const o = document.createElement('option'); o.value = n; $('tzlist').append(o); });
   function zoneClock(name) {
-    try { return new Date().toLocaleTimeString([], { timeZone: name, hour: '2-digit', minute: '2-digit', hour12: !$('c24').checked }); } catch (e) { return ''; }
+    try { return new Date().toLocaleTimeString(dateTag(), { timeZone: name, hour: '2-digit', minute: '2-digit', hourCycle: $('c24').checked ? 'h23' : 'h12' }); } catch (e) { return ''; }
   }
   function showZone(how) {
     if (document.activeElement !== $('tz')) $('tz').value = tz.name;  // never overwrite what is being typed
     const here = zoneClock(tz.name);
     const lines = [];
     if (how) lines.push(how);
-    if (here) lines.push('It is ' + here + ' in ' + tz.name + ' right now.');
-    if (boardLocal) lines.push('The display\u2019s clock reads ' + boardLocal + '.');
+    if (here) lines.push(_t('It is {time} in {zone} right now.', { time: here, zone: tz.name }));
+    if (boardLocal) lines.push(_t('The display\u2019s clock reads {time}.', { time: boardLocal }));
     $('tzNow').textContent = lines.join(' ');
     $('nightZone').textContent = ' (' + tz.name + ')';
   }
@@ -659,14 +781,14 @@ const nowifi = (fb, t, ctx) => {
     tz = { name, posix: TZ[name] }; showZone(how); return true;
   }
   function zoneFromMap(lat, lon) {
-    if (typeof window.tzlookup !== 'function') { showZone('The map lookup could not load (it needs internet): choose the zone from the list.'); return; }
+    if (typeof window.tzlookup !== 'function') { showZone(_t('The map lookup could not load (it needs internet): choose the zone from the list.')); return; }
     let name = '';
     try { name = window.tzlookup(lat, lon); } catch (e) { name = ''; }
-    if (!setZone(name, 'Set from the map position.')) showZone('The map gave no usable zone for this spot: choose it from the list.');
+    if (!setZone(name, _t('Set from the map position.'))) showZone(_t('The map gave no usable zone for this spot: choose it from the list.'));
   }
   $('tz').addEventListener('change', () => {
     const v = $('tz').value.trim();
-    if (!setZone(v, 'Chosen by hand.')) { $('tz').value = tz.name; showZone('That is not a known zone name. Pick one from the list.'); }
+    if (!setZone(v, _t('Chosen by hand.'))) { $('tz').value = tz.name; showZone(_t('That is not a known zone name. Pick one from the list.')); }
   });
   $('c24').addEventListener('change', () => showZone(''));
   setInterval(() => showZone(''), 30000);
@@ -674,6 +796,7 @@ const nowifi = (fb, t, ctx) => {
   /* ---- settings <-> form ---- */
   function setStatus(msg, cls) { const s = $('status'); s.textContent = msg; s.className = cls || ''; }
   function apply(c) {
+    $('lang').value = lang;
     $('showFlights').checked = c.showFlights; $('showWeather').checked = c.showWeather; $('showNews').checked = c.showNews; $('showXmas').checked = !!c.showXmas;
     $('bright').value = c.brightness; $('brightVal').textContent = c.brightness; $('dwell').value = c.dwellSec; $('dwellVal').textContent = c.dwellSec;
     sel.flight = c.layouts.flight; sel.weather = c.layouts.weather; sel.news = c.layouts.news; sel.idle = c.layouts.idle;
@@ -687,7 +810,7 @@ const nowifi = (fb, t, ctx) => {
     $('radius').value = c.location.radiusKm; $('altmin').value = c.location.altMinFt; $('altmax').value = c.location.altMaxFt;
     const qs = $('queries'); qs.textContent = '';
     for (let i = 0; i < 5; i++) {
-      const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 40; inp.id = 'query' + i; inp.setAttribute('aria-label', 'Headline topic ' + (i + 1));
+      const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 40; inp.id = 'query' + i; inp.setAttribute('aria-label', _t('Headline topic {n}', { n: i + 1 }));
       inp.value = c.queries[i] || ''; inp.style.marginBottom = '8px'; qs.append(inp);
     }
     $('edition').value = String(Number.isInteger(c.headlineEdition) ? c.headlineEdition : 0);  // the index in the board's list; an unknown one shows the first
@@ -726,34 +849,33 @@ const nowifi = (fb, t, ctx) => {
   ['dimOn', 'nightOn', 'rotateOn'].forEach(id => $(id).addEventListener('change', syncProtection));
   PROT.forEach(id => $(id).addEventListener('input', () => $(id).removeAttribute('aria-invalid')));
   function protectionError() {  // the same ranges the display enforces; returns a message or '' when all is well
-    const wholeIn = (id, name, lo, hi, unit) => {
-      const v = $(id).value;
-      return v === '' || !Number.isInteger(+v) || +v < lo || +v > hi ? name + ': enter a whole ' + unit + ' from ' + lo + ' to ' + hi + '.' : '';
-    };
-    const timeIn = (id, name) => /^([01]\d|2[0-3]):[0-5]\d$/.test($(id).value) ? '' : name + ': enter a time.';
+    const wholeIn = (id, lo, hi, message) => { const v = $(id).value; return v === '' || !Number.isInteger(+v) || +v < lo || +v > hi ? message : ''; };
+    const minutesIn = (id, field, lo, hi) => wholeIn(id, lo, hi, _t('{field}: enter a whole number of minutes from {lo} to {hi}.', { field, lo, hi }));
+    const percentIn = (id, field, lo, hi) => wholeIn(id, lo, hi, _t('{field}: enter a whole percent from {lo} to {hi}.', { field, lo, hi }));
+    const timeIn = (id, field) => /^([01]\d|2[0-3]):[0-5]\d$/.test($(id).value) ? '' : _t('{field}: enter a time.', { field });
     const checks = [
-      ['dimAfter', wholeIn('dimAfter', 'Dim after', 1, 120, 'number of minutes')],
-      ['dimLevel', wholeIn('dimLevel', 'Dim level', 5, 100, 'percent')],
-      ['nightStart', timeIn('nightStart', 'Night blanking, dark from')],
-      ['nightEnd', timeIn('nightEnd', 'Night blanking, dark until')],
-      ['rotateEvery', wholeIn('rotateEvery', 'Swap weather and clock', 1, 240, 'number of minutes')],
+      ['dimAfter', minutesIn('dimAfter', _t('Dim after'), 1, 120)],
+      ['dimLevel', percentIn('dimLevel', _t('Dim level'), 5, 100)],
+      ['nightStart', timeIn('nightStart', _t('Night blanking, dark from'))],
+      ['nightEnd', timeIn('nightEnd', _t('Night blanking, dark until'))],
+      ['rotateEvery', minutesIn('rotateEvery', _t('Swap weather and clock'), 1, 240)],
     ];
     PROT.forEach(id => $(id).removeAttribute('aria-invalid'));
     const bad = checks.filter(c => c[1]);
     bad.forEach(c => $(c[0]).setAttribute('aria-invalid', 'true'));
     if (!bad.length) return '';
     const el = $(bad[0][0]);
-    if (el.disabled) return bad[0][1] + ' Turn its switch on to change it.';
+    if (el.disabled) return bad[0][1] + ' ' + _t('Turn its switch on to change it.');
     el.focus(); return bad[0][1];
   }
   /* ---- display name (the board's rules, devicename.h): what the display is called on the network ---- */
   let curName = 'ledmatrix', boardIp = '';  // the saved name; the address the board has now (for the "not found" help)
   const typedName = () => $('devName').value.trim().toLowerCase();
   function nameProblem(v) {  // the same four rules and sentences as the display; '' when the name is fine
-    if (!v) return 'The display name cannot be empty.';
-    if (v.length > 24) return 'The display name can be at most 24 characters.';
-    if (!/^[a-z0-9-]+$/.test(v)) return 'The display name can only have letters, digits and hyphens, with no spaces.';
-    if (v[0] === '-' || v[v.length - 1] === '-') return 'The display name cannot start or end with a hyphen.';
+    if (!v) return _t('The display name cannot be empty.');
+    if (v.length > 24) return _t('The display name can be at most 24 characters.');
+    if (!/^[a-z0-9-]+$/.test(v)) return _t('The display name can only have letters, digits and hyphens, with no spaces.');
+    if (v[0] === '-' || v[v.length - 1] === '-') return _t('The display name cannot start or end with a hyphen.');
     return '';
   }
   function showName() {  // the saved name in the first note; the restart note appears once a different, valid name is typed
@@ -780,16 +902,19 @@ const nowifi = (fb, t, ctx) => {
     const byName = /\.local$/i.test(location.hostname), where = location.protocol + '//' + to + '.local' + (location.port ? ':' + location.port : '') + '/';
     const box = $('devNameDone'), t0 = Date.now();
     $('save').disabled = true; $('devNameChange').hidden = true; box.hidden = false;
-    box.textContent = 'Saved. The display is restarting to use the name ' + to + '. This takes about 20 seconds. From now on it is reached at ' + where.replace(/\/$/, '') +
-      (byName ? ', and this page opens that address by itself when the display answers there.' : ', and this page reloads by itself when the display answers again.');
-    setStatus('Saved. The display is restarting.', 'ok');
+    const url = where.replace(/\/$/, '');
+    box.textContent = _t('Saved. The display is restarting to use the name {name}. This takes about 20 seconds.', { name: to }) + ' ' +
+      (byName ? _t('From now on it is reached at {url}, and this page opens that address by itself when the display answers there.', { url })
+        : _t('From now on it is reached at {url}, and this page reloads by itself when the display answers again.', { url }));
+    setStatus(_t('Saved. The display is restarting.'), 'ok');
     box.scrollIntoView({ block: 'center' });
     const tick = async () => {
       if (await answers(byName ? where + 'status' : '/status', byName)) { if (byName) location.href = where; else location.reload(); return; }
       if (Date.now() - t0 > 90000) {
-        box.textContent = 'The display has not answered at ' + where.replace(/\/$/, '') + ' yet. Give it another minute, then open that address yourself. If that does not work, ' +
-          (boardIp ? 'open the display by its IP address, http://' + boardIp + '/ (the panel shows it too), or ' : '') +
-          'check that the display has power and is on your Wi-Fi. If another device already used the name ' + to + ', the display is at ' + to + '-2.local instead.';
+        box.textContent = _t('The display has not answered at {url} yet. Give it another minute, then open that address yourself.', { url }) + ' ' +
+          (boardIp ? _t('If that does not work, open the display by its IP address, {ip} (the panel shows it too), or check that the display has power and is on your Wi-Fi.', { ip: 'http://' + boardIp + '/' })
+            : _t('If that does not work, check that the display has power and is on your Wi-Fi.')) + ' ' +
+          _t('If another device already used the name {name}, the display is at {other} instead.', { name: to, other: to + '-2.local' });
         $('save').disabled = false; setStatus('', ''); return;
       }
       setTimeout(tick, 2000);
@@ -801,6 +926,7 @@ const nowifi = (fb, t, ctx) => {
     const q = []; for (let i = 0; i < 5; i++) q.push($('query' + i).value.trim());
     const [lat, lon] = currentLatLon();
     return {
+      language: $('lang').value,
       showFlights: $('showFlights').checked, showWeather: $('showWeather').checked, showNews: $('showNews').checked, showXmas: $('showXmas').checked,
       layouts: { flight: sel.flight, weather: sel.weather, news: sel.news, idle: sel.idle },
       dwellSec: +$('dwell').value, cyclePlanes: $('cyclePlanes').checked, brightness: +$('bright').value, clock24h: $('c24').checked,
@@ -824,76 +950,86 @@ const nowifi = (fb, t, ctx) => {
     try {
       const r = await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brightness: +$('bright').value }) });
       const j = await r.json();
-      if (!r.ok) { setStatus(j.error || 'Could not save the brightness.', 'err'); return; }
-      setStatus('Brightness saved.', 'ok');
-    } catch (e) { setStatus('Could not reach the display.', 'err'); }
+      if (!r.ok) { setStatus(_dev(j.error) || _t('Could not save the brightness.'), 'err'); return; }
+      setStatus(_t('Brightness saved.'), 'ok');
+    } catch (e) { setStatus(_t('Could not reach the display.'), 'err'); }
   });
   $('dwell').addEventListener('input', () => { $('dwellVal').textContent = $('dwell').value; });
   $('save').addEventListener('click', async () => {
     const bad = protectionError() || nameError();
     if (bad) { setStatus(bad, 'err'); return; }
-    setStatus('Saving…');
+    setStatus(_t('Saving…'));
     try {
       const r = await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(collect()) });
       const j = await r.json();
-      if (!r.ok) { setStatus(j.error || 'Could not save.', 'err'); return; }
-      const was = curName;
-      apply(j); drawMapState(false); setStatus('Saved.', 'ok');
+      if (!r.ok) { setStatus(_dev(j.error) || _t('Could not save.'), 'err'); return; }
+      const was = curName, wasLang = lang;
+      setLang(j.language); apply(j); drawMapState(false); setStatus(_t('Saved.'), 'ok');
       if (curName !== was) followRename(curName);  // the display restarts to use the new name
-    } catch (e) { setStatus('Could not reach the display.', 'err'); }
+      else if (lang !== wasLang && !fwWorking && !fwUp && !fwWait && !fwDown && !(fw && FW_ACTIVE.includes(fw.state))) {  // start afresh in the new language, but never in the middle of an update
+        try { sessionStorage.setItem(JUST_SAVED, '1'); } catch (e) { /* only the word "Saved." is lost */ }
+        location.reload();
+      }
+    } catch (e) { setStatus(_t('Could not reach the display.'), 'err'); }
   });
 
+  const JUST_SAVED = 'ledmatrix-saved';  // for the reload above: the page says "Saved." once more when it is back
+  $('forget').addEventListener('submit', e => { if (!confirm(_t('Forget this Wi-Fi network and restart into setup mode?'))) e.preventDefault(); });
+
   /* ---- data service: live status and the connection test ---- */
-  function age(s) { return s < 90 ? s + ' s ago' : Math.round(s / 60) + ' min ago'; }
+  function age(s) { return s < 90 ? _t('{n} s ago', { n: s }) : _t('{n} min ago', { n: Math.round(s / 60) }); }
   function panelLine(l) {  // what the panel is doing now; every field is optional (older firmware sends none)
     const out = [], p = l.panel;
     if (p && typeof p === 'object') {
-      const pct = Number.isFinite(p.brightness) ? Math.round(p.brightness) + ' %' : '';
+      const pct = Number.isFinite(p.brightness) ? _t('{n} %', { n: Math.round(p.brightness) }) : '';
       let s;
-      if (p.mode === 'dim') s = 'dimmed' + (pct ? ' to ' + pct : '');
-      else if (p.mode === 'night') s = 'dark (night blanking)';
-      else if (p.mode === 'night-awake') s = 'lit for a moment after a button press (night blanking)';
-      else if (p.mode === 'normal') s = 'normal brightness' + (pct ? ' (' + pct + ')' : '');
-      else s = pct ? 'at ' + pct : '';
-      if (s) out.push('Panel now: ' + s + '.');
+      if (p.mode === 'dim') s = pct ? _t('dimmed to {pct}', { pct }) : _t('dimmed');
+      else if (p.mode === 'night') s = _t('dark (night blanking)');
+      else if (p.mode === 'night-awake') s = _t('lit for a moment after a button press (night blanking)');
+      else if (p.mode === 'normal') s = pct ? _t('normal brightness ({pct})', { pct }) : _t('normal brightness');
+      else s = pct ? _t('at {pct}', { pct }) : '';
+      if (s) out.push(_t('Panel now: {state}.', { state: s }));
     }
-    if (l.cycling) out.push(Number.isFinite(l.cycleCount) && l.cycleCount > 0 ? 'Cycling ' + l.cycleCount + (l.cycleCount === 1 ? ' plane.' : ' planes.') : 'Cycling the planes in range.');
+    if (l.cycling) out.push(Number.isFinite(l.cycleCount) && l.cycleCount > 0 ? _n(l.cycleCount, 'Cycling {n} plane.', 'Cycling {n} planes.') : _t('Cycling the planes in range.'));
     return out.join(' ');
   }
   function showLive() {
     fetch('/api/live').then(r => r.json()).then(l => {
       const pl = panelLine(l); $('panelLive').textContent = pl; $('panelLive').hidden = !pl;
       const parts = [];
-      parts.push(l.timeSynced ? 'Clock synchronised.' : 'Clock not synchronised yet.');
+      parts.push(l.timeSynced ? _t('Clock synchronised.') : _t('Clock not synchronised yet.'));
       boardLocal = l.localTime ? l.localTime.slice(11, 16) + (l.timeZone ? ' (' + l.timeZone + ')' : '') : ''; showZone('');
-      if (l.flightsAgeS !== undefined) parts.push('Flights ' + age(l.flightsAgeS) + ' (' + l.planesInRange + ' in range).');
-      if (l.weatherAgeS !== undefined) parts.push('Weather ' + age(l.weatherAgeS) + '.');
-      if (l.newsAgeS !== undefined) parts.push('Headlines ' + age(l.newsAgeS) + '.');
-      if (l.family) parts.push('Last connection over IP' + l.family + '.');
-      if (l.lastError) parts.push('Last problem: ' + l.lastError);
+      if (l.flightsAgeS !== undefined) parts.push(_t('Flights {age} ({n} in range).', { age: age(l.flightsAgeS), n: l.planesInRange }));
+      if (l.weatherAgeS !== undefined) parts.push(_t('Weather {age}.', { age: age(l.weatherAgeS) }));
+      if (l.newsAgeS !== undefined) parts.push(_t('Headlines {age}.', { age: age(l.newsAgeS) }));
+      if (l.family) parts.push(_t('Last connection over IP{family}.', { family: l.family }));
+      if (l.lastError) {  // "kind: technical text"
+        const i = l.lastError.indexOf(': ');
+        parts.push(i < 0 ? _t('Last problem: {what}', { what: _dev(l.lastError) }) : _t('Last problem: {what}: {why}', { what: _dev(l.lastError.slice(0, i)), why: _dev(l.lastError.slice(i + 2)) }));
+      }
       $('liveInfo').textContent = parts.join(' ');
     }).catch(() => {});
   }
   $('selftest').addEventListener('click', async () => {
-    $('testout').textContent = 'Testing, this takes up to half a minute…';
+    $('testout').textContent = _t('Testing, this takes up to half a minute…');
     try {
       const r = await fetch('/api/selftest'); const j = await r.json();
-      const lines = ['This display has a global IPv6 address: ' + (j.boardHasGlobalIPv6 ? 'yes' : 'no')];
-      j.tests.forEach(t => lines.push((t.ok ? 'OK    ' : 'FAIL  ') + t.what + (t.host ? ' (' + t.host + ')' : '') + (t.ok ? ' over IP' + t.family + ' in ' + t.ms + ' ms' : ' - ' + (t.error || t.result))));
+      if (!r.ok && j.error) { $('testout').textContent = _dev(j.error); return; }  // an update is being installed
+      const lines = [j.boardHasGlobalIPv6 ? _t('This display has a global IPv6 address: yes') : _t('This display has a global IPv6 address: no')];
+      j.tests.forEach(t => lines.push((t.ok ? 'OK' : _t('FAIL')).padEnd(6) + _dev(t.what) + (t.host ? ' (' + t.host + ')' : '') + (t.ok ? ' ' + _t('over IP{family} in {ms} ms', { family: t.family, ms: t.ms }) : ' - ' + _dev(t.error || t.result))));
       $('testout').textContent = lines.join('\n');
-    } catch (e) { $('testout').textContent = 'The test could not run.'; }
+    } catch (e) { $('testout').textContent = _t('The test could not run.'); }
     showLive();
   });
-  showLive(); setInterval(showLive, 15000);
 
   /* ---- times as the owner's zone and the 12/24 h box show them (plane log and problem list) ---- */
   function fmtTime(t) {
-    const o = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: !$('c24').checked };
-    try { return new Date(t * 1000).toLocaleString([], Object.assign({ timeZone: tz.name }, o)); } catch (e) { return new Date(t * 1000).toLocaleString([], o); }
+    const o = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: $('c24').checked ? 'h23' : 'h12' };
+    try { return new Date(t * 1000).toLocaleString(dateTag(), Object.assign({ timeZone: tz.name }, o)); } catch (e) { return new Date(t * 1000).toLocaleString(dateTag(), o); }
   }
   function dur(s) {  // seconds as "40 s", "5 min", "1 h 12 min", "2 d 3 h"
     const m = Math.floor(s / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
-    return d ? d + ' d ' + h % 24 + ' h' : h ? h + ' h ' + m % 60 + ' min' : m ? m + ' min' : (s | 0) + ' s';
+    return d ? _t('{d} d {h} h', { d, h: h % 24 }) : h ? h + ' h ' + m % 60 + ' min' : m ? m + ' min' : (s | 0) + ' s';
   }
 
   /* ---- recent planes ---- */
@@ -905,39 +1041,37 @@ const nowifi = (fb, t, ctx) => {
         [p.t ? fmtTime(p.t) : '–', p.cs, p.air || '', p.rt || '', p.ty || '', p.alt].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.append(td); });
         tb.append(tr);
       });
-      $('logInfo').textContent = d.planes.length ? 'The last ' + d.planes.length + ' planes that entered your radar (it keeps up to ' + d.max + '), newest first. Kept in memory: it starts empty after a restart.' : 'No planes seen yet. They appear here as they enter your radar.';
+      $('logInfo').textContent = d.planes.length ? _n(d.planes.length, 'The last plane that entered your radar (it keeps up to {max}). Kept in memory: it starts empty after a restart.', 'The last {n} planes that entered your radar (it keeps up to {max}), newest first. Kept in memory: it starts empty after a restart.', { max: d.max }) : _t('No planes seen yet. They appear here as they enter your radar.');
     }).catch(() => {});
   }
-  showPlanes(); setInterval(showPlanes, 30000);
 
   /* ---- problems: every value comes from the device and goes in as text, never as HTML ---- */
   let probSeen = false;
   function showProblems() {
     fetch('/api/problems').then(r => r.json()).then(d => {
       const tb = document.querySelector('#probLog tbody'), fl = d.failing || [], n = d.problems.length;
-      const at = (t, up) => t ? fmtTime(t) : dur(up || 0) + ' after start';  // no clock yet: time since the display started
+      const at = (t, up) => t ? fmtTime(t) : _t('{time} after start', { time: dur(up || 0) });  // no clock yet: time since the display started
       const sub = t => { const e = document.createElement('span'); e.className = 'sub'; e.textContent = t; return e; };
       const put = (id, s) => { $(id).textContent = s; $(id).hidden = !s; };
       tb.textContent = '';
       d.problems.forEach(p => {
         const tr = document.createElement('tr'), td = (...c) => { const e = document.createElement('td'); e.append(...c); tr.append(e); };
-        td(at(p.t, p.up)); td(p.what); td(p.why, p.detail ? sub(p.detail) : '');
-        td(p.n > 1 ? p.n + ' times' : 'once', p.n > 1 ? sub('since ' + at(p.first, p.firstUp)) : '');
+        td(at(p.t, p.up)); td(_dev(p.what)); td(_dev(p.why), p.detail ? sub(_dev(p.detail)) : '');  // the detail is technical and stays as it is, except why an update was rolled back
+        td(p.n > 1 ? _t('{n} times', { n: p.n }) : _t('once'), p.n > 1 ? sub(_t('since {time}', { time: at(p.first, p.firstUp) })) : '');
         tb.append(tr);
       });
       probSeen = true; $('probMax').textContent = d.max || 10; $('probLog').hidden = !n;
-      put('probNone', n ? '' : 'No problems since the last restart.'); $('probNone').className = 'note ok';
-      put('probNow', fl.length ? 'Failing now: ' + fl.map(f => f.what + ' for ' + dur(f.forS)).join(', ') + '.' : '');
-      put('probMsg', !fl.length ? '' : (d.message || fl.some(f => f.long)) ? 'The panel is showing a short message that points to this page: 5 seconds once a minute, never over a plane and never while it is dark at night. It stops by itself when the problem clears.' : 'If a problem lasts an hour, the panel starts showing a short message that points to this page.');
-    }).catch(() => { if (!probSeen) { $('probNone').textContent = 'Could not read the problem list.'; $('probNone').className = 'note'; $('probNone').hidden = false; } });
+      put('probNone', n ? '' : _t('No problems since the last restart.')); $('probNone').className = 'note ok';
+      put('probNow', fl.length ? _t('Failing now: {list}.', { list: fl.map(f => _t('{what} for {time}', { what: _dev(f.what), time: dur(f.forS) })).join(', ') }) : '');
+      put('probMsg', !fl.length ? '' : (d.message || fl.some(f => f.long)) ? _t('The panel is showing a short message that points to this page: 5 seconds once a minute, never over a plane and never while it is dark at night. It stops by itself when the problem clears.') : _t('If a problem lasts an hour, the panel starts showing a short message that points to this page.'));
+    }).catch(() => { if (!probSeen) { $('probNone').textContent = _t('Could not read the problem list.'); $('probNone').className = 'note'; $('probNone').hidden = false; } });
   }
-  showProblems(); setInterval(showProblems, 15000);
 
   /* ---- firmware: the display's JSON API (shared/firmware-update.md). Every word that comes from the display goes in as text.
      The authorisation code lives only in its input box: it is sent once in a request body, never kept, never put in the address. ---- */
   const FW_ACTIVE = ['downloading', 'installing', 'restarting'];
   const FW_SLOT = 2097152;  // one application slot: a bigger file cannot fit
-  const FW_WORDS = { checking: 'Checking for a new version.', waiting_code: 'A code is now on the display.', downloading: 'Downloading the update.', installing: 'Installing the update. Do not unplug the display.', restarting: 'The display is restarting.', failed: 'The update did not work.', probation: 'The display restarted on the new version.' };
+  const fwWord = st => ({ checking: _t('Checking for a new version.'), waiting_code: _t('A code is now on the display.'), downloading: _t('Downloading the update.'), installing: _t('Installing the update. Do not unplug the display.'), restarting: _t('The display is restarting.'), failed: _t('The update did not work.'), probation: _t('The display restarted on the new version.') })[st] || '';
   let fw = null;           // the last answer of GET /api/update
   let fwPolling = false, fwWorking = false, fwTimer = 0, fwOffline = false, fwNoApi = false;
   let fwWait = null;       // the code window being shown: when it was seen, seconds then left, tries left
@@ -947,11 +1081,10 @@ const nowifi = (fb, t, ctx) => {
   let fwTarget = '';       // the version asked for with Update
   const fwMsgs = { fw: null, up: null };
 
-  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
-  const ago = s => s < 60 ? 'just now' : s < 3600 ? plural(Math.floor(s / 60), 'minute') + ' ago' : s < 86400 ? plural(Math.floor(s / 3600), 'hour') + ' ago' : plural(Math.floor(s / 86400), 'day') + ' ago';
+  const ago = s => s < 60 ? _t('just now') : s < 3600 ? _n(Math.floor(s / 60), '{n} minute ago', '{n} minutes ago') : s < 86400 ? _n(Math.floor(s / 3600), '{n} hour ago', '{n} hours ago') : _n(Math.floor(s / 86400), '{n} day ago', '{n} days ago');
   const kb = n => Math.round(n / 1024);
   const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  const triesText = n => n === 1 ? '1 try left' : n + ' tries left';
+  const triesText = n => _n(n, '{n} try left', '{n} tries left');
   function setText(id, s) { const e = $(id); if (e.textContent !== s) e.textContent = s; }  // identical text is never rewritten: screen readers would read it again
   function putText(id, s) { setText(id, s || ''); $(id).hidden = !s; }
   const fwSec = j => (j && j.source === 'upload') ? 'up' : 'fw';
@@ -966,7 +1099,7 @@ const nowifi = (fb, t, ctx) => {
       return { ok: r.ok, status: r.status, j };
     } finally { clearTimeout(timer); }
   }
-  const fwHttp = r => (r.j && typeof r.j.error === 'string' && r.j.error) || 'The display did not accept that (HTTP ' + r.status + ').';
+  const fwHttp = r => (r.j && _dev(r.j.error)) || _t('The display did not accept that (HTTP {n}).', { n: r.status });
   function fwSay(sec, text, kind) { fwMsgs[sec] = text ? { text, kind: kind || '' } : null; fwRender(); }
 
   /* the display answered: remember it, notice what changed, draw it */
@@ -977,18 +1110,18 @@ const nowifi = (fb, t, ctx) => {
     if (fwDown) {  // back after a restart
       const d = fwDown; fwDown = null; fwUpSent = false; fwUp = null;
       const sec = d.source === 'upload' ? 'up' : 'fw';
-      if (j.rolledBack) fwMsgs[sec] = { text: 'The display restarted and is running version ' + j.version + ' again.', kind: 'err' };
-      else if (d.from && j.version !== d.from) fwMsgs[sec] = { text: 'Done: the display now runs version ' + j.version + '.' + (j.state === 'probation' ? ' It is on probation: for the next 3 minutes it checks that Wi-Fi, this page and the data service work, and if not it goes back to the previous version by itself.' : ''), kind: 'ok' };
-      else fwMsgs[sec] = { text: 'The display restarted and still runs version ' + j.version + '.', kind: '' };
+      if (j.rolledBack) fwMsgs[sec] = { text: _t('The display restarted and is running version {v} again.', { v: j.version }), kind: 'err' };
+      else if (d.from && j.version !== d.from) fwMsgs[sec] = { text: _t('Done: the display now runs version {v}.', { v: j.version }) + (j.state === 'probation' ? ' ' + _t('It is on probation: for the next 3 minutes it checks that Wi-Fi, this page and the data service work, and if not it goes back to the previous version by itself.') : ''), kind: 'ok' };
+      else fwMsgs[sec] = { text: _t('The display restarted and still runs version {v}.', { v: j.version }), kind: '' };
     }
     if (!FW_ACTIVE.includes(j.state)) fwUpSent = false;
     if (fwWait && j.state !== 'waiting_code' && !FW_ACTIVE.includes(j.state)) {  // the code window closed and it was not us
-      fwMsgs[fwWait.source === 'upload' ? 'up' : 'fw'] = { text: 'The code is no longer valid: it expired, or too many wrong codes were typed. Press ' + (fwWait.source === 'upload' ? 'Install this file' : 'Update') + ' to get a new one.', kind: 'err' };
+      fwMsgs[fwWait.source === 'upload' ? 'up' : 'fw'] = { text: _t('The code is no longer valid: it expired, or too many wrong codes were typed. Press {button} to get a new one.', { button: fwWait.source === 'upload' ? _t('Install this file') : _t('Update') }), kind: 'err' };
     }
     fwWait = j.state === 'waiting_code' ? { source: j.source, at: Date.now(), left: Number.isFinite(j.codeSecondsLeft) ? j.codeSecondsLeft : 0, tries: Number.isFinite(j.triesLeft) ? j.triesLeft : null, polled: false } : null;
     fw = j;
     if (prev && prev.state !== j.state) {
-      for (const sec of ['fw', 'up']) setText(sec + 'Live', sec === fwSec(j) ? (FW_WORDS[j.state] || '') : '');
+      for (const sec of ['fw', 'up']) setText(sec + 'Live', sec === fwSec(j) ? fwWord(j.state) : '');
     }
     fwRender();
   }
@@ -1030,22 +1163,22 @@ const nowifi = (fb, t, ctx) => {
     const idleish = !!fw && !active && !waiting && st !== 'checking' && !away && !fwUp;  // nothing is going on: new work may start
     const a = j.available && typeof j.available === 'object' ? j.available : null;
     const target = upPath ? '' : (fwTarget || (a && a.version) || '');
-    const err = typeof j.error === 'string' && j.error ? j.error : '';
+    const err = _dev(j.error);
 
     /* top of the page */
     const inFlow = waiting || active || away || !!fwUp;
     $('fwBanner').hidden = !(inFlow || a);
-    if (inFlow) setText('fwBanner', 'A firmware update is under way. See Firmware below.');
-    else if (a) setText('fwBanner', 'New firmware ' + a.version + ' is available. See Firmware below.');
+    if (inFlow) setText('fwBanner', _t('A firmware update is under way. See Firmware below.'));
+    else if (a) setText('fwBanner', _t('New firmware {v} is available. See Firmware below.', { v: a.version }));
 
     /* version, probation, last check */
-    setText('fwVer', fwNoApi ? 'This display’s firmware cannot be updated from this page yet.' : fw ? 'Version ' + j.version + ' is running on this display.' : 'Loading…');
+    setText('fwVer', fwNoApi ? _t('This display’s firmware cannot be updated from this page yet.') : fw ? _t('Version {v} is running on this display.', { v: j.version }) : _t('Loading…'));
     const hold = st === 'probation' && !away && !fwUp;  // the display refuses a new update until the running image is confirmed
-    const HOLD = 'The display is still checking the new firmware. This takes a few minutes.';
-    putText('fwProb', st === 'probation' ? HOLD + ' It checks that Wi-Fi, this page and the data service work, and if they do not within 3 minutes it goes back to the previous version by itself.' : '');
+    const HOLD = _t('The display is still checking the new firmware. This takes a few minutes.');
+    putText('fwProb', st === 'probation' ? HOLD + ' ' + _t('It checks that Wi-Fi, this page and the data service work, and if they do not within 3 minutes it goes back to the previous version by itself.') : '');
     putText('upHold', hold ? HOLD : '');
-    putText('fwOff', fwOffline && !away ? 'The display does not answer right now. This page keeps trying.' : '');
-    const checked = st === 'checking' ? 'Checking for a new version…' : !fw ? '' : j.checkedAgo === null || j.checkedAgo === undefined ? 'Not checked for a new version yet.' : 'Checked ' + ago(j.checkedAgo) + (a || err ? '.' : '. You have the newest version.');
+    putText('fwOff', fwOffline && !away ? _t('The display does not answer right now. This page keeps trying.') : '');
+    const checked = st === 'checking' ? _t('Checking for a new version…') : !fw ? '' : j.checkedAgo === null || j.checkedAgo === undefined ? _t('Not checked for a new version yet.') : _t('Checked {ago}.', { ago: ago(j.checkedAgo) }) + (a || err ? '' : ' ' + _t('You have the newest version.'));
     setText('fwChecked', checked); $('fwChecked').hidden = !checked;
     $('fwCheck').disabled = !idleish || fwWorking;
 
@@ -1053,12 +1186,12 @@ const nowifi = (fb, t, ctx) => {
     const sg = j.signing && typeof j.signing === 'object' ? j.signing : null;
     const sgKeys = sg && Array.isArray(sg.keys) ? sg.keys.filter(k => typeof k === 'string' && k).map(k => k.slice(0, 16)) : [];
     const sgOff = !!sg && sg.required === false, sgOn = !!sg && sg.required === true;
-    putText('fwSign', sgOff ? 'Development build: updates are installed without checking a signature.' : sgOn ? 'Updates must be signed.' + (sgKeys.length ? ' Accepted keys: ' + sgKeys.join(', ') + '.' : '') : '');
+    putText('fwSign', sgOff ? _t('Development build: updates are installed without checking a signature.') : sgOn ? _t('Updates must be signed.') + (sgKeys.length ? ' ' + _t('Accepted keys: {keys}.', { keys: sgKeys.join(', ') }) : '') : '');
     $('fwSign').className = 'note' + (sgOff ? ' err' : '');
 
     /* rolled back, refused, error */
     const rb = j.rolledBack && typeof j.rolledBack === 'object' ? j.rolledBack : null;
-    putText('fwRolled', rb ? 'Version ' + rb.version + ' failed on this display and was rolled back: ' + rb.why : '');
+    putText('fwRolled', rb ? _t('Version {v} failed on this display and was rolled back: {why}', { v: rb.version, why: _dev(rb.why) }) : '');
     const refused = !!sg && typeof sg.refused === 'string' && !!sg.refused && !!err && !upPath;  // the signature check said no: the sentence is in `error`
     $('fwRefused').hidden = !refused; setText('fwRefusedText', refused ? err : '');
     putText('fwErr', upPath || refused ? '' : err); putText('upErr', upPath ? err : '');
@@ -1067,13 +1200,13 @@ const nowifi = (fb, t, ctx) => {
     const showAvail = !!a && !(waiting && !upPath) && !(active && !upPath) && !(away && !upPath);
     $('fwAvail').hidden = !showAvail;
     if (a) {
-      setText('fwAvailV', 'Version ' + a.version + (Number.isFinite(a.size) ? ' (' + kb(a.size) + ' KB)' : ''));
+      setText('fwAvailV', Number.isFinite(a.size) ? _t('Version {v} ({size} KB)', { v: a.version, size: kb(a.size) }) : _t('Version {v}', { v: a.version }));
       setText('fwNotes', String(a.notes || '').split(/\r?\n/).filter(l => l.trim()).slice(0, 3).join('\n'));
       const by = typeof a.signedBy === 'string' && a.signedBy ? a.signedBy.slice(0, 16) : '';
-      putText('fwSigned', by ? 'Signed with key ' + by + '.' : sgOff ? 'Signature not checked (development build).' : '');
+      putText('fwSigned', by ? _t('Signed with key {key}.', { key: by }) : sgOff ? _t('Signature not checked (development build).') : '');
       const host = typeof a.host === 'string' ? a.host : '';  // where the update would come from: the owner must see it before pressing Update
       setText('fwHostName', host); $('fwFromA').hidden = $('fwHostName').hidden = !host;
-      setText('fwFromB', host ? '. Only update if this is your own service.' : 'The update comes from the service address saved on this display. Only update if that is your own service.');
+      setText('fwFromB', host ? _t('. Only update if this is your own service.') : _t('The update comes from the service address saved on this display. Only update if that is your own service.'));
     }
     $('fwUpdate').disabled = !idleish || hold || fwWorking;
 
@@ -1090,18 +1223,20 @@ const nowifi = (fb, t, ctx) => {
     let pf = null, pu = null, p = null;
     if (fwUp) {
       const pct = pctOf(fwUp.sent, fwUp.total);
-      p = fwUp.done ? { text: 'The file is sent. The display is checking it and writing it…', pct: 100, note: 'Do not close this page or unplug the display.' } : { text: 'Sending the file: ' + kb(fwUp.sent) + ' of ' + kb(fwUp.total) + ' KB (' + pct + ' %)', pct, note: 'Do not close this page or unplug the display.' };
+      p = fwUp.done ? { text: _t('The file is sent. The display is checking it and writing it…'), pct: 100, note: _t('Do not close this page or unplug the display.') } : { text: _t('Sending the file: {done} of {total} KB ({pct} %)', { done: kb(fwUp.sent), total: kb(fwUp.total), pct }), pct, note: _t('Do not close this page or unplug the display.') };
     } else if (away) {
       const mins = Math.floor((Date.now() - fwDown.since) / 60000);
-      p = { text: 'The display is restarting. This page reconnects by itself.', pct: null, note: mins >= 3 ? 'The display has not answered for ' + plural(mins, 'minute') + '. Check that it has power and Wi-Fi. A new version that does not start is replaced by the previous one by itself, which can take a few minutes.' : '' };
+      p = { text: _t('The display is restarting. This page reconnects by itself.'), pct: null, note: mins >= 3 ? _t('The display has not answered for {n} minutes. Check that it has power and Wi-Fi. A new version that does not start is replaced by the previous one by itself, which can take a few minutes.', { n: mins }) : '' };
     } else if (st === 'downloading') {
       const pr = j.progress && typeof j.progress === 'object' ? j.progress : null, pct = pr ? pctOf(pr.done, pr.total) : null;
-      p = { text: 'Downloading ' + (target ? 'version ' + target : 'the new firmware') + (pr && pct !== null ? ': ' + kb(pr.done) + ' of ' + kb(pr.total) + ' KB (' + pct + ' %)' : '…'), pct, note: '' };
+      const far = pr && pct !== null ? { v: target, done: kb(pr.done), total: kb(pr.total), pct } : null;
+      p = { text: far ? (target ? _t('Downloading version {v}: {done} of {total} KB ({pct} %)', far) : _t('Downloading the new firmware: {done} of {total} KB ({pct} %)', far))
+        : target ? _t('Downloading version {v}…', { v: target }) : _t('Downloading the new firmware…'), pct, note: '' };
     } else if (st === 'installing') {
       const pr = j.progress && typeof j.progress === 'object' ? j.progress : null;
-      p = { text: 'Installing' + (target ? ' version ' + target : '') + '. Do not unplug the display.', pct: pr ? pctOf(pr.done, pr.total) : null, note: '' };
+      p = { text: target ? _t('Installing version {v}. Do not unplug the display.', { v: target }) : _t('Installing. Do not unplug the display.'), pct: pr ? pctOf(pr.done, pr.total) : null, note: '' };
     } else if (st === 'restarting') {
-      p = { text: 'The display is restarting. This page reconnects by itself.', pct: null, note: '' };
+      p = { text: _t('The display is restarting. This page reconnects by itself.'), pct: null, note: '' };
     }
     if (p) { if (upPath) pu = p; else pf = p; }
     fwShowProg('fw', pf); fwShowProg('up', pu);
@@ -1112,9 +1247,9 @@ const nowifi = (fb, t, ctx) => {
     $('upStart').disabled = !(idleish && file && !tooBig && !empty) || hold || fwWorking;
     $('upStart').hidden = waiting && upPath;  // the code box has the Install button
     let upNote = '';
-    if (tooBig) upNote = 'That file is larger than the display’s 2 MB program slot, so it cannot be a firmware image.';
-    else if (empty) upNote = 'That file is empty.';
-    else if (codeUp && !file) upNote = 'Choose the file again: this page needs it to send it once the code is right.';
+    if (tooBig) upNote = _t('That file is larger than the display’s 2 MB program slot, so it cannot be a firmware image.');
+    else if (empty) upNote = _t('That file is empty.');
+    else if (codeUp && !file) upNote = _t('Choose the file again: this page needs it to send it once the code is right.');
     const m = fwMsgs.up;
     const upShow = m ? m.text : upNote;
     setText('upMsg', upShow); $('upMsg').className = 'note' + (m && m.kind ? ' ' + m.kind : (upNote && !m ? ' err' : ''));
@@ -1125,26 +1260,26 @@ const nowifi = (fb, t, ctx) => {
   function fwTick() {
     if (!fwWait) return;
     const pre = fwWait.source === 'upload' ? 'up' : 'fw', left = Math.max(0, fwWait.left - Math.floor((Date.now() - fwWait.at) / 1000));
-    setText(pre + 'CodeInfo', left > 0 ? 'The code works for ' + mmss(left) + ' more.' + (fwWait.tries !== null ? ' ' + triesText(fwWait.tries) + '.' : '') : 'The code has expired.');
+    setText(pre + 'CodeInfo', left > 0 ? _t('The code works for {time} more.', { time: mmss(left) }) + (fwWait.tries !== null ? ' ' + triesText(fwWait.tries) + '.' : '') : _t('The code has expired.'));
     if (!left && !fwWait.polled) { fwWait.polled = true; clearTimeout(fwTimer); fwTimer = setTimeout(fwPoll, 300); }
   }
   setInterval(fwTick, 500);
 
   /* actions */
   function fwWrong(sec, j) {
-    const again = sec === 'up' ? 'Install this file' : 'Update';
+    const again = sec === 'up' ? _t('Install this file') : _t('Update');
     $(sec + 'Code').value = '';
     if (j && j.state && j.state !== 'waiting_code') {  // used up by this try, or expired meanwhile: the display says why in `error`
-      fwSay(sec, (typeof j.error === 'string' && j.error ? j.error + ' ' : '') + 'The code is no longer valid. Press ' + again + ' to get a new one (after wrong codes the display makes you wait a little first).', 'err');
+      fwSay(sec, (j.error ? _dev(j.error) + ' ' : '') + _t('The code is no longer valid. Press {button} to get a new one (after wrong codes the display makes you wait a little first).', { button: again }), 'err');
       return;
     }
     const t = j && Number.isFinite(j.triesLeft) ? j.triesLeft : null;
-    fwSay(sec, 'That is not the code on the display.' + (t ? ' ' + triesText(t) + '.' : ''), 'err');
+    fwSay(sec, _t('That is not the code on the display.') + (t ? ' ' + triesText(t) + '.' : ''), 'err');
     $(sec + 'Code').focus();
   }
   async function fwAction(sec, work) {
     fwWorking = true; fwRender();
-    try { await work(); } catch (e) { fwSay(sec, 'Could not reach the display.', 'err'); }
+    try { await work(); } catch (e) { fwSay(sec, _t('Could not reach the display.'), 'err'); }
     fwWorking = false; fwRender(); fwSchedule();
   }
   $('fwCheck').addEventListener('click', () => { fwMsgs.fw = null; fwAction('fw', async () => {
@@ -1178,7 +1313,7 @@ const nowifi = (fb, t, ctx) => {
   $('fwCodeBox').addEventListener('submit', e => {
     e.preventDefault();
     const code = $('fwCode').value;
-    if (!/^\d{6}$/.test(code)) { fwSay('fw', 'Type all 6 digits of the code shown on the display.', 'err'); $('fwCode').focus(); return; }
+    if (!/^\d{6}$/.test(code)) { fwSay('fw', _t('Type all 6 digits of the code shown on the display.'), 'err'); $('fwCode').focus(); return; }
     fwMsgs.fw = null; fwWait = null;
     fwAction('fw', async () => {
       const r = await fwCall('/confirm', 'POST', { code });
@@ -1205,44 +1340,63 @@ const nowifi = (fb, t, ctx) => {
   $('upCodeBox').addEventListener('submit', async e => {
     e.preventDefault();
     const file = $('upFile').files[0], code = $('upCode').value;
-    if (!file) { fwSay('up', 'Choose the firmware file first.', 'err'); return; }
-    if (!/^\d{6}$/.test(code)) { fwSay('up', 'Type all 6 digits of the code shown on the display.', 'err'); $('upCode').focus(); return; }
+    if (!file) { fwSay('up', _t('Choose the firmware file first.'), 'err'); return; }
+    if (!/^\d{6}$/.test(code)) { fwSay('up', _t('Type all 6 digits of the code shown on the display.'), 'err'); $('upCode').focus(); return; }
     fwMsgs.up = null; fwWait = null; fwUpSent = false; fwUp = { sent: 0, total: file.size, done: false };
     fwRender(); fwSchedule();
     const r = await fwSendFile(file, code);
     $('upCode').value = ''; fwUp = null;
     if (r.status === 403) { if (r.j) fwTake(r.j); fwWrong('up', r.j); }
-    else if (r.ok) { if (r.j) fwTake(r.j); fwSay('up', 'The display accepted the file. It installs it and restarts; this page reconnects by itself.', 'ok'); }
+    else if (r.ok) { if (r.j) fwTake(r.j); fwSay('up', _t('The display accepted the file. It installs it and restarts; this page reconnects by itself.'), 'ok'); }
     else if (r.status) { if (r.j) fwTake(r.j); fwSay('up', fwHttp(r), 'err'); }
     else {  // no answer: the display stopped the upload (a wrong code) or is already restarting. Ask it.
       fwRender();
       try { const g = await fwCall('', 'GET', undefined, 4000); if (g.ok && g.j) fwTake(g.j); else fwLost(); } catch (err) { fwLost(); }
-      if (fw && fw.state === 'waiting_code') fwSay('up', 'The upload was stopped before the end. Check the code on the display and try again' + (fwWait && fwWait.tries !== null ? ' (' + triesText(fwWait.tries) + ')' : '') + '.', 'err');
-      else if (!fwDown && !(fw && FW_ACTIVE.includes(fw.state))) fwSay('up', 'The upload did not go through.', 'err');
+      if (fw && fw.state === 'waiting_code') fwSay('up', fwWait && fwWait.tries !== null ? _t('The upload was stopped before the end. Check the code on the display and try again ({tries}).', { tries: triesText(fwWait.tries) }) : _t('The upload was stopped before the end. Check the code on the display and try again.'), 'err');
+      else if (!fwDown && !(fw && FW_ACTIVE.includes(fw.state))) fwSay('up', _t('The upload did not go through.'), 'err');
     }
     fwRender(); fwSchedule();
   });
   window.addEventListener('pagehide', () => { $('fwCode').value = ''; $('upCode').value = ''; });  // a typed code is not kept by the browser's back button either
-  fwRender(); fwPoll();
 
-  /* ---- start ---- */
-  Object.keys(groups).forEach(buildGroup);
-  fetch('/api/settings').then(r => r.json()).then(c => { apply(c); initMap(); }).catch(() => { setStatus('Could not load the settings.', 'err'); initMap(); });
   /* what the board says about its identity record (the ID is the chip's own MAC address, not a secret) */
-  const IDENTITY = {
-    ok: 'The identity record is in place. The display signs its requests to the service with this ID.',
-    missing: 'This board has no identity record. It must be provisioned over USB.',
-    invalid: 'This board\u2019s identity record is not valid. It must be provisioned again over USB.',
-    other_board: 'This board\u2019s identity record is for another board. It must be provisioned again over USB.',
-    hardware_key: 'This board\u2019s record says the key is burned into the chip but the chip has no key. It must be provisioned again over USB.',
-    hardware_unprotected: 'This board\u2019s record says the key is burned into the chip but the burned key is not fully protected, so it is not used. It must be provisioned again over USB.',
-  };
-  fetch('/status').then(r => r.json()).then(s => {
-    boardIp = s.ip || '';
-    $('devId').textContent = s.device || 'unknown';
-    $('idNote').textContent = IDENTITY[s.identity] || (s.identity ? 'Identity: ' + s.identity + '.' : 'This firmware does not report an identity status.');
-    $('wifi').textContent = 'Connected to ' + s.ssid + ' (signal ' + s.rssi + ' dBm). IPv4 ' + s.ip + (s.ip6_global ? ', IPv6 ' + s.ip6_global : '') + '. Up ' + Math.round(s.uptime_s / 60) + ' min.';
-  }).catch(() => { $('wifi').textContent = 'Status unavailable.'; $('idNote').textContent = 'Status unavailable.'; });
+  const identityText = s => ({
+    ok: _t('The identity record is in place. The display signs its requests to the service with this ID.'),
+    missing: _t('This board has no identity record. It must be provisioned over USB.'),
+    invalid: _t('This board\u2019s identity record is not valid. It must be provisioned again over USB.'),
+    other_board: _t('This board\u2019s identity record is for another board. It must be provisioned again over USB.'),
+    hardware_key: _t('This board\u2019s record says the key is burned into the chip but the chip has no key. It must be provisioned again over USB.'),
+    hardware_unprotected: _t('This board\u2019s record says the key is burned into the chip but the burned key is not fully protected, so it is not used. It must be provisioned again over USB.'),
+  })[s] || (s ? _t('Identity: {status}.', { status: s }) : _t('This firmware does not report an identity status.'));
+  function showDevice() {
+    fetch('/status').then(r => r.json()).then(s => {
+      boardIp = s.ip || '';
+      $('devId').textContent = s.device || _t('unknown');
+      $('idNote').textContent = identityText(s.identity);
+      const v = { ssid: s.ssid, rssi: s.rssi, ip: s.ip, ip6: s.ip6_global, min: Math.round(s.uptime_s / 60) };
+      $('wifi').textContent = s.ip6_global ? _t('Connected to {ssid} (signal {rssi} dBm). IPv4 {ip}, IPv6 {ip6}. Up {min} min.', v) : _t('Connected to {ssid} (signal {rssi} dBm). IPv4 {ip}. Up {min} min.', v);
+    }).catch(() => { $('wifi').textContent = $('idNote').textContent = _t('Status unavailable.'); });
+  }
+
+  /* ---- start: the settings first, because they hold the language; the rest when they are in, or after 4 seconds without them ---- */
+  let begun = false;
+  function begin() {
+    if (begun) return;
+    begun = true;
+    const showAll = () => { showLive(); showPlanes(); showProblems(); showDevice(); fwRender(); };
+    showAll(); fwPoll();
+    setInterval(showLive, 15000); setInterval(showPlanes, 30000); setInterval(showProblems, 15000);
+    afterLang = showAll;  // settings that come late may bring another language
+  }
+  let hint = 'en';
+  try { hint = localStorage.getItem(LANG_HINT); } catch (e) { /* no storage: English until the settings are in */ }
+  setLang(hint);
+  setTimeout(begin, 4000);
+  fetch('/api/settings').then(r => r.json()).then(c => {
+    if (c.layouts) setLang(c.language);  // not from a refusal
+    apply(c); initMap();
+    try { if (sessionStorage.getItem(JUST_SAVED)) { sessionStorage.removeItem(JUST_SAVED); setStatus(_t('Saved.'), 'ok'); } } catch (e) { /* no storage */ }
+  }).catch(() => { setStatus(_t('Could not load the settings.'), 'err'); initMap(); }).then(begin);
 })();
 </script>
 </body>

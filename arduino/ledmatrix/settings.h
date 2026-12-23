@@ -3,6 +3,7 @@
 #include <Arduino.h>
 
 #include "devicename.h"
+#include "lang.h"
 
 struct WifiCreds {
   String ssid;
@@ -21,6 +22,8 @@ struct Settings {
   uint8_t newsLayout = 0;     // 0..1 = A..B
   bool idleClock = true;      // false = clean black screen
   bool clock24h = true;
+  lang::Id language = lang::DEFAULT_ID;  // the panel, the setup page and the portal (lang.h)
+  bool languageChosen = false;        // false until somebody picks a language (a new display, or one upgraded from a version without languages): the setup page may then follow the phone's language
   char deviceName[devicename::MAX_LEN + 1] = "ledmatrix";  // the display name (devicename.h): mDNS host name and setup Wi-Fi name; applied at the next start
   uint8_t brightness = 100;   // percent of full panel brightness, 10..100
   uint8_t dwellSec = 10;      // how long a new plane stays on screen
@@ -71,4 +74,5 @@ Settings get();                                                       // thread-
 Settings getSaved();                                                  // thread-safe copy of what the owner saved, for the portal
 bool setFromJson(const char *json, size_t len, String &error);       // validate, save, apply
 String toJson();
+void saveLanguage(lang::Id id);  // the setup page's choice: applied at once and saved, nothing else is written
 }  // namespace settings

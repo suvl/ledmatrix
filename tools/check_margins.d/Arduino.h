@@ -8,6 +8,7 @@
 #include <math.h>
 #include <time.h>
 #include <string>
+#include <vector>
 #include <algorithm>
 #define PROGMEM
 class __FlashStringHelper;
@@ -53,7 +54,16 @@ class Print {
 };
 
 struct SerialStandIn {
-  void printf(const char *fmt, ...) {}  // the TRUNC log lines are not wanted here
+  std::vector<std::string> *log = nullptr;  // set by the fit check, which wants to see the "TRUNC" lines (a text was cut)
+  void printf(const char *fmt, ...) {
+    if (!log) return;
+    char b[300];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(b, sizeof b, fmt, ap);
+    va_end(ap);
+    log->push_back(b);
+  }
 };
 extern SerialStandIn Serial;
 

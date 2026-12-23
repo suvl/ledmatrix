@@ -3,7 +3,9 @@
 #include <stdint.h>
 #include <time.h>
 
+#include "lang.h"
 #include "live.h"
+#include "panel_strings.h"
 #include "sample_data.h"
 
 // UpdateProgress is last: ledmatrix.ino indexes a name table with these values, and checks at compile time that the table has
@@ -17,7 +19,7 @@ struct UpdateView {
   int secondsLeft = 0;        // UpdateCode: seconds until the code expires
   char version[24] = "";      // UpdateProgress: the version being installed; empty for an uploaded file of unknown version
   int percent = 0;            // UpdateProgress: 0..100
-  char line[24] = "";         // UpdateProgress: a short status word, e.g. "Downloading", "Checking", "Installing", "Restarting"
+  panelstr::Key line = panelstr::Key::UpdDownloading;  // UpdateProgress: which status word (one of the Upd... keys); the screen has its text
 };
 
 // Live strings some screens show (setup network details, the station address).
@@ -39,6 +41,8 @@ struct UiState {
   // The display name (devicename.h, up to 24 characters): the Connected screen and the problem message show "<name>.local".
   // Null or empty means the default, "ledmatrix". (The setup screen shows apSsid, which is the same name.)
   const char *deviceName = nullptr;
+  // The language of the panel's own words (Settings::language). Data from the service is shown as it comes.
+  lang::Id language = lang::DEFAULT_ID;
 };
 
 // Draws one frame of a screen into the Protomatter back buffer (the caller clears and calls show()).

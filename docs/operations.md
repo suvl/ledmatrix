@@ -234,7 +234,7 @@ Each display has its own ID and key; the same master secret serves all of them, 
 
 ### The screens and when each appears
 
-The display shows one picture at a time. This table lists every picture, what it looks like, and when it appears. In normal use with live data, the order of priority is: a **plane** first, then a **headline**, then **weather**, then the **clock**. With **Christmas mode** on it is a plane, then the nine Christmas scenes. Every screen is shown with a picture in [screens.md](screens.md).
+The display shows one picture at a time. This table lists every picture, what it looks like, and when it appears. In normal use with live data, the order of priority is: a **plane** first, then a **headline**, then **weather**, then the **clock**. With **Christmas mode** on it is a plane, then the thirteen Christmas scenes. Every screen is shown with a picture in [screens.md](screens.md). The words below are the English ones; the panel uses the display's [language](#language).
 
 | Screen | What it shows | When it appears |
 | --- | --- | --- |
@@ -247,7 +247,7 @@ The display shows one picture at a time. This table lists every picture, what it
 | Headlines (layouts A, B) | One headline and its source | When a new headline has arrived and no plane is showing. Layout A scrolls it across; layout B shows it in pages. |
 | Weather (layouts A, B, C) | Temperature, icon, high and low, chance of rain; layout C shows now, +3 hours and +6 hours. Layout B shows the place name, or `WEATHER` when the data has none (outside Portugal). The icons are sun, part cloud, cloud and rain: snow, sleet, thunderstorms and hail all show as the rain icon, because there is no snow icon yet | Whenever nothing more urgent is showing and weather data has arrived. |
 | Idle | The clock and date, or a black screen (your choice under "Layouts") | When there is nothing else to show. Not shown while Christmas mode is on. |
-| Christmas (thirteen scenes) | Animated scenes in Portuguese: a village, Santa's sleigh, the tree, a snowman, a fireplace, Santa on the roof, greetings with a countdown to 25 December, a weather scene, a present, and four Catholic ones (the nativity, the three kings, the Advent wreath and midnight Mass). See [screens.md](screens.md#christmas-mode) | Only when you switch on **Christmas** under "What to show" (off by default). They take the place of weather, headlines and the clock and play one after the other; a plane still comes first. |
+| Christmas (thirteen scenes) | Animated scenes, with their few words in the display's language: a village, Santa's sleigh, the tree, a snowman, a fireplace, Santa on the roof, greetings with a countdown to 25 December, a weather scene, a present, and four Catholic ones (the nativity, the three kings, the Advent wreath and midnight Mass). See [screens.md](screens.md#christmas-mode) | Only when you switch on **Christmas** under "What to show" (off by default). They take the place of weather, headlines and the clock and play one after the other; a plane still comes first. |
 | Stale-data dot | A small orange square flashing in the top right corner of any live picture | When live data is old. See below. |
 | Problem message | `PROBLEM`, `Data is failing`, `See the portal:`, `<name>.local` | After one kind of data has failed for an hour and is still failing. It replaces weather or the clock for 5 seconds at the start of every minute. Never over a plane or a headline, and not while the panel is dark at night. |
 | Update code | `UPDATE`, a countdown, a 6-digit code in two groups, `Type it in portal` | While you are authorising a firmware update. See "Firmware updates". |
@@ -262,7 +262,7 @@ While one of the two update screens is shown, neither the stale-data dot nor the
 1. Make sure your computer is on the same home network as the display (not a guest network, not a VPN that routes everything elsewhere).
 2. Open `http://ledmatrix.local` in a browser.
 
-Good result: the page titled `ledmatrix` loads with "What to show" at the top.
+Good result: the page titled `ledmatrix` loads with "Language" and "What to show" at the top.
 
 The portal is plain HTTP and has no password. Your browser may call it "Not secure". That is how it is built: it only works on your home network, and the most serious thing it can do, installing new firmware, needs a code that shows only on the panel. See [security.md](security.md) for what that means.
 
@@ -277,6 +277,7 @@ The sections appear in this order. Nothing is sent to the display until you pres
 | Section | What it is for |
 | --- | --- |
 | Banner at the top | Appears only when new firmware is available or an update is under way. It links to "Firmware". |
+| Language | English, Português (European Portuguese) or Français, for the portal and the panel. See [Language](#language). |
 | What to show | Switches for flights, weather, headlines and **Christmas** (while Christmas is on, weather, headlines, the idle screen, the swap and the headline topics are greyed out and ignored, and their saved values are kept); how long each new plane stays; and "Cycle every plane in range" (off by default: it shows each plane in range in turn instead of only new ones). |
 | Display | Brightness, 10 to 100 percent. |
 | Panel protection | Pixel drift, dimming, night blanking, and swapping weather and clock. See below. |
@@ -312,13 +313,24 @@ What happens next, **Checked in the code** (`settings.cpp`, `live.cpp`):
 - A save does not pause the picture: the new settings are swapped in memory first and written to flash afterwards (**Checked in the code**: `settings.cpp`, `swapstore.h`; the picture's timing during a burst of saves was not measured on a board).
 - The service address is cleaned for you: `https://`, `http://` and anything after the host name are dropped, and it is made lower case. It can only have letters, digits, dots and hyphens, up to 63 characters. It cannot hold a port: the display always connects on port 443.
 - The **Display name** (under "Wi-Fi and device") is what the display is called on the network: the portal is at `<name>.local`, the display gives that host name to your router, and its setup Wi-Fi network has that name. Use 1 to 24 letters, digits or hyphens, with no hyphen at the start or end; capital letters become lower case. A name that breaks a rule is refused with a plain sentence and nothing is saved: `The display name cannot be empty.`, `The display name can be at most 24 characters.`, `The display name can only have letters, digits and hyphens, with no spaces.`, `The display name cannot start or end with a hyphen.` **Saving a new name restarts the display** (about 20 seconds), because the network name is set once at start-up. The portal says where the display will be and follows it: a page you opened with a `.local` name moves to the new name by itself when the display answers there, and a page you opened by IP address reloads. The settings did not change except for the name after renaming a display through the API and back, and the refusals were worded as above (**Verified on the author's own display on 26 November 2026**). The portal's following was read in its code (**Checked in the code**); **Not tested here**: the restart and the follow with two displays on one network.
-- **Headlines language and region** (under "Headline topics") picks which [Google News edition](glossary.md#google-news-edition) the headlines come from. There are 12: Portuguese (Portugal), Portuguese (Brazil), English (United Kingdom, United States, Australia, Canada), Spanish (Spain, Mexico), French (France), German (Germany), Italian (Italy) and Dutch (Netherlands). The default is Portuguese (Portugal), which is what a display that never saved this setting has always used. Your topics are searched in that edition, so write them in its language. Changing it fetches the headlines again straight away. The panel's fonts have plain letters only: an accent or a curly quote appears as an odd character pair in layout A (scrolling) and is left out in layout B (pages), as it already does with Portuguese. Japanese is not offered for that reason. (**Checked in the code**: `editions.h`, `settings.cpp`, `live.cpp`; **Not tested here**: on a real board.)
+- **Headlines language and region** (under "Headline topics") picks which [Google News edition](glossary.md#google-news-edition) the headlines come from. There are 12: Portuguese (Portugal), Portuguese (Brazil), English (United Kingdom, United States, Australia, Canada), Spanish (Spain, Mexico), French (France), German (Germany), Italian (Italy) and Dutch (Netherlands). The default is Portuguese (Portugal), which is what a display that never saved this setting has always used. Your topics are searched in that edition, so write them in its language. Changing it fetches the headlines again straight away. Headlines are drawn with plain letters only: an accent or a curly quote appears as an odd character pair in layout A (scrolling) and is left out in layout B (pages), as it already does with Portuguese. Japanese is not offered for that reason. (**Checked in the code**: `editions.h`, `settings.cpp`, `live.cpp`; **Not tested here**: on a real board.)
+
+#### Language
+
+The display speaks **English**, **Português** (European Portuguese) and **Français**. One setting covers the panel, the portal and the Wi-Fi setup page.
+
+- **In the portal:** pick the language at the top of the page and press **Save**. The page and the panel change at once, without a restart.
+- **During Wi-Fi setup:** the setup page opens in your phone's language when it is one of the three, and has links to change it. The language of the page is saved with the Wi-Fi network.
+- A display updated from a version without this setting stays in English until you choose. That includes the Christmas scenes, which were always in Portuguese before.
+- "Forget this Wi-Fi network" keeps the language.
+
+Not translated: headlines (their language is set by "Headlines language and region"), airline, airport and place names, units, the technical detail under a problem, the JSON API and the serial log. The UP and DOWN buttons keep the names printed on the board. (**Checked in the code** and with the tests of [development.md](development.md#4-the-tests); **Not tested here**: on a real board.)
 
 **What survives a restart.**
 
 | Thing | Where it lives | Power cut or restart | Firmware update | USB upload |
 | --- | --- | --- | --- | --- |
-| Settings you saved in the portal, including the display name | Flash (the [NVS](glossary.md#nvs) area) | Kept | Kept (an update writes only the other program slot) | Kept (not separately tested) |
+| Settings you saved in the portal, including the display name and the language | Flash (the [NVS](glossary.md#nvs) area) | Kept | Kept (an update writes only the other program slot) | Kept (not separately tested) |
 | Wi-Fi name and password | Flash (NVS) | Kept | Kept | Kept (not separately tested) |
 | Identity record (device ID, and the interim key until the burn) | A read-only flash partition, `ident` | Kept | Kept | Kept (Verified on the author's own display on 25 Nov 2026: it survived the USB uploads of the burn procedure) |
 | The permanent key, once burned | The chip's [eFuse](glossary.md#efuse) | Kept for ever | Kept for ever | Kept for ever |

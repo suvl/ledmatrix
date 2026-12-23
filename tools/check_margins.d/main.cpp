@@ -1,7 +1,8 @@
 // Runs the board's real screens.cpp (and the real Adafruit GFX) on the laptop against a fake panel, with a lot of
 // made-up data, and checks that column 63 and row 31 stay black on every screen that pixel drift moves.
 // Built and run by tools/check_margins.py. With -d it prints the demo screens as pixels instead (for the
-// renderer.js comparison).
+// renderer.js comparison). Everything is done in each language of the panel. The fit check (fit(), part of the normal run) draws every
+// screen with the panel's own words and fails when one of them is cut or runs into its neighbour.
 #include <Adafruit_Protomatter.h>
 #include <Arduino.h>
 
@@ -23,6 +24,7 @@ struct Stat {
   std::string example;
 };
 static std::map<std::string, Stat> stats;
+static const lang::Id LANGS[] = {lang::Id::En, lang::Id::Pt, lang::Id::Fr};
 
 static void run(const std::string &group, const std::string &what, Screen s, int layout, const UiState &ui, int flightIdx = 0, uint32_t ms = 0) {
   matrix.clear();
@@ -37,7 +39,7 @@ static void run(const std::string &group, const std::string &what, Screen s, int
         st.maxy = std::max(st.maxy, y);
         if (x == 63 || y == 31) bad = true;
       }
-  if (bad && st.bad++ == 0) st.example = what;
+  if (bad && st.bad++ == 0) st.example = std::string(lang::code(ui.language)) + ": " + what;
 }
 
 static std::mt19937 rng(12345);
@@ -167,6 +169,66 @@ static void problem(const UiState &ui) {
   }
 }
 
+// ---- the fit check: the panel's own words, with data short enough that only a word can be too long ----
+static int fitFails = 0, fitPictures = 0;
+static void fitDraw(const std::string &what, Screen s, int layout, const UiState &ui, uint32_t ms = 0) {
+  std::vector<std::string> log;
+  Serial.log = &log;
+  matrix.clear();
+  drawScreen(s, (uint8_t)layout, ms, 0, ui);
+  Serial.log = nullptr;
+  fitPictures++;
+  for (const std::string &l : log) { fitFails++; printf("      %s, %s: %s", lang::code(ui.language), what.c_str(), l.c_str()); }
+}
+static void fit(UiState ui) {
+  ui.apSsid = "ledmatrix"; ui.apPass = "7K3PQ9XM"; ui.apIp = "192.168.4.1"; ui.staIp = "192.168.100.100";
+  SampleFlight f{"Air", "AAA-BBB", "A320", "", "Lisboa", "9870ft", "330", "kts", 10, "+1ft/s", LogoKind::Orb};
+  UiState u = ui;
+  u.flight = &f;
+  fitDraw("flight B", Screen::Flight, 1, u);
+  u = ui;
+  for (int l = 0; l < 3; l++) fitDraw("example weather", Screen::Weather, l, u);
+  for (const char *icon : {"sun", "part", "rain", "cloud"})
+    for (int hi : {-15, -5, 5, 38}) for (int lo : {-20, -1, 9, 25}) for (int pop : {-1, 0, 10, 100}) {
+      LiveWeather w;
+      w.valid = w.hasT = w.hasHi = w.hasLo = true;
+      w.t = 5; w.hi = hi; w.lo = lo; w.hasPop = pop >= 0; w.pop = pop;
+      strlcpy(w.icon, icon, sizeof w.icon);
+      u.wx = &w;
+      for (int now : {5, -9, -10, -15, 38}) for (int l = 0; l < 2; l++) { w.t = now; fitDraw(std::string("weather ") + icon, Screen::Weather, l, u); }  // no place name: B shows our word for it
+    }
+  u = ui;
+  for (int h = 0; h < 3; h++) { fitDraw("headlines A", Screen::News, 0, u, h * 14000 + 7000); fitDraw("headlines B", Screen::News, 1, u, h * 4000); }
+  for (int day = 0; day < 366; day++) for (int h24 = 0; h24 < 2; h24++) {
+    struct tm tmv = {};
+    tmv.tm_year = 124; tmv.tm_mday = 1 + day; tmv.tm_hour = 12;
+    mktime(&tmv);
+    u.clock = &tmv; u.clock24h = h24;
+    fitDraw("clock, day " + std::to_string(day), Screen::Idle, 0, u);
+  }
+  u = ui;
+  for (uint32_t ms : {0u, 500u, 1000u}) fitDraw("boot", Screen::Boot, 0, u, ms);
+  for (Screen s : {Screen::Connected, Screen::NoWifi, Screen::Problem, Screen::Setup}) fitDraw("status screen " + std::to_string((int)s), s, 0, u);
+  u.apSsid = "living-room-display-two";
+  fitDraw("setup, long name", Screen::Setup, 0, u);
+  u = ui;
+  for (int k = (int)panelstr::Key::UpdChecking; k <= (int)panelstr::Key::UpdScreenOff; k++) for (const char *ver : {"10.10.10", ""}) for (int pct : {0, 42, 100}) {
+    UpdateView v;
+    strlcpy(v.code, "888888", sizeof v.code);
+    v.secondsLeft = 180; v.percent = pct; v.line = (panelstr::Key)k;
+    strlcpy(v.version, ver, sizeof v.version);
+    u.update = &v;
+    for (Screen s : {Screen::UpdateCode, Screen::UpdateProgress}) {
+      fitDraw("update", s, 0, u);
+      // the amber title and what stands to its right (the time or the percentage) keep a blank column between them
+      const uint16_t amber = matrix.color565(255, 176, 0);
+      int title = -1, other = 64;
+      for (int y = 0; y < 8; y++) for (int x = 0; x < 64; x++) if (matrix.fb[y][x]) { if (matrix.fb[y][x] == amber) title = std::max(title, x); else other = std::min(other, x); }
+      if (other - title < 2) { fitFails++; printf("      %s, update title: ends at column %d, the text beside it starts at %d\n", lang::code(u.language), title, other); }
+    }
+  }
+}
+
 int main(int argc, char **argv) {
   matrix.cp437(true);  // like ledmatrix.ino: raw CP437 codes
   UiState ui;
@@ -174,7 +236,7 @@ int main(int argc, char **argv) {
   ui.clock24h = true;
 
   if (argc > 1 && std::string(argv[1]) == "-u") {  // the firmware-update screens for the states on stdin, as pixels
-    // One state per line, tab separated: name, code, seconds left, version, percent, status word. Dumps name.code and name.prog.
+    // One state per line, tab separated: name, code, seconds left, version, percent, status word (number of its key), language. Dumps name.code and name.prog.
     std::string line;
     while (std::getline(std::cin, line)) {
       std::vector<std::string> f;
@@ -185,37 +247,81 @@ int main(int argc, char **argv) {
         if (tab == std::string::npos) break;
         from = tab + 1;
       }
-      if (f.size() != 6) continue;
+      if (f.size() != 7) continue;
       UpdateView v;
       strlcpy(v.code, f[1].c_str(), sizeof v.code);
       v.secondsLeft = atoi(f[2].c_str());
       strlcpy(v.version, f[3].c_str(), sizeof v.version);
       v.percent = atoi(f[4].c_str());
-      strlcpy(v.line, f[5].c_str(), sizeof v.line);
+      v.line = (panelstr::Key)atoi(f[5].c_str());
       UiState u = ui;
       u.update = &v;
+      lang::parse(f[6].c_str(), u.language);
       auto dumpScreen = [&](const std::string &name, Screen s) {
         matrix.clear();
         drawScreen(s, 0, 0, 0, u);
         printf("DUMP %s\n", name.c_str());
         for (int y = 0; y < 32; y++) { for (int x = 0; x < 64; x++) printf("%04x", matrix.fb[y][x]); printf("\n"); }
       };
-      dumpScreen(f[0] + ".code", Screen::UpdateCode);
-      dumpScreen(f[0] + ".prog", Screen::UpdateProgress);
+      dumpScreen(f[6] + ":" + f[0] + ".code", Screen::UpdateCode);
+      dumpScreen(f[6] + ":" + f[0] + ".prog", Screen::UpdateProgress);
     }
     return 0;
   }
 
-  if (argc > 1 && std::string(argv[1]) == "-d") {  // the demo screens as RGB565 hex, one line per picture row
+  if (argc > 1 && std::string(argv[1]) == "-d") for (lang::Id id : LANGS) {  // the demo screens as RGB565 hex, one line per picture row
+    ui.language = id;
     auto dump = [&](const std::string &name) {
-      printf("DUMP %s\n", name.c_str());
+      printf("DUMP %s:%s\n", lang::code(id), name.c_str());
       for (int y = 0; y < 32; y++) { for (int x = 0; x < 64; x++) printf("%04x", matrix.fb[y][x]); printf("\n"); }
     };
     for (int fi = 0; fi < SAMPLE_FLIGHT_COUNT; fi++)
       for (int l = 0; l < 3; l++) { matrix.clear(); drawScreen(Screen::Flight, l, 0, fi, ui); dump(std::string("flight") + LAYOUT[l] + std::to_string(fi)); }
+    int destNo = 0;  // the destination line: fits with "to", fits only without it (Portuguese, French), too long for both
+    for (const char *to : {"Lisboa", "Seoul Incheon", "Los Angeles Intl Airport"}) {
+      SampleFlight f = SAMPLE_FLIGHTS[0];
+      f.destName = to;
+      UiState c = ui;
+      c.flight = &f;
+      matrix.clear(); drawScreen(Screen::Flight, 1, 0, 0, c); dump("dest" + std::to_string(destNo++));
+    }
     for (int l = 0; l < 3; l++) { matrix.clear(); drawScreen(Screen::Weather, l, 0, 0, ui); dump(std::string("weather") + LAYOUT[l]); }
     matrix.clear(); drawScreen(Screen::Idle, 0, 0, 0, ui); dump("idleA");
     matrix.clear(); drawScreen(Screen::Problem, 0, 0, 0, ui); dump("problem");
+    for (int h = 0; h < SAMPLE_HEADLINE_COUNT; h++) {  // layout A in the middle of its scroll
+      matrix.clear(); drawScreen(Screen::News, 0, h * 14000 + 7000, 0, ui); dump("newsA" + std::to_string(h));
+      matrix.clear(); drawScreen(Screen::News, 1, h * 4000, 0, ui); dump("newsB" + std::to_string(h));
+    }
+    for (int i = 0; i < 3; i++) { matrix.clear(); drawScreen(Screen::Boot, 0, i * 500, 0, ui); dump("boot" + std::to_string(i)); }
+    matrix.clear(); drawScreen(Screen::NoWifi, 0, 0, 0, ui); dump("nowifi");
+    for (int m = 0; m < 12; m++) {  // every month and weekday name, days with one digit and with two
+      struct tm tmv = {};
+      tmv.tm_year = 126; tmv.tm_mon = m; tmv.tm_mday = 4 + m; tmv.tm_hour = 21; tmv.tm_min = 47; tmv.tm_isdst = -1;
+      mktime(&tmv);
+      UiState c = ui;
+      c.clock = &tmv;
+      matrix.clear(); drawScreen(Screen::Idle, 0, 0, 0, c); dump("idleMonth" + std::to_string(m));
+    }
+    int cold = 0;
+    for (const char *icon : {"sun", "part", "rain", "cloud"}) {  // every condition; the last two with a high and low that need the short form
+      LiveWeather w;
+      w.valid = w.hasT = w.hasHi = w.hasLo = w.hasPop = true;
+      w.t = 8; w.hi = cold < 2 ? 12 : -10; w.lo = cold < 2 ? 3 : -15; w.pop = 100;
+      strlcpy(w.icon, icon, sizeof w.icon);
+      UiState c = ui;
+      c.wx = &w;
+      for (int l = 0; l < 2; l++) { matrix.clear(); drawScreen(Screen::Weather, l, 0, 0, c); dump(std::string("wx") + LAYOUT[l] + std::to_string(cold)); }
+      cold++;
+    }
+    for (int now : {-9, -10, -15, -28}) {  // below zero, with one digit and with two
+      LiveWeather w;
+      w.valid = w.hasT = true;
+      w.t = now;
+      strlcpy(w.icon, "cloud", sizeof w.icon);
+      UiState c = ui;
+      c.wx = &w;
+      for (int l = 0; l < 2; l++) { matrix.clear(); drawScreen(Screen::Weather, l, 0, 0, c); dump(std::string("wxBelow") + LAYOUT[l] + std::to_string(now)); }
+    }
     // The screens that show the display name: with the default name and with names that are cut (Connected, problem) or move to two small
     // lines (setup). Dumped with the example values renderer.js uses (the setup password and the two addresses).
     UiState d = ui;
@@ -233,14 +339,19 @@ int main(int argc, char **argv) {
       d.deviceName = d.apSsid = nm.c_str();
       matrix.clear(); drawScreen(Screen::Setup, 0, 0, 0, d); dump("setupLen" + std::to_string(n));
     }
-    return 0;
   }
+  if (argc > 1) return 0;
 
-  flights(ui);
-  weather(ui);
-  idle(ui);
-  problem(ui);
-  int failures = 0;
+  for (lang::Id id : LANGS) {
+    ui.language = id;
+    flights(ui);
+    weather(ui);
+    idle(ui);
+    problem(ui);
+    fit(ui);
+  }
+  int failures = fitFails ? 1 : 0;
+  printf("  The panel's own words, %d pictures in %d languages: %s\n", fitPictures, lang::COUNT, fitFails ? "FAIL, see above" : "all fit");
   for (auto &kv : stats) {
     const Stat &s = kv.second;
     printf("  %-12s %7ld pictures, lit up to column %2d and row %2d: %s\n", kv.first.c_str(), s.n, s.maxx, s.maxy, s.bad ? "FAIL" : "ok");

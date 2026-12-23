@@ -21,7 +21,7 @@ input:disabled{opacity:.45}
 input[aria-invalid=true]{border-color:var(--warn)}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .switch{display:flex;align-items:center;gap:10px;margin:8px 0;color:var(--text);font-size:15px}
-.switch input{width:20px;height:20px;accent-color:var(--amber)}
+.switch input{flex:none;width:20px;height:20px;accent-color:var(--amber)}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
 .opt{background:#0b0d10;border:2px solid var(--line);border-radius:8px;padding:6px;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-align:center}
 .opt canvas{width:100%;height:auto;aspect-ratio:2/1;display:block;border-radius:4px;margin-bottom:4px}
@@ -34,11 +34,11 @@ button.primary{background:var(--amber);color:#1a1300;border:0;border-radius:8px;
 button.ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
 button.search{margin-top:8px}
 #status{font-size:14px;color:var(--muted)}#status.ok{color:var(--ok)}#status.err{color:var(--warn)}
-#probLog td{white-space:nowrap;overflow-wrap:anywhere;vertical-align:top}#probLog td:nth-child(3){white-space:normal}#probLog td:nth-child(2)::first-letter{text-transform:uppercase}
+#probLog td{white-space:nowrap;overflow-wrap:anywhere;vertical-align:top}#probLog td:nth-child(n+3){white-space:normal}#probLog td:nth-child(3){min-width:19em}#probLog td:nth-child(4){min-width:9em;overflow-wrap:normal}#probLog td:nth-child(2)::first-letter{text-transform:uppercase}
 .sub{display:block;color:var(--muted);font-size:12px}#probNow{color:var(--warn)}.note.ok{color:var(--ok)}
-@media(max-width:640px){#probLog,#probLog tbody{display:block}#probLog thead{display:none}#probLog tr{display:grid;grid-template-columns:auto 1fr;gap:0 12px;padding:8px 0;border-bottom:1px solid var(--line)}#probLog td{border:0;padding:1px 0;white-space:normal}#probLog td:nth-child(n+3){grid-column:1/-1}#probLog td:first-child,#probLog td:nth-child(4){color:var(--muted)}#probLog td:nth-child(2){font-weight:600}}
+@media(max-width:640px){#probLog,#probLog tbody{display:block}#probLog thead{display:none}#probLog tr{display:grid;grid-template-columns:auto 1fr;gap:0 12px;padding:8px 0;border-bottom:1px solid var(--line)}#probLog td{border:0;padding:1px 0;white-space:normal}#probLog td:nth-child(n+3){grid-column:1/-1;min-width:0}#probLog td:first-child,#probLog td:nth-child(4){color:var(--muted)}#probLog td:nth-child(2){font-weight:600}}
 [hidden]{display:none!important}
-h3{font-size:15px;margin:0 0 6px}
+h3{font-size:15px;margin:0 0 6px}label.h{font:inherit;color:inherit;margin:0}
 .note.err{color:var(--warn)}#fwMsg:empty,#upMsg:empty{margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .banner{display:block;margin:0 0 16px;padding:12px 14px;border:2px solid var(--amber);border-radius:10px;background:rgba(255,176,0,.1);color:var(--text);font-weight:600;text-decoration:none}.banner:hover{background:rgba(255,176,0,.17)}
@@ -65,9 +65,15 @@ code{background:#0b0d10;padding:2px 6px;border-radius:4px}
 </head>
 <body>
 <main>
-<h1>ledmatrix</h1>
+<h1 translate="no">ledmatrix</h1>
 <p class="lede">Settings for the display. Changes apply when you press Save, except brightness, which applies as soon as you release the slider.</p>
 <a class="banner" id="fwBanner" href="#fw" hidden></a>
+
+<section>
+<h2><label for="lang" class="h">Language</label></h2>
+<select id="lang" translate="no"><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option></select>
+<p class="note">The language of this page and of the words on the display. It changes when you press Save.</p>
+</section>
 
 <section>
 <h2>What to show</h2>
@@ -76,7 +82,7 @@ code{background:#0b0d10;padding:2px 6px;border-radius:4px}
 <p class="note" id="wxCredit">Weather works anywhere in the world. In Portugal the data is from <a href="https://www.ipma.pt" target="_blank" rel="noopener noreferrer">IPMA</a>; elsewhere it is <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> (CC BY 4.0), rounded and shown as four icons. Snow shows as rain for now.</p>
 <label class="switch"><input type="checkbox" id="showNews"> Headlines</label>
 <label class="switch"><input type="checkbox" id="showXmas"> Christmas</label>
-<p class="note">Thirteen animated Christmas scenes (a village, Santa's sleigh, the tree, a snowman, a fireplace, the nativity, the three kings, the Advent wreath and midnight Mass, and more) play one after the other in the place of weather, headlines and the clock, with a countdown in Portuguese. The weather scene shows the real temperature. Planes still come first. While Christmas is on, weather, headlines and the clock and idle screens are not shown, and their settings are greyed out (they are kept for when it is off). Off by default.</p>
+<p class="note">Thirteen animated Christmas scenes (a village, Santa's sleigh, the tree, a snowman, a fireplace, the nativity, the three kings, the Advent wreath and midnight Mass, and more) play one after the other in the place of weather, headlines and the clock, with a countdown in the display's language. The weather scene shows the real temperature. Planes still come first. While Christmas is on, weather, headlines and the clock and idle screens are not shown, and their settings are greyed out (they are kept for when it is off). Off by default.</p>
 <label for="dwell">Show each new plane for <b id="dwellVal">10</b> seconds</label>
 <input type="range" id="dwell" min="3" max="60" step="1" value="10">
 <label class="switch"><input type="checkbox" id="cyclePlanes"> Cycle every plane in range</label>
@@ -161,7 +167,7 @@ code{background:#0b0d10;padding:2px 6px;border-radius:4px}
 <h2>Data service</h2>
 <p class="note">The address of your ledmatrix-api service, for example <code>apis.example.com</code>. Leave it empty to show example screens. It also needs a location above for flights and weather. There is nothing to enter for access: the display signs every request to your service with a key that belongs to this board, and the service checks it. The key is put on the board over USB and cannot be set here.</p>
 <label for="svc">Service address</label>
-<input type="text" id="svc" maxlength="63" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="apis.example.com">
+<input type="text" id="svc" maxlength="63" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" placeholder="apis.example.com">
 <label id="devLabel">This board&rsquo;s ID</label>
 <p style="margin:0"><code id="devId" aria-labelledby="devLabel" title="Click once to select the whole ID, then copy it">…</code></p>
 <p class="note" id="idNote">Loading…</p>
@@ -244,20 +250,20 @@ code{background:#0b0d10;padding:2px 6px;border-radius:4px}
 <div id="queries"></div>
 <label for="edition">Headlines language and region</label>
 <select id="edition">__EDITION_OPTIONS__</select>
-<p class="note">Which Google News edition the headlines come from. Your topics are searched in that edition, so write them in its language. The panel&rsquo;s fonts have no accented letters: they show as odd characters or are left out.</p>
+<p class="note">Which Google News edition the headlines come from. Your topics are searched in that edition, so write them in its language. Accented letters in headlines show as odd characters or are left out.</p>
 </section>
 
 <section>
 <h2>Wi-Fi and device</h2>
 <label for="devName">Display name</label>
-<input type="text" id="devName" maxlength="24" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ledmatrix" aria-describedby="devNameNote devNameRules devNameClash devNameChange">
+<input type="text" id="devName" maxlength="24" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" placeholder="ledmatrix" aria-describedby="devNameNote devNameRules devNameClash devNameChange">
 <p class="note" id="devNameNote">The display is reached at <b id="devNameHost">ledmatrix.local</b> and its setup Wi-Fi is called <b id="devNameAp">ledmatrix</b>. Change it only if you run more than one display on this network.</p>
 <p class="note" id="devNameRules">Use 1 to 24 letters, digits or hyphens, with no hyphen at the start or end. Capital letters become lower case.</p>
 <p class="note" id="devNameClash">Each display on a network needs a name of its own. If another device there already answers to the same name, the display adds <code>-2</code> to its own (for example <code>kitchen-2.local</code>). The address line on the display itself does not show that <code>-2</code>, but the IP address above it always works.</p>
 <p class="note" id="devNameChange" hidden>Saving a new name restarts the display, which takes about 20 seconds. Afterwards it is reached at <b id="devNewHost"></b> and its setup Wi-Fi is called <b id="devNewAp"></b>. This page opens the new address by itself once the display answers there.</p>
 <p class="note" id="devNameDone" role="status" aria-live="polite" hidden></p>
 <p id="wifi" class="note">Loading…</p>
-<form method="post" action="/forget" onsubmit="return confirm('Forget this Wi-Fi network and restart into setup mode?')"><button type="submit" class="ghost">Forget this Wi-Fi network</button></form>
+<form method="post" action="/forget" id="forget"><button type="submit" class="ghost">Forget this Wi-Fi network</button></form>
 </section>
 </main>
 
@@ -271,6 +277,88 @@ __RENDERER__
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+
+  /* ---- languages. English is the source text and stays in this page; portal/i18n/pt.json and fr.json are keyed by it, and
+     tools/build_web.py puts them here as { English text: [Portuguese, French] }. A text without an entry shows in English.
+       _t('text {value}', { value })       a text of this page; the values go in as they are and the result is only ever set as text
+       _n(n, 'one ...', 'many ...', v)     the same, choosing by the number n, which is also {n} (French counts 0 as one)
+       _dev(text)                          a sentence that came from the display, which always speaks English
+     tools/test_portal_i18n.py reads the calls, so the texts must be written in them as plain '...' literals. ---- */
+  const I18N = __PORTAL_I18N__;
+  const LANGS = ['en', 'pt', 'fr'], TAGS = { en: 'en', pt: 'pt-PT', fr: 'fr-FR' };
+  // Dates in English follow the browser's own English (day or month first); plain 'en' would put the month first for everybody.
+  const dateTag = () => lang !== 'en' ? TAGS[lang] : /^en\b/i.test(navigator.language || '') ? navigator.language : 'en-GB';
+  let lang = '';  // set by setLang() before anything is drawn
+  const known = k => { const e = I18N[k.replace(/\u2019/g, "'")]; return (e && e[LANGS.indexOf(lang) - 1]) || ''; };  // the keys hold the plain apostrophe
+  const fillIn = (s, v) => v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s;
+  const say = (k, v) => fillIn(known(k) || k, v);
+  const _t = say;
+  const _n = (n, one, many, v) => say((lang === 'fr' ? n < 2 : n === 1) ? one : many, Object.assign({ n }, v));
+
+  /* the display's sentences that hold a value; the other ones are found as they are */
+  const DEV_PATTERNS = [
+    'The new firmware (version {v}) did not pass its start-up check, so the board went back to the previous firmware.',
+    'The service refused the request (HTTP {n}) without a reason this device knows. Check the service address.',
+    'The service, or the server in front of it, is down or had an error (HTTP {n}).',
+    'The service answered with an unexpected status (HTTP {n}).',
+    'Too many wrong codes. Wait {n} second, then press Update.',
+    'Too many wrong codes. Wait {n} seconds, then press Update.',
+  ].map(k => ({ k, re: new RegExp('^' + k.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(\w+)\}/g, '(?<$1>[\\d.]+)') + '$') }));
+  const DEV_CUT = 95;  // the display's shortest text buffer for a sentence: a text at least this long may have lost its end
+  function _dev(text) {
+    if (typeof text !== 'string') return '';
+    if (lang === 'en') return text;
+    const whole = known(text); if (whole) return whole;
+    if (text.length >= DEV_CUT) { const k = Object.keys(I18N).find(key => key.startsWith(text)); if (k) return known(k); }
+    for (const p of DEV_PATTERNS) { const m = p.re.exec(text); if (m) return say(p.k, m.groups); }
+    return text;
+  }
+
+  /* The text written in the HTML above. A sentence is translated whole: the elements inside it are kept (the same nodes, with their
+     ids, links and present values) and stand in the key as <0>words</0>, or as <0/> when their content is not ours to translate (an
+     element with an id holds a value; <code> holds a name). Nothing here is parsed as HTML. */
+  const texts = [], attrs = [];
+  (function collectTexts(e, inside) {
+    if (e.tagName === 'SCRIPT' || e.getAttribute('translate') === 'no') return;
+    for (const a of ['title', 'placeholder', 'aria-label']) if (e.hasAttribute(a)) attrs.push({ e, a, key: e.getAttribute(a) });
+    const nodes = [...e.childNodes], sentence = !inside && nodes.some(n => n.nodeType === 3 && /[a-z]/i.test(n.data));
+    if (sentence) {
+      const first = [], parts = [];  // the switch at the start of a label is not part of its words
+      while (nodes[0].tagName === 'INPUT') first.push(nodes.shift());
+      const raw = nodes.map(n => {
+        if (n.nodeType !== 1) return n.nodeType === 3 ? n.data : '';
+        const i = parts.push(n) - 1;
+        return n.id || n.tagName === 'CODE' ? '<' + i + '/>' : '<' + i + '>' + n.textContent + '</' + i + '>';
+      }).join('').replace(/[ \t\r\n]+/g, ' ');
+      texts.push({ e, first, parts, key: raw.trim(), pre: raw[0] === ' ' ? ' ' : '', post: raw.endsWith(' ') ? ' ' : '', now: nodes });
+    }
+    [...e.children].forEach(c => collectTexts(c, inside || sentence));
+  })(document.body, false);
+  function translatePage() {
+    for (const t of texts) {
+      if (t.now.some(n => n.parentNode !== t.e)) continue;  // the script has put a text of its own here since
+      const out = [], add = s => { if (s) out.push(document.createTextNode(s)); };
+      const s = t.pre + say(t.key) + t.post, re = /<(\d+)(?:\/>|>(.*?)<\/\1>)/g;
+      let at = 0;
+      for (let m; (m = re.exec(s)); at = re.lastIndex) {
+        const el = t.parts[+m[1]];
+        add(s.slice(at, m.index)); if (m[2] !== undefined) el.textContent = m[2]; out.push(el);
+      }
+      add(s.slice(at)); t.e.replaceChildren(...t.first, ...out); t.now = out;
+    }
+    for (const t of attrs) t.e.setAttribute(t.a, say(t.key));
+  }
+  /* Everything the page draws follows `lang`. The browser remembers it only so that the next visit does not start in English for a
+     moment; what the display has saved always wins. */
+  const LANG_HINT = 'ledmatrix-lang';
+  let afterLang = () => {};  // draws again what the display has already told us (set once that has been asked for)
+  function setLang(l) {
+    const next = LANGS.includes(l) ? l : 'en';  // firmware without the setting: English
+    try { localStorage.setItem(LANG_HINT, next); } catch (e) { /* private mode: no hint */ }
+    if (next === lang) return;
+    lang = next; document.documentElement.lang = TAGS[lang]; state.lang = lang;  // state.lang: the panel's words in the thumbnails
+    translatePage(); groups = makeGroups(); Object.keys(groups).forEach(buildGroup); refreshGroups(); afterLang();
+  }
   const sel = { flight: 0, weather: 0, news: 0, idle: 'clock' };
   let hasLoc = false, map = null, marker = null, circle = null;
   const TZ = __TZ_TABLE__;  // zone name -> POSIX rule, generated by tools/make_tz.py from the tz database
@@ -289,19 +377,20 @@ __RENDERER__
     }
   }
   state.flight = 1;
-  const groups = {
+  let groups = {};
+  const makeGroups = () => ({
     flight: [['A', flightA], ['B', flightB], ['C', flightC]],
     weather: [['A', wxA], ['B', wxB], ['C', wxC]],
-    news: [['A · scrolling', (fb, t, c) => newsA(fb, 3, c)], ['B · pages', (fb, t, c) => newsB(fb, 0, c)]],
-    idle: [['Clock and date', idleA], ['Black screen', () => {}]],
-  };
+    news: [[_t('A · scrolling'), (fb, t, c) => newsA(fb, 3, c)], [_t('B · pages'), (fb, t, c) => newsB(fb, 0, c)]],
+    idle: [[_t('Clock and date'), idleA], [_t('Black screen'), () => {}]],
+  });
   const idleValues = ['clock', 'black'];
   function buildGroup(key) {
     const box = $('lay-' + key); box.textContent = '';
     groups[key].forEach(([label, draw], i) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'opt';
       const cv = document.createElement('canvas'); cv.width = W * 4; cv.height = H * 4; paint(cv, draw, 0);
-      b.append(cv, document.createTextNode(label.length === 1 ? 'Layout ' + label : label));
+      b.append(cv, document.createTextNode(label.length === 1 ? _t('Layout {name}', { name: label }) : label));
       b.addEventListener('click', () => { sel[key] = key === 'idle' ? idleValues[i] : i; refreshGroups(); });
       box.append(b);
     });
@@ -319,7 +408,7 @@ __RENDERER__
     const [lat, lon] = currentLatLon();
     if (isNaN(lat) || isNaN(lon) || !hasLoc) return;
     if (!marker) {
-      marker = L.marker([lat, lon], { draggable: true }).addTo(map);
+      marker = L.marker([lat, lon], { draggable: true, alt: _t('Marker') }).addTo(map);
       marker.on('dragend', () => { const p = marker.getLatLng(); setLoc(p.lat, p.lng, false); });
       circle = L.circle([lat, lon], { radius: 1000, color: '#ffb000', weight: 2, fillOpacity: .08 }).addTo(map);
     }
@@ -331,9 +420,10 @@ __RENDERER__
     hasLoc = true; $('lat').value = lat.toFixed(5); $('lon').value = lon.toFixed(5); drawMapState(fit); zoneFromMap(lat, lon);
   }
   function initMap() {
-    if (!window.L) { $('mapNote').textContent = 'The map could not load (it needs internet). Type the coordinates below instead.'; $('map').hidden = true; return; }
-    map = L.map('map').setView(hasLoc ? currentLatLon() : [30, 0], hasLoc ? 11 : 2);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap contributors' }).addTo(map);
+    if (!window.L) { $('mapNote').textContent = _t('The map could not load (it needs internet). Type the coordinates below instead.'); $('map').hidden = true; return; }
+    map = L.map('map', { zoomControl: false }).setView(hasLoc ? currentLatLon() : [30, 0], hasLoc ? 11 : 2);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: _t('© OpenStreetMap contributors') }).addTo(map);
+    L.control.zoom({ zoomInTitle: _t('Zoom in'), zoomOutTitle: _t('Zoom out') }).addTo(map);
     map.on('click', e => setLoc(e.latlng.lat, e.latlng.lng, false));
     drawMapState(true);
   }
@@ -341,13 +431,13 @@ __RENDERER__
   $('radius').addEventListener('input', () => drawMapState(true));
   $('go').addEventListener('click', async () => {
     const q = $('q').value.trim(); if (!q) return;
-    setStatus('Searching…');
+    setStatus(_t('Searching…'));
     try {
       const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(q));
       const j = await r.json();
-      if (!j.length) { setStatus('Nothing found for that search.', 'err'); return; }
+      if (!j.length) { setStatus(_t('Nothing found for that search.'), 'err'); return; }
       setLoc(parseFloat(j[0].lat), parseFloat(j[0].lon), true); if (map) map.setView([j[0].lat, j[0].lon], 12); setStatus('');
-    } catch (e) { setStatus('Search needs internet and is unavailable. Type the coordinates instead.', 'err'); }
+    } catch (e) { setStatus(_t('Search needs internet and is unavailable. Type the coordinates instead.'), 'err'); }
   });
   $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('go').click(); } });
 
@@ -355,15 +445,15 @@ __RENDERER__
   const tzNames = Object.keys(TZ).sort();
   tzNames.forEach(n => { const o = document.createElement('option'); o.value = n; $('tzlist').append(o); });
   function zoneClock(name) {
-    try { return new Date().toLocaleTimeString([], { timeZone: name, hour: '2-digit', minute: '2-digit', hour12: !$('c24').checked }); } catch (e) { return ''; }
+    try { return new Date().toLocaleTimeString(dateTag(), { timeZone: name, hour: '2-digit', minute: '2-digit', hourCycle: $('c24').checked ? 'h23' : 'h12' }); } catch (e) { return ''; }
   }
   function showZone(how) {
     if (document.activeElement !== $('tz')) $('tz').value = tz.name;  // never overwrite what is being typed
     const here = zoneClock(tz.name);
     const lines = [];
     if (how) lines.push(how);
-    if (here) lines.push('It is ' + here + ' in ' + tz.name + ' right now.');
-    if (boardLocal) lines.push('The display\u2019s clock reads ' + boardLocal + '.');
+    if (here) lines.push(_t('It is {time} in {zone} right now.', { time: here, zone: tz.name }));
+    if (boardLocal) lines.push(_t('The display\u2019s clock reads {time}.', { time: boardLocal }));
     $('tzNow').textContent = lines.join(' ');
     $('nightZone').textContent = ' (' + tz.name + ')';
   }
@@ -372,14 +462,14 @@ __RENDERER__
     tz = { name, posix: TZ[name] }; showZone(how); return true;
   }
   function zoneFromMap(lat, lon) {
-    if (typeof window.tzlookup !== 'function') { showZone('The map lookup could not load (it needs internet): choose the zone from the list.'); return; }
+    if (typeof window.tzlookup !== 'function') { showZone(_t('The map lookup could not load (it needs internet): choose the zone from the list.')); return; }
     let name = '';
     try { name = window.tzlookup(lat, lon); } catch (e) { name = ''; }
-    if (!setZone(name, 'Set from the map position.')) showZone('The map gave no usable zone for this spot: choose it from the list.');
+    if (!setZone(name, _t('Set from the map position.'))) showZone(_t('The map gave no usable zone for this spot: choose it from the list.'));
   }
   $('tz').addEventListener('change', () => {
     const v = $('tz').value.trim();
-    if (!setZone(v, 'Chosen by hand.')) { $('tz').value = tz.name; showZone('That is not a known zone name. Pick one from the list.'); }
+    if (!setZone(v, _t('Chosen by hand.'))) { $('tz').value = tz.name; showZone(_t('That is not a known zone name. Pick one from the list.')); }
   });
   $('c24').addEventListener('change', () => showZone(''));
   setInterval(() => showZone(''), 30000);
@@ -387,6 +477,7 @@ __RENDERER__
   /* ---- settings <-> form ---- */
   function setStatus(msg, cls) { const s = $('status'); s.textContent = msg; s.className = cls || ''; }
   function apply(c) {
+    $('lang').value = lang;
     $('showFlights').checked = c.showFlights; $('showWeather').checked = c.showWeather; $('showNews').checked = c.showNews; $('showXmas').checked = !!c.showXmas;
     $('bright').value = c.brightness; $('brightVal').textContent = c.brightness; $('dwell').value = c.dwellSec; $('dwellVal').textContent = c.dwellSec;
     sel.flight = c.layouts.flight; sel.weather = c.layouts.weather; sel.news = c.layouts.news; sel.idle = c.layouts.idle;
@@ -400,7 +491,7 @@ __RENDERER__
     $('radius').value = c.location.radiusKm; $('altmin').value = c.location.altMinFt; $('altmax').value = c.location.altMaxFt;
     const qs = $('queries'); qs.textContent = '';
     for (let i = 0; i < 5; i++) {
-      const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 40; inp.id = 'query' + i; inp.setAttribute('aria-label', 'Headline topic ' + (i + 1));
+      const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 40; inp.id = 'query' + i; inp.setAttribute('aria-label', _t('Headline topic {n}', { n: i + 1 }));
       inp.value = c.queries[i] || ''; inp.style.marginBottom = '8px'; qs.append(inp);
     }
     $('edition').value = String(Number.isInteger(c.headlineEdition) ? c.headlineEdition : 0);  // the index in the board's list; an unknown one shows the first
@@ -439,34 +530,33 @@ __RENDERER__
   ['dimOn', 'nightOn', 'rotateOn'].forEach(id => $(id).addEventListener('change', syncProtection));
   PROT.forEach(id => $(id).addEventListener('input', () => $(id).removeAttribute('aria-invalid')));
   function protectionError() {  // the same ranges the display enforces; returns a message or '' when all is well
-    const wholeIn = (id, name, lo, hi, unit) => {
-      const v = $(id).value;
-      return v === '' || !Number.isInteger(+v) || +v < lo || +v > hi ? name + ': enter a whole ' + unit + ' from ' + lo + ' to ' + hi + '.' : '';
-    };
-    const timeIn = (id, name) => /^([01]\d|2[0-3]):[0-5]\d$/.test($(id).value) ? '' : name + ': enter a time.';
+    const wholeIn = (id, lo, hi, message) => { const v = $(id).value; return v === '' || !Number.isInteger(+v) || +v < lo || +v > hi ? message : ''; };
+    const minutesIn = (id, field, lo, hi) => wholeIn(id, lo, hi, _t('{field}: enter a whole number of minutes from {lo} to {hi}.', { field, lo, hi }));
+    const percentIn = (id, field, lo, hi) => wholeIn(id, lo, hi, _t('{field}: enter a whole percent from {lo} to {hi}.', { field, lo, hi }));
+    const timeIn = (id, field) => /^([01]\d|2[0-3]):[0-5]\d$/.test($(id).value) ? '' : _t('{field}: enter a time.', { field });
     const checks = [
-      ['dimAfter', wholeIn('dimAfter', 'Dim after', 1, 120, 'number of minutes')],
-      ['dimLevel', wholeIn('dimLevel', 'Dim level', 5, 100, 'percent')],
-      ['nightStart', timeIn('nightStart', 'Night blanking, dark from')],
-      ['nightEnd', timeIn('nightEnd', 'Night blanking, dark until')],
-      ['rotateEvery', wholeIn('rotateEvery', 'Swap weather and clock', 1, 240, 'number of minutes')],
+      ['dimAfter', minutesIn('dimAfter', _t('Dim after'), 1, 120)],
+      ['dimLevel', percentIn('dimLevel', _t('Dim level'), 5, 100)],
+      ['nightStart', timeIn('nightStart', _t('Night blanking, dark from'))],
+      ['nightEnd', timeIn('nightEnd', _t('Night blanking, dark until'))],
+      ['rotateEvery', minutesIn('rotateEvery', _t('Swap weather and clock'), 1, 240)],
     ];
     PROT.forEach(id => $(id).removeAttribute('aria-invalid'));
     const bad = checks.filter(c => c[1]);
     bad.forEach(c => $(c[0]).setAttribute('aria-invalid', 'true'));
     if (!bad.length) return '';
     const el = $(bad[0][0]);
-    if (el.disabled) return bad[0][1] + ' Turn its switch on to change it.';
+    if (el.disabled) return bad[0][1] + ' ' + _t('Turn its switch on to change it.');
     el.focus(); return bad[0][1];
   }
   /* ---- display name (the board's rules, devicename.h): what the display is called on the network ---- */
   let curName = 'ledmatrix', boardIp = '';  // the saved name; the address the board has now (for the "not found" help)
   const typedName = () => $('devName').value.trim().toLowerCase();
   function nameProblem(v) {  // the same four rules and sentences as the display; '' when the name is fine
-    if (!v) return 'The display name cannot be empty.';
-    if (v.length > 24) return 'The display name can be at most 24 characters.';
-    if (!/^[a-z0-9-]+$/.test(v)) return 'The display name can only have letters, digits and hyphens, with no spaces.';
-    if (v[0] === '-' || v[v.length - 1] === '-') return 'The display name cannot start or end with a hyphen.';
+    if (!v) return _t('The display name cannot be empty.');
+    if (v.length > 24) return _t('The display name can be at most 24 characters.');
+    if (!/^[a-z0-9-]+$/.test(v)) return _t('The display name can only have letters, digits and hyphens, with no spaces.');
+    if (v[0] === '-' || v[v.length - 1] === '-') return _t('The display name cannot start or end with a hyphen.');
     return '';
   }
   function showName() {  // the saved name in the first note; the restart note appears once a different, valid name is typed
@@ -493,16 +583,19 @@ __RENDERER__
     const byName = /\.local$/i.test(location.hostname), where = location.protocol + '//' + to + '.local' + (location.port ? ':' + location.port : '') + '/';
     const box = $('devNameDone'), t0 = Date.now();
     $('save').disabled = true; $('devNameChange').hidden = true; box.hidden = false;
-    box.textContent = 'Saved. The display is restarting to use the name ' + to + '. This takes about 20 seconds. From now on it is reached at ' + where.replace(/\/$/, '') +
-      (byName ? ', and this page opens that address by itself when the display answers there.' : ', and this page reloads by itself when the display answers again.');
-    setStatus('Saved. The display is restarting.', 'ok');
+    const url = where.replace(/\/$/, '');
+    box.textContent = _t('Saved. The display is restarting to use the name {name}. This takes about 20 seconds.', { name: to }) + ' ' +
+      (byName ? _t('From now on it is reached at {url}, and this page opens that address by itself when the display answers there.', { url })
+        : _t('From now on it is reached at {url}, and this page reloads by itself when the display answers again.', { url }));
+    setStatus(_t('Saved. The display is restarting.'), 'ok');
     box.scrollIntoView({ block: 'center' });
     const tick = async () => {
       if (await answers(byName ? where + 'status' : '/status', byName)) { if (byName) location.href = where; else location.reload(); return; }
       if (Date.now() - t0 > 90000) {
-        box.textContent = 'The display has not answered at ' + where.replace(/\/$/, '') + ' yet. Give it another minute, then open that address yourself. If that does not work, ' +
-          (boardIp ? 'open the display by its IP address, http://' + boardIp + '/ (the panel shows it too), or ' : '') +
-          'check that the display has power and is on your Wi-Fi. If another device already used the name ' + to + ', the display is at ' + to + '-2.local instead.';
+        box.textContent = _t('The display has not answered at {url} yet. Give it another minute, then open that address yourself.', { url }) + ' ' +
+          (boardIp ? _t('If that does not work, open the display by its IP address, {ip} (the panel shows it too), or check that the display has power and is on your Wi-Fi.', { ip: 'http://' + boardIp + '/' })
+            : _t('If that does not work, check that the display has power and is on your Wi-Fi.')) + ' ' +
+          _t('If another device already used the name {name}, the display is at {other} instead.', { name: to, other: to + '-2.local' });
         $('save').disabled = false; setStatus('', ''); return;
       }
       setTimeout(tick, 2000);
@@ -514,6 +607,7 @@ __RENDERER__
     const q = []; for (let i = 0; i < 5; i++) q.push($('query' + i).value.trim());
     const [lat, lon] = currentLatLon();
     return {
+      language: $('lang').value,
       showFlights: $('showFlights').checked, showWeather: $('showWeather').checked, showNews: $('showNews').checked, showXmas: $('showXmas').checked,
       layouts: { flight: sel.flight, weather: sel.weather, news: sel.news, idle: sel.idle },
       dwellSec: +$('dwell').value, cyclePlanes: $('cyclePlanes').checked, brightness: +$('bright').value, clock24h: $('c24').checked,
@@ -537,76 +631,86 @@ __RENDERER__
     try {
       const r = await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brightness: +$('bright').value }) });
       const j = await r.json();
-      if (!r.ok) { setStatus(j.error || 'Could not save the brightness.', 'err'); return; }
-      setStatus('Brightness saved.', 'ok');
-    } catch (e) { setStatus('Could not reach the display.', 'err'); }
+      if (!r.ok) { setStatus(_dev(j.error) || _t('Could not save the brightness.'), 'err'); return; }
+      setStatus(_t('Brightness saved.'), 'ok');
+    } catch (e) { setStatus(_t('Could not reach the display.'), 'err'); }
   });
   $('dwell').addEventListener('input', () => { $('dwellVal').textContent = $('dwell').value; });
   $('save').addEventListener('click', async () => {
     const bad = protectionError() || nameError();
     if (bad) { setStatus(bad, 'err'); return; }
-    setStatus('Saving…');
+    setStatus(_t('Saving…'));
     try {
       const r = await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(collect()) });
       const j = await r.json();
-      if (!r.ok) { setStatus(j.error || 'Could not save.', 'err'); return; }
-      const was = curName;
-      apply(j); drawMapState(false); setStatus('Saved.', 'ok');
+      if (!r.ok) { setStatus(_dev(j.error) || _t('Could not save.'), 'err'); return; }
+      const was = curName, wasLang = lang;
+      setLang(j.language); apply(j); drawMapState(false); setStatus(_t('Saved.'), 'ok');
       if (curName !== was) followRename(curName);  // the display restarts to use the new name
-    } catch (e) { setStatus('Could not reach the display.', 'err'); }
+      else if (lang !== wasLang && !fwWorking && !fwUp && !fwWait && !fwDown && !(fw && FW_ACTIVE.includes(fw.state))) {  // start afresh in the new language, but never in the middle of an update
+        try { sessionStorage.setItem(JUST_SAVED, '1'); } catch (e) { /* only the word "Saved." is lost */ }
+        location.reload();
+      }
+    } catch (e) { setStatus(_t('Could not reach the display.'), 'err'); }
   });
 
+  const JUST_SAVED = 'ledmatrix-saved';  // for the reload above: the page says "Saved." once more when it is back
+  $('forget').addEventListener('submit', e => { if (!confirm(_t('Forget this Wi-Fi network and restart into setup mode?'))) e.preventDefault(); });
+
   /* ---- data service: live status and the connection test ---- */
-  function age(s) { return s < 90 ? s + ' s ago' : Math.round(s / 60) + ' min ago'; }
+  function age(s) { return s < 90 ? _t('{n} s ago', { n: s }) : _t('{n} min ago', { n: Math.round(s / 60) }); }
   function panelLine(l) {  // what the panel is doing now; every field is optional (older firmware sends none)
     const out = [], p = l.panel;
     if (p && typeof p === 'object') {
-      const pct = Number.isFinite(p.brightness) ? Math.round(p.brightness) + ' %' : '';
+      const pct = Number.isFinite(p.brightness) ? _t('{n} %', { n: Math.round(p.brightness) }) : '';
       let s;
-      if (p.mode === 'dim') s = 'dimmed' + (pct ? ' to ' + pct : '');
-      else if (p.mode === 'night') s = 'dark (night blanking)';
-      else if (p.mode === 'night-awake') s = 'lit for a moment after a button press (night blanking)';
-      else if (p.mode === 'normal') s = 'normal brightness' + (pct ? ' (' + pct + ')' : '');
-      else s = pct ? 'at ' + pct : '';
-      if (s) out.push('Panel now: ' + s + '.');
+      if (p.mode === 'dim') s = pct ? _t('dimmed to {pct}', { pct }) : _t('dimmed');
+      else if (p.mode === 'night') s = _t('dark (night blanking)');
+      else if (p.mode === 'night-awake') s = _t('lit for a moment after a button press (night blanking)');
+      else if (p.mode === 'normal') s = pct ? _t('normal brightness ({pct})', { pct }) : _t('normal brightness');
+      else s = pct ? _t('at {pct}', { pct }) : '';
+      if (s) out.push(_t('Panel now: {state}.', { state: s }));
     }
-    if (l.cycling) out.push(Number.isFinite(l.cycleCount) && l.cycleCount > 0 ? 'Cycling ' + l.cycleCount + (l.cycleCount === 1 ? ' plane.' : ' planes.') : 'Cycling the planes in range.');
+    if (l.cycling) out.push(Number.isFinite(l.cycleCount) && l.cycleCount > 0 ? _n(l.cycleCount, 'Cycling {n} plane.', 'Cycling {n} planes.') : _t('Cycling the planes in range.'));
     return out.join(' ');
   }
   function showLive() {
     fetch('/api/live').then(r => r.json()).then(l => {
       const pl = panelLine(l); $('panelLive').textContent = pl; $('panelLive').hidden = !pl;
       const parts = [];
-      parts.push(l.timeSynced ? 'Clock synchronised.' : 'Clock not synchronised yet.');
+      parts.push(l.timeSynced ? _t('Clock synchronised.') : _t('Clock not synchronised yet.'));
       boardLocal = l.localTime ? l.localTime.slice(11, 16) + (l.timeZone ? ' (' + l.timeZone + ')' : '') : ''; showZone('');
-      if (l.flightsAgeS !== undefined) parts.push('Flights ' + age(l.flightsAgeS) + ' (' + l.planesInRange + ' in range).');
-      if (l.weatherAgeS !== undefined) parts.push('Weather ' + age(l.weatherAgeS) + '.');
-      if (l.newsAgeS !== undefined) parts.push('Headlines ' + age(l.newsAgeS) + '.');
-      if (l.family) parts.push('Last connection over IP' + l.family + '.');
-      if (l.lastError) parts.push('Last problem: ' + l.lastError);
+      if (l.flightsAgeS !== undefined) parts.push(_t('Flights {age} ({n} in range).', { age: age(l.flightsAgeS), n: l.planesInRange }));
+      if (l.weatherAgeS !== undefined) parts.push(_t('Weather {age}.', { age: age(l.weatherAgeS) }));
+      if (l.newsAgeS !== undefined) parts.push(_t('Headlines {age}.', { age: age(l.newsAgeS) }));
+      if (l.family) parts.push(_t('Last connection over IP{family}.', { family: l.family }));
+      if (l.lastError) {  // "kind: technical text"
+        const i = l.lastError.indexOf(': ');
+        parts.push(i < 0 ? _t('Last problem: {what}', { what: _dev(l.lastError) }) : _t('Last problem: {what}: {why}', { what: _dev(l.lastError.slice(0, i)), why: _dev(l.lastError.slice(i + 2)) }));
+      }
       $('liveInfo').textContent = parts.join(' ');
     }).catch(() => {});
   }
   $('selftest').addEventListener('click', async () => {
-    $('testout').textContent = 'Testing, this takes up to half a minute…';
+    $('testout').textContent = _t('Testing, this takes up to half a minute…');
     try {
       const r = await fetch('/api/selftest'); const j = await r.json();
-      const lines = ['This display has a global IPv6 address: ' + (j.boardHasGlobalIPv6 ? 'yes' : 'no')];
-      j.tests.forEach(t => lines.push((t.ok ? 'OK    ' : 'FAIL  ') + t.what + (t.host ? ' (' + t.host + ')' : '') + (t.ok ? ' over IP' + t.family + ' in ' + t.ms + ' ms' : ' - ' + (t.error || t.result))));
+      if (!r.ok && j.error) { $('testout').textContent = _dev(j.error); return; }  // an update is being installed
+      const lines = [j.boardHasGlobalIPv6 ? _t('This display has a global IPv6 address: yes') : _t('This display has a global IPv6 address: no')];
+      j.tests.forEach(t => lines.push((t.ok ? 'OK' : _t('FAIL')).padEnd(6) + _dev(t.what) + (t.host ? ' (' + t.host + ')' : '') + (t.ok ? ' ' + _t('over IP{family} in {ms} ms', { family: t.family, ms: t.ms }) : ' - ' + _dev(t.error || t.result))));
       $('testout').textContent = lines.join('\n');
-    } catch (e) { $('testout').textContent = 'The test could not run.'; }
+    } catch (e) { $('testout').textContent = _t('The test could not run.'); }
     showLive();
   });
-  showLive(); setInterval(showLive, 15000);
 
   /* ---- times as the owner's zone and the 12/24 h box show them (plane log and problem list) ---- */
   function fmtTime(t) {
-    const o = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: !$('c24').checked };
-    try { return new Date(t * 1000).toLocaleString([], Object.assign({ timeZone: tz.name }, o)); } catch (e) { return new Date(t * 1000).toLocaleString([], o); }
+    const o = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: $('c24').checked ? 'h23' : 'h12' };
+    try { return new Date(t * 1000).toLocaleString(dateTag(), Object.assign({ timeZone: tz.name }, o)); } catch (e) { return new Date(t * 1000).toLocaleString(dateTag(), o); }
   }
   function dur(s) {  // seconds as "40 s", "5 min", "1 h 12 min", "2 d 3 h"
     const m = Math.floor(s / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
-    return d ? d + ' d ' + h % 24 + ' h' : h ? h + ' h ' + m % 60 + ' min' : m ? m + ' min' : (s | 0) + ' s';
+    return d ? _t('{d} d {h} h', { d, h: h % 24 }) : h ? h + ' h ' + m % 60 + ' min' : m ? m + ' min' : (s | 0) + ' s';
   }
 
   /* ---- recent planes ---- */
@@ -618,39 +722,37 @@ __RENDERER__
         [p.t ? fmtTime(p.t) : '–', p.cs, p.air || '', p.rt || '', p.ty || '', p.alt].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.append(td); });
         tb.append(tr);
       });
-      $('logInfo').textContent = d.planes.length ? 'The last ' + d.planes.length + ' planes that entered your radar (it keeps up to ' + d.max + '), newest first. Kept in memory: it starts empty after a restart.' : 'No planes seen yet. They appear here as they enter your radar.';
+      $('logInfo').textContent = d.planes.length ? _n(d.planes.length, 'The last plane that entered your radar (it keeps up to {max}). Kept in memory: it starts empty after a restart.', 'The last {n} planes that entered your radar (it keeps up to {max}), newest first. Kept in memory: it starts empty after a restart.', { max: d.max }) : _t('No planes seen yet. They appear here as they enter your radar.');
     }).catch(() => {});
   }
-  showPlanes(); setInterval(showPlanes, 30000);
 
   /* ---- problems: every value comes from the device and goes in as text, never as HTML ---- */
   let probSeen = false;
   function showProblems() {
     fetch('/api/problems').then(r => r.json()).then(d => {
       const tb = document.querySelector('#probLog tbody'), fl = d.failing || [], n = d.problems.length;
-      const at = (t, up) => t ? fmtTime(t) : dur(up || 0) + ' after start';  // no clock yet: time since the display started
+      const at = (t, up) => t ? fmtTime(t) : _t('{time} after start', { time: dur(up || 0) });  // no clock yet: time since the display started
       const sub = t => { const e = document.createElement('span'); e.className = 'sub'; e.textContent = t; return e; };
       const put = (id, s) => { $(id).textContent = s; $(id).hidden = !s; };
       tb.textContent = '';
       d.problems.forEach(p => {
         const tr = document.createElement('tr'), td = (...c) => { const e = document.createElement('td'); e.append(...c); tr.append(e); };
-        td(at(p.t, p.up)); td(p.what); td(p.why, p.detail ? sub(p.detail) : '');
-        td(p.n > 1 ? p.n + ' times' : 'once', p.n > 1 ? sub('since ' + at(p.first, p.firstUp)) : '');
+        td(at(p.t, p.up)); td(_dev(p.what)); td(_dev(p.why), p.detail ? sub(_dev(p.detail)) : '');  // the detail is technical and stays as it is, except why an update was rolled back
+        td(p.n > 1 ? _t('{n} times', { n: p.n }) : _t('once'), p.n > 1 ? sub(_t('since {time}', { time: at(p.first, p.firstUp) })) : '');
         tb.append(tr);
       });
       probSeen = true; $('probMax').textContent = d.max || 10; $('probLog').hidden = !n;
-      put('probNone', n ? '' : 'No problems since the last restart.'); $('probNone').className = 'note ok';
-      put('probNow', fl.length ? 'Failing now: ' + fl.map(f => f.what + ' for ' + dur(f.forS)).join(', ') + '.' : '');
-      put('probMsg', !fl.length ? '' : (d.message || fl.some(f => f.long)) ? 'The panel is showing a short message that points to this page: 5 seconds once a minute, never over a plane and never while it is dark at night. It stops by itself when the problem clears.' : 'If a problem lasts an hour, the panel starts showing a short message that points to this page.');
-    }).catch(() => { if (!probSeen) { $('probNone').textContent = 'Could not read the problem list.'; $('probNone').className = 'note'; $('probNone').hidden = false; } });
+      put('probNone', n ? '' : _t('No problems since the last restart.')); $('probNone').className = 'note ok';
+      put('probNow', fl.length ? _t('Failing now: {list}.', { list: fl.map(f => _t('{what} for {time}', { what: _dev(f.what), time: dur(f.forS) })).join(', ') }) : '');
+      put('probMsg', !fl.length ? '' : (d.message || fl.some(f => f.long)) ? _t('The panel is showing a short message that points to this page: 5 seconds once a minute, never over a plane and never while it is dark at night. It stops by itself when the problem clears.') : _t('If a problem lasts an hour, the panel starts showing a short message that points to this page.'));
+    }).catch(() => { if (!probSeen) { $('probNone').textContent = _t('Could not read the problem list.'); $('probNone').className = 'note'; $('probNone').hidden = false; } });
   }
-  showProblems(); setInterval(showProblems, 15000);
 
   /* ---- firmware: the display's JSON API (shared/firmware-update.md). Every word that comes from the display goes in as text.
      The authorisation code lives only in its input box: it is sent once in a request body, never kept, never put in the address. ---- */
   const FW_ACTIVE = ['downloading', 'installing', 'restarting'];
   const FW_SLOT = 2097152;  // one application slot: a bigger file cannot fit
-  const FW_WORDS = { checking: 'Checking for a new version.', waiting_code: 'A code is now on the display.', downloading: 'Downloading the update.', installing: 'Installing the update. Do not unplug the display.', restarting: 'The display is restarting.', failed: 'The update did not work.', probation: 'The display restarted on the new version.' };
+  const fwWord = st => ({ checking: _t('Checking for a new version.'), waiting_code: _t('A code is now on the display.'), downloading: _t('Downloading the update.'), installing: _t('Installing the update. Do not unplug the display.'), restarting: _t('The display is restarting.'), failed: _t('The update did not work.'), probation: _t('The display restarted on the new version.') })[st] || '';
   let fw = null;           // the last answer of GET /api/update
   let fwPolling = false, fwWorking = false, fwTimer = 0, fwOffline = false, fwNoApi = false;
   let fwWait = null;       // the code window being shown: when it was seen, seconds then left, tries left
@@ -660,11 +762,10 @@ __RENDERER__
   let fwTarget = '';       // the version asked for with Update
   const fwMsgs = { fw: null, up: null };
 
-  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
-  const ago = s => s < 60 ? 'just now' : s < 3600 ? plural(Math.floor(s / 60), 'minute') + ' ago' : s < 86400 ? plural(Math.floor(s / 3600), 'hour') + ' ago' : plural(Math.floor(s / 86400), 'day') + ' ago';
+  const ago = s => s < 60 ? _t('just now') : s < 3600 ? _n(Math.floor(s / 60), '{n} minute ago', '{n} minutes ago') : s < 86400 ? _n(Math.floor(s / 3600), '{n} hour ago', '{n} hours ago') : _n(Math.floor(s / 86400), '{n} day ago', '{n} days ago');
   const kb = n => Math.round(n / 1024);
   const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  const triesText = n => n === 1 ? '1 try left' : n + ' tries left';
+  const triesText = n => _n(n, '{n} try left', '{n} tries left');
   function setText(id, s) { const e = $(id); if (e.textContent !== s) e.textContent = s; }  // identical text is never rewritten: screen readers would read it again
   function putText(id, s) { setText(id, s || ''); $(id).hidden = !s; }
   const fwSec = j => (j && j.source === 'upload') ? 'up' : 'fw';
@@ -679,7 +780,7 @@ __RENDERER__
       return { ok: r.ok, status: r.status, j };
     } finally { clearTimeout(timer); }
   }
-  const fwHttp = r => (r.j && typeof r.j.error === 'string' && r.j.error) || 'The display did not accept that (HTTP ' + r.status + ').';
+  const fwHttp = r => (r.j && _dev(r.j.error)) || _t('The display did not accept that (HTTP {n}).', { n: r.status });
   function fwSay(sec, text, kind) { fwMsgs[sec] = text ? { text, kind: kind || '' } : null; fwRender(); }
 
   /* the display answered: remember it, notice what changed, draw it */
@@ -690,18 +791,18 @@ __RENDERER__
     if (fwDown) {  // back after a restart
       const d = fwDown; fwDown = null; fwUpSent = false; fwUp = null;
       const sec = d.source === 'upload' ? 'up' : 'fw';
-      if (j.rolledBack) fwMsgs[sec] = { text: 'The display restarted and is running version ' + j.version + ' again.', kind: 'err' };
-      else if (d.from && j.version !== d.from) fwMsgs[sec] = { text: 'Done: the display now runs version ' + j.version + '.' + (j.state === 'probation' ? ' It is on probation: for the next 3 minutes it checks that Wi-Fi, this page and the data service work, and if not it goes back to the previous version by itself.' : ''), kind: 'ok' };
-      else fwMsgs[sec] = { text: 'The display restarted and still runs version ' + j.version + '.', kind: '' };
+      if (j.rolledBack) fwMsgs[sec] = { text: _t('The display restarted and is running version {v} again.', { v: j.version }), kind: 'err' };
+      else if (d.from && j.version !== d.from) fwMsgs[sec] = { text: _t('Done: the display now runs version {v}.', { v: j.version }) + (j.state === 'probation' ? ' ' + _t('It is on probation: for the next 3 minutes it checks that Wi-Fi, this page and the data service work, and if not it goes back to the previous version by itself.') : ''), kind: 'ok' };
+      else fwMsgs[sec] = { text: _t('The display restarted and still runs version {v}.', { v: j.version }), kind: '' };
     }
     if (!FW_ACTIVE.includes(j.state)) fwUpSent = false;
     if (fwWait && j.state !== 'waiting_code' && !FW_ACTIVE.includes(j.state)) {  // the code window closed and it was not us
-      fwMsgs[fwWait.source === 'upload' ? 'up' : 'fw'] = { text: 'The code is no longer valid: it expired, or too many wrong codes were typed. Press ' + (fwWait.source === 'upload' ? 'Install this file' : 'Update') + ' to get a new one.', kind: 'err' };
+      fwMsgs[fwWait.source === 'upload' ? 'up' : 'fw'] = { text: _t('The code is no longer valid: it expired, or too many wrong codes were typed. Press {button} to get a new one.', { button: fwWait.source === 'upload' ? _t('Install this file') : _t('Update') }), kind: 'err' };
     }
     fwWait = j.state === 'waiting_code' ? { source: j.source, at: Date.now(), left: Number.isFinite(j.codeSecondsLeft) ? j.codeSecondsLeft : 0, tries: Number.isFinite(j.triesLeft) ? j.triesLeft : null, polled: false } : null;
     fw = j;
     if (prev && prev.state !== j.state) {
-      for (const sec of ['fw', 'up']) setText(sec + 'Live', sec === fwSec(j) ? (FW_WORDS[j.state] || '') : '');
+      for (const sec of ['fw', 'up']) setText(sec + 'Live', sec === fwSec(j) ? fwWord(j.state) : '');
     }
     fwRender();
   }
@@ -743,22 +844,22 @@ __RENDERER__
     const idleish = !!fw && !active && !waiting && st !== 'checking' && !away && !fwUp;  // nothing is going on: new work may start
     const a = j.available && typeof j.available === 'object' ? j.available : null;
     const target = upPath ? '' : (fwTarget || (a && a.version) || '');
-    const err = typeof j.error === 'string' && j.error ? j.error : '';
+    const err = _dev(j.error);
 
     /* top of the page */
     const inFlow = waiting || active || away || !!fwUp;
     $('fwBanner').hidden = !(inFlow || a);
-    if (inFlow) setText('fwBanner', 'A firmware update is under way. See Firmware below.');
-    else if (a) setText('fwBanner', 'New firmware ' + a.version + ' is available. See Firmware below.');
+    if (inFlow) setText('fwBanner', _t('A firmware update is under way. See Firmware below.'));
+    else if (a) setText('fwBanner', _t('New firmware {v} is available. See Firmware below.', { v: a.version }));
 
     /* version, probation, last check */
-    setText('fwVer', fwNoApi ? 'This display’s firmware cannot be updated from this page yet.' : fw ? 'Version ' + j.version + ' is running on this display.' : 'Loading…');
+    setText('fwVer', fwNoApi ? _t('This display’s firmware cannot be updated from this page yet.') : fw ? _t('Version {v} is running on this display.', { v: j.version }) : _t('Loading…'));
     const hold = st === 'probation' && !away && !fwUp;  // the display refuses a new update until the running image is confirmed
-    const HOLD = 'The display is still checking the new firmware. This takes a few minutes.';
-    putText('fwProb', st === 'probation' ? HOLD + ' It checks that Wi-Fi, this page and the data service work, and if they do not within 3 minutes it goes back to the previous version by itself.' : '');
+    const HOLD = _t('The display is still checking the new firmware. This takes a few minutes.');
+    putText('fwProb', st === 'probation' ? HOLD + ' ' + _t('It checks that Wi-Fi, this page and the data service work, and if they do not within 3 minutes it goes back to the previous version by itself.') : '');
     putText('upHold', hold ? HOLD : '');
-    putText('fwOff', fwOffline && !away ? 'The display does not answer right now. This page keeps trying.' : '');
-    const checked = st === 'checking' ? 'Checking for a new version…' : !fw ? '' : j.checkedAgo === null || j.checkedAgo === undefined ? 'Not checked for a new version yet.' : 'Checked ' + ago(j.checkedAgo) + (a || err ? '.' : '. You have the newest version.');
+    putText('fwOff', fwOffline && !away ? _t('The display does not answer right now. This page keeps trying.') : '');
+    const checked = st === 'checking' ? _t('Checking for a new version…') : !fw ? '' : j.checkedAgo === null || j.checkedAgo === undefined ? _t('Not checked for a new version yet.') : _t('Checked {ago}.', { ago: ago(j.checkedAgo) }) + (a || err ? '' : ' ' + _t('You have the newest version.'));
     setText('fwChecked', checked); $('fwChecked').hidden = !checked;
     $('fwCheck').disabled = !idleish || fwWorking;
 
@@ -766,12 +867,12 @@ __RENDERER__
     const sg = j.signing && typeof j.signing === 'object' ? j.signing : null;
     const sgKeys = sg && Array.isArray(sg.keys) ? sg.keys.filter(k => typeof k === 'string' && k).map(k => k.slice(0, 16)) : [];
     const sgOff = !!sg && sg.required === false, sgOn = !!sg && sg.required === true;
-    putText('fwSign', sgOff ? 'Development build: updates are installed without checking a signature.' : sgOn ? 'Updates must be signed.' + (sgKeys.length ? ' Accepted keys: ' + sgKeys.join(', ') + '.' : '') : '');
+    putText('fwSign', sgOff ? _t('Development build: updates are installed without checking a signature.') : sgOn ? _t('Updates must be signed.') + (sgKeys.length ? ' ' + _t('Accepted keys: {keys}.', { keys: sgKeys.join(', ') }) : '') : '');
     $('fwSign').className = 'note' + (sgOff ? ' err' : '');
 
     /* rolled back, refused, error */
     const rb = j.rolledBack && typeof j.rolledBack === 'object' ? j.rolledBack : null;
-    putText('fwRolled', rb ? 'Version ' + rb.version + ' failed on this display and was rolled back: ' + rb.why : '');
+    putText('fwRolled', rb ? _t('Version {v} failed on this display and was rolled back: {why}', { v: rb.version, why: _dev(rb.why) }) : '');
     const refused = !!sg && typeof sg.refused === 'string' && !!sg.refused && !!err && !upPath;  // the signature check said no: the sentence is in `error`
     $('fwRefused').hidden = !refused; setText('fwRefusedText', refused ? err : '');
     putText('fwErr', upPath || refused ? '' : err); putText('upErr', upPath ? err : '');
@@ -780,13 +881,13 @@ __RENDERER__
     const showAvail = !!a && !(waiting && !upPath) && !(active && !upPath) && !(away && !upPath);
     $('fwAvail').hidden = !showAvail;
     if (a) {
-      setText('fwAvailV', 'Version ' + a.version + (Number.isFinite(a.size) ? ' (' + kb(a.size) + ' KB)' : ''));
+      setText('fwAvailV', Number.isFinite(a.size) ? _t('Version {v} ({size} KB)', { v: a.version, size: kb(a.size) }) : _t('Version {v}', { v: a.version }));
       setText('fwNotes', String(a.notes || '').split(/\r?\n/).filter(l => l.trim()).slice(0, 3).join('\n'));
       const by = typeof a.signedBy === 'string' && a.signedBy ? a.signedBy.slice(0, 16) : '';
-      putText('fwSigned', by ? 'Signed with key ' + by + '.' : sgOff ? 'Signature not checked (development build).' : '');
+      putText('fwSigned', by ? _t('Signed with key {key}.', { key: by }) : sgOff ? _t('Signature not checked (development build).') : '');
       const host = typeof a.host === 'string' ? a.host : '';  // where the update would come from: the owner must see it before pressing Update
       setText('fwHostName', host); $('fwFromA').hidden = $('fwHostName').hidden = !host;
-      setText('fwFromB', host ? '. Only update if this is your own service.' : 'The update comes from the service address saved on this display. Only update if that is your own service.');
+      setText('fwFromB', host ? _t('. Only update if this is your own service.') : _t('The update comes from the service address saved on this display. Only update if that is your own service.'));
     }
     $('fwUpdate').disabled = !idleish || hold || fwWorking;
 
@@ -803,18 +904,20 @@ __RENDERER__
     let pf = null, pu = null, p = null;
     if (fwUp) {
       const pct = pctOf(fwUp.sent, fwUp.total);
-      p = fwUp.done ? { text: 'The file is sent. The display is checking it and writing it…', pct: 100, note: 'Do not close this page or unplug the display.' } : { text: 'Sending the file: ' + kb(fwUp.sent) + ' of ' + kb(fwUp.total) + ' KB (' + pct + ' %)', pct, note: 'Do not close this page or unplug the display.' };
+      p = fwUp.done ? { text: _t('The file is sent. The display is checking it and writing it…'), pct: 100, note: _t('Do not close this page or unplug the display.') } : { text: _t('Sending the file: {done} of {total} KB ({pct} %)', { done: kb(fwUp.sent), total: kb(fwUp.total), pct }), pct, note: _t('Do not close this page or unplug the display.') };
     } else if (away) {
       const mins = Math.floor((Date.now() - fwDown.since) / 60000);
-      p = { text: 'The display is restarting. This page reconnects by itself.', pct: null, note: mins >= 3 ? 'The display has not answered for ' + plural(mins, 'minute') + '. Check that it has power and Wi-Fi. A new version that does not start is replaced by the previous one by itself, which can take a few minutes.' : '' };
+      p = { text: _t('The display is restarting. This page reconnects by itself.'), pct: null, note: mins >= 3 ? _t('The display has not answered for {n} minutes. Check that it has power and Wi-Fi. A new version that does not start is replaced by the previous one by itself, which can take a few minutes.', { n: mins }) : '' };
     } else if (st === 'downloading') {
       const pr = j.progress && typeof j.progress === 'object' ? j.progress : null, pct = pr ? pctOf(pr.done, pr.total) : null;
-      p = { text: 'Downloading ' + (target ? 'version ' + target : 'the new firmware') + (pr && pct !== null ? ': ' + kb(pr.done) + ' of ' + kb(pr.total) + ' KB (' + pct + ' %)' : '…'), pct, note: '' };
+      const far = pr && pct !== null ? { v: target, done: kb(pr.done), total: kb(pr.total), pct } : null;
+      p = { text: far ? (target ? _t('Downloading version {v}: {done} of {total} KB ({pct} %)', far) : _t('Downloading the new firmware: {done} of {total} KB ({pct} %)', far))
+        : target ? _t('Downloading version {v}…', { v: target }) : _t('Downloading the new firmware…'), pct, note: '' };
     } else if (st === 'installing') {
       const pr = j.progress && typeof j.progress === 'object' ? j.progress : null;
-      p = { text: 'Installing' + (target ? ' version ' + target : '') + '. Do not unplug the display.', pct: pr ? pctOf(pr.done, pr.total) : null, note: '' };
+      p = { text: target ? _t('Installing version {v}. Do not unplug the display.', { v: target }) : _t('Installing. Do not unplug the display.'), pct: pr ? pctOf(pr.done, pr.total) : null, note: '' };
     } else if (st === 'restarting') {
-      p = { text: 'The display is restarting. This page reconnects by itself.', pct: null, note: '' };
+      p = { text: _t('The display is restarting. This page reconnects by itself.'), pct: null, note: '' };
     }
     if (p) { if (upPath) pu = p; else pf = p; }
     fwShowProg('fw', pf); fwShowProg('up', pu);
@@ -825,9 +928,9 @@ __RENDERER__
     $('upStart').disabled = !(idleish && file && !tooBig && !empty) || hold || fwWorking;
     $('upStart').hidden = waiting && upPath;  // the code box has the Install button
     let upNote = '';
-    if (tooBig) upNote = 'That file is larger than the display’s 2 MB program slot, so it cannot be a firmware image.';
-    else if (empty) upNote = 'That file is empty.';
-    else if (codeUp && !file) upNote = 'Choose the file again: this page needs it to send it once the code is right.';
+    if (tooBig) upNote = _t('That file is larger than the display’s 2 MB program slot, so it cannot be a firmware image.');
+    else if (empty) upNote = _t('That file is empty.');
+    else if (codeUp && !file) upNote = _t('Choose the file again: this page needs it to send it once the code is right.');
     const m = fwMsgs.up;
     const upShow = m ? m.text : upNote;
     setText('upMsg', upShow); $('upMsg').className = 'note' + (m && m.kind ? ' ' + m.kind : (upNote && !m ? ' err' : ''));
@@ -838,26 +941,26 @@ __RENDERER__
   function fwTick() {
     if (!fwWait) return;
     const pre = fwWait.source === 'upload' ? 'up' : 'fw', left = Math.max(0, fwWait.left - Math.floor((Date.now() - fwWait.at) / 1000));
-    setText(pre + 'CodeInfo', left > 0 ? 'The code works for ' + mmss(left) + ' more.' + (fwWait.tries !== null ? ' ' + triesText(fwWait.tries) + '.' : '') : 'The code has expired.');
+    setText(pre + 'CodeInfo', left > 0 ? _t('The code works for {time} more.', { time: mmss(left) }) + (fwWait.tries !== null ? ' ' + triesText(fwWait.tries) + '.' : '') : _t('The code has expired.'));
     if (!left && !fwWait.polled) { fwWait.polled = true; clearTimeout(fwTimer); fwTimer = setTimeout(fwPoll, 300); }
   }
   setInterval(fwTick, 500);
 
   /* actions */
   function fwWrong(sec, j) {
-    const again = sec === 'up' ? 'Install this file' : 'Update';
+    const again = sec === 'up' ? _t('Install this file') : _t('Update');
     $(sec + 'Code').value = '';
     if (j && j.state && j.state !== 'waiting_code') {  // used up by this try, or expired meanwhile: the display says why in `error`
-      fwSay(sec, (typeof j.error === 'string' && j.error ? j.error + ' ' : '') + 'The code is no longer valid. Press ' + again + ' to get a new one (after wrong codes the display makes you wait a little first).', 'err');
+      fwSay(sec, (j.error ? _dev(j.error) + ' ' : '') + _t('The code is no longer valid. Press {button} to get a new one (after wrong codes the display makes you wait a little first).', { button: again }), 'err');
       return;
     }
     const t = j && Number.isFinite(j.triesLeft) ? j.triesLeft : null;
-    fwSay(sec, 'That is not the code on the display.' + (t ? ' ' + triesText(t) + '.' : ''), 'err');
+    fwSay(sec, _t('That is not the code on the display.') + (t ? ' ' + triesText(t) + '.' : ''), 'err');
     $(sec + 'Code').focus();
   }
   async function fwAction(sec, work) {
     fwWorking = true; fwRender();
-    try { await work(); } catch (e) { fwSay(sec, 'Could not reach the display.', 'err'); }
+    try { await work(); } catch (e) { fwSay(sec, _t('Could not reach the display.'), 'err'); }
     fwWorking = false; fwRender(); fwSchedule();
   }
   $('fwCheck').addEventListener('click', () => { fwMsgs.fw = null; fwAction('fw', async () => {
@@ -891,7 +994,7 @@ __RENDERER__
   $('fwCodeBox').addEventListener('submit', e => {
     e.preventDefault();
     const code = $('fwCode').value;
-    if (!/^\d{6}$/.test(code)) { fwSay('fw', 'Type all 6 digits of the code shown on the display.', 'err'); $('fwCode').focus(); return; }
+    if (!/^\d{6}$/.test(code)) { fwSay('fw', _t('Type all 6 digits of the code shown on the display.'), 'err'); $('fwCode').focus(); return; }
     fwMsgs.fw = null; fwWait = null;
     fwAction('fw', async () => {
       const r = await fwCall('/confirm', 'POST', { code });
@@ -918,44 +1021,63 @@ __RENDERER__
   $('upCodeBox').addEventListener('submit', async e => {
     e.preventDefault();
     const file = $('upFile').files[0], code = $('upCode').value;
-    if (!file) { fwSay('up', 'Choose the firmware file first.', 'err'); return; }
-    if (!/^\d{6}$/.test(code)) { fwSay('up', 'Type all 6 digits of the code shown on the display.', 'err'); $('upCode').focus(); return; }
+    if (!file) { fwSay('up', _t('Choose the firmware file first.'), 'err'); return; }
+    if (!/^\d{6}$/.test(code)) { fwSay('up', _t('Type all 6 digits of the code shown on the display.'), 'err'); $('upCode').focus(); return; }
     fwMsgs.up = null; fwWait = null; fwUpSent = false; fwUp = { sent: 0, total: file.size, done: false };
     fwRender(); fwSchedule();
     const r = await fwSendFile(file, code);
     $('upCode').value = ''; fwUp = null;
     if (r.status === 403) { if (r.j) fwTake(r.j); fwWrong('up', r.j); }
-    else if (r.ok) { if (r.j) fwTake(r.j); fwSay('up', 'The display accepted the file. It installs it and restarts; this page reconnects by itself.', 'ok'); }
+    else if (r.ok) { if (r.j) fwTake(r.j); fwSay('up', _t('The display accepted the file. It installs it and restarts; this page reconnects by itself.'), 'ok'); }
     else if (r.status) { if (r.j) fwTake(r.j); fwSay('up', fwHttp(r), 'err'); }
     else {  // no answer: the display stopped the upload (a wrong code) or is already restarting. Ask it.
       fwRender();
       try { const g = await fwCall('', 'GET', undefined, 4000); if (g.ok && g.j) fwTake(g.j); else fwLost(); } catch (err) { fwLost(); }
-      if (fw && fw.state === 'waiting_code') fwSay('up', 'The upload was stopped before the end. Check the code on the display and try again' + (fwWait && fwWait.tries !== null ? ' (' + triesText(fwWait.tries) + ')' : '') + '.', 'err');
-      else if (!fwDown && !(fw && FW_ACTIVE.includes(fw.state))) fwSay('up', 'The upload did not go through.', 'err');
+      if (fw && fw.state === 'waiting_code') fwSay('up', fwWait && fwWait.tries !== null ? _t('The upload was stopped before the end. Check the code on the display and try again ({tries}).', { tries: triesText(fwWait.tries) }) : _t('The upload was stopped before the end. Check the code on the display and try again.'), 'err');
+      else if (!fwDown && !(fw && FW_ACTIVE.includes(fw.state))) fwSay('up', _t('The upload did not go through.'), 'err');
     }
     fwRender(); fwSchedule();
   });
   window.addEventListener('pagehide', () => { $('fwCode').value = ''; $('upCode').value = ''; });  // a typed code is not kept by the browser's back button either
-  fwRender(); fwPoll();
 
-  /* ---- start ---- */
-  Object.keys(groups).forEach(buildGroup);
-  fetch('/api/settings').then(r => r.json()).then(c => { apply(c); initMap(); }).catch(() => { setStatus('Could not load the settings.', 'err'); initMap(); });
   /* what the board says about its identity record (the ID is the chip's own MAC address, not a secret) */
-  const IDENTITY = {
-    ok: 'The identity record is in place. The display signs its requests to the service with this ID.',
-    missing: 'This board has no identity record. It must be provisioned over USB.',
-    invalid: 'This board\u2019s identity record is not valid. It must be provisioned again over USB.',
-    other_board: 'This board\u2019s identity record is for another board. It must be provisioned again over USB.',
-    hardware_key: 'This board\u2019s record says the key is burned into the chip but the chip has no key. It must be provisioned again over USB.',
-    hardware_unprotected: 'This board\u2019s record says the key is burned into the chip but the burned key is not fully protected, so it is not used. It must be provisioned again over USB.',
-  };
-  fetch('/status').then(r => r.json()).then(s => {
-    boardIp = s.ip || '';
-    $('devId').textContent = s.device || 'unknown';
-    $('idNote').textContent = IDENTITY[s.identity] || (s.identity ? 'Identity: ' + s.identity + '.' : 'This firmware does not report an identity status.');
-    $('wifi').textContent = 'Connected to ' + s.ssid + ' (signal ' + s.rssi + ' dBm). IPv4 ' + s.ip + (s.ip6_global ? ', IPv6 ' + s.ip6_global : '') + '. Up ' + Math.round(s.uptime_s / 60) + ' min.';
-  }).catch(() => { $('wifi').textContent = 'Status unavailable.'; $('idNote').textContent = 'Status unavailable.'; });
+  const identityText = s => ({
+    ok: _t('The identity record is in place. The display signs its requests to the service with this ID.'),
+    missing: _t('This board has no identity record. It must be provisioned over USB.'),
+    invalid: _t('This board\u2019s identity record is not valid. It must be provisioned again over USB.'),
+    other_board: _t('This board\u2019s identity record is for another board. It must be provisioned again over USB.'),
+    hardware_key: _t('This board\u2019s record says the key is burned into the chip but the chip has no key. It must be provisioned again over USB.'),
+    hardware_unprotected: _t('This board\u2019s record says the key is burned into the chip but the burned key is not fully protected, so it is not used. It must be provisioned again over USB.'),
+  })[s] || (s ? _t('Identity: {status}.', { status: s }) : _t('This firmware does not report an identity status.'));
+  function showDevice() {
+    fetch('/status').then(r => r.json()).then(s => {
+      boardIp = s.ip || '';
+      $('devId').textContent = s.device || _t('unknown');
+      $('idNote').textContent = identityText(s.identity);
+      const v = { ssid: s.ssid, rssi: s.rssi, ip: s.ip, ip6: s.ip6_global, min: Math.round(s.uptime_s / 60) };
+      $('wifi').textContent = s.ip6_global ? _t('Connected to {ssid} (signal {rssi} dBm). IPv4 {ip}, IPv6 {ip6}. Up {min} min.', v) : _t('Connected to {ssid} (signal {rssi} dBm). IPv4 {ip}. Up {min} min.', v);
+    }).catch(() => { $('wifi').textContent = $('idNote').textContent = _t('Status unavailable.'); });
+  }
+
+  /* ---- start: the settings first, because they hold the language; the rest when they are in, or after 4 seconds without them ---- */
+  let begun = false;
+  function begin() {
+    if (begun) return;
+    begun = true;
+    const showAll = () => { showLive(); showPlanes(); showProblems(); showDevice(); fwRender(); };
+    showAll(); fwPoll();
+    setInterval(showLive, 15000); setInterval(showPlanes, 30000); setInterval(showProblems, 15000);
+    afterLang = showAll;  // settings that come late may bring another language
+  }
+  let hint = 'en';
+  try { hint = localStorage.getItem(LANG_HINT); } catch (e) { /* no storage: English until the settings are in */ }
+  setLang(hint);
+  setTimeout(begin, 4000);
+  fetch('/api/settings').then(r => r.json()).then(c => {
+    if (c.layouts) setLang(c.language);  // not from a refusal
+    apply(c); initMap();
+    try { if (sessionStorage.getItem(JUST_SAVED)) { sessionStorage.removeItem(JUST_SAVED); setStatus(_t('Saved.'), 'ok'); } } catch (e) { /* no storage */ }
+  }).catch(() => { setStatus(_t('Could not load the settings.'), 'err'); initMap(); }).then(begin);
 })();
 </script>
 </body>

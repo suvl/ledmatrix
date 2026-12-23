@@ -6,6 +6,7 @@
 
 #include "art.h"
 #include "display.h"
+#include "paneltext.h"
 #include "sample_data.h"
 #include "xmas.h"
 
@@ -104,6 +105,57 @@ void tt(int x, int base, const String &s, uint16_t color, int maxW) {
   useDefaultFont();
 }
 
+// ---- the panel's own words (panel_strings.h) ------------------------------------------------------------------------------
+// UTF-8 with accents, so they have their own two drawing functions; t6() and tt() above are for data, whose bytes are drawn as they are.
+// Everything around a word that is written with it (numbers, dots) is plain ASCII, which is the same in both.
+using panelstr::Key;
+lang::Id curLang = lang::DEFAULT_ID;  // the language of the frame being drawn (drawScreen sets it; only the render task draws)
+String say(Key k) { return String(panelstr::get(curLang, k)); }
+
+paneltext::Metrics tinyMetrics(char c) {
+  if (c < TomThumb.first || c > TomThumb.last) return paneltext::NO_GLYPH;
+  const GFXglyph &g = TomThumb.glyph[c - TomThumb.first];
+  return {g.xOffset + g.width, g.xAdvance};
+}
+int wordWidth(const String &s) { return paneltext::tinyWidth(s.c_str(), 1, tinyMetrics); }  // in the 4x6 font
+int letters(const String &s) { return paneltext::length(s.c_str()); }
+// The text without its last character (which may be two bytes).
+String dropLast(const String &s) {
+  int n = (int)s.length() - 1;
+  while (n > 0 && ((uint8_t)s.c_str()[n] & 0xC0) == 0x80) n--;
+  return n > 0 ? s.substring(0, n) : String("");
+}
+// Draws without cutting; returns the x after the text.
+int drawWord(int x, int y, const String &s, uint16_t color, bool small, int size = 1) {
+  if (small) useTinyFont();
+  else useDefaultFont(size);
+  matrix.setTextColor(color);
+  int end = paneltext::draw(
+      s.c_str(), x, y, small, size,
+      [&](char c, int cx) {
+        matrix.setCursor(cx, y);
+        matrix.print(c);
+        return small ? tinyMetrics(c).advance : 6 * size;
+      },
+      [&](int px, int py) { matrix.fillRect(px, py, size, size, color); });
+  useDefaultFont();
+  return end;
+}
+// 6x8 font, y is the top of the letters, like t6().
+void t6Word(int x, int y, const String &s, uint16_t color, int maxW) {
+  String t = s;
+  while (t.length() && letters(t) * 6 > maxW) t = dropLast(t);
+  if (t != s) warnCut(s, t);
+  drawWord(x, y, t, color, false);
+}
+// 4x6 font, base is the baseline, like tt(). Returns the x after the text.
+int ttWord(int x, int base, const String &s, uint16_t color, int maxW) {
+  String t = s;
+  while (t.length() && wordWidth(t) > maxW) t = dropLast(t);
+  if (t != s) warnCut(s, t);
+  return drawWord(x, base, t, color, true);
+}
+
 // A real logo, or (demo data only) the placeholder art, or nothing: a plane with no logo gets the whole width for text.
 static bool flightHasLogo(const SampleFlight &f) { return f.logoPx || !f.code; }
 static void drawFlightLogo(const SampleFlight &f) {
@@ -129,7 +181,13 @@ void flightB(const SampleFlight &f) {
   t6(x, 1, f.airline, WHITE, w);
   t6(x, 9, f.route, CYAN, w);
   tt(tx, 23, f.type, AMBER, 63 - tx);
-  tt(tx, 30, String("to ") + f.destName, GREY, 63 - tx);
+  // "to" is our word, the place is the service's: drawn one after the other
+  String prefix = say(Key::FlightTo) + " ";
+  // The Portuguese and French words are longer than "to": when the line does not fit with the word, the place gets all of it.
+  // (wordWidth leaves out the empty column after the last letter, hence the + 1.) English always keeps its "to".
+  const bool keep = curLang == lang::Id::En || wordWidth(prefix) + 1 + ttWidth(f.destName) <= 63 - tx;
+  int px = keep ? ttWord(tx, 30, prefix, GREY, 63 - tx) : tx;
+  tt(px, 30, f.destName, GREY, 63 - px);
 }
 void flightC(const SampleFlight &f) {
   t6(2, 0, f.airline, WHITE, 60);
@@ -146,17 +204,16 @@ WxKind iconKind(const char *icon) {
   if (strcmp(icon, "rain") == 0) return WxKind::Rain;
   return WxKind::Cloud;
 }
-const char *iconText(const char *icon) {
-  if (strcmp(icon, "sun") == 0) return "Clear";
-  if (strcmp(icon, "part") == 0) return "Partly cloudy";
-  if (strcmp(icon, "rain") == 0) return "Rain";
-  return "Cloudy";
+String iconText(const char *icon) {
+  if (strcmp(icon, "sun") == 0) return say(Key::WxSun);
+  if (strcmp(icon, "part") == 0) return say(Key::WxPart);
+  if (strcmp(icon, "rain") == 0) return say(Key::WxRain);
+  return say(Key::WxCloud);
 }
-// The example values the screens show when no service is configured.
+// The example values the screens show when no service is configured. The example place is a word of ours, see weatherB.
 LiveWeather demoWeather() {
   LiveWeather w;
   w.valid = true;
-  strlcpy(w.loc, "HOME", sizeof(w.loc));
   w.hasT = w.hasHi = w.hasLo = w.hasPop = w.hasH3 = w.hasH6 = true;
   w.t = 18; w.hi = 21; w.lo = 12; w.pop = 10; w.h3t = 21; w.h6t = 15;
   strlcpy(w.icon, "part", sizeof(w.icon));
@@ -169,25 +226,39 @@ String tempText(bool has, int v) { return has ? String(v) : String("--"); }
 void weatherA(const LiveWeather &w) {
   drawWxIcon(1, 2, iconKind(w.icon), 16);
   String t = tempText(w.hasT, w.t);
+  // -10 and colder: three characters of 12 px do not fit beside the icon, so the minus is a short bar and the rest moves 3 px right.
+  int shift = 0;
+  if (t.length() == 3 && t.c_str()[0] == '-') {
+    matrix.fillRect(18, 9, 4, 2, WHITE);
+    t = t.substring(1);
+    shift = 3;
+  }
   int x = t.length() == 1 ? 27 : 21;
-  t6(x, 3, t, WHITE, 26, 2);
-  t6(45, 3, String(DEG6), WHITE, 6);
-  t6(51, 3, "C", WHITE, 6);
-  tt(2, 25, iconText(w.icon), AMBER, 60);
-  String line = String("H") + (w.hasHi ? String(w.hi) : String("-")) + " L" + (w.hasLo ? String(w.lo) : String("-"));
-  if (w.hasPop) line += " " + String(w.pop) + "%";
-  tt(2, 31, line, GREY, 60);
+  t6(x + shift, 3, t, WHITE, 26, 2);
+  t6(45 + shift, 3, String(DEG6), WHITE, 6);
+  t6(51 + shift, 3, "C", WHITE, 6);
+  ttWord(2, 25, iconText(w.icon), AMBER, 60);
+  String hi = w.hasHi ? String(w.hi) : String("-"), lo = w.hasLo ? String(w.lo) : String("-"), pop = "";
+  if (w.hasPop) pop = String(" ") + String(w.pop) + "%";
+  String line = say(Key::WxHigh) + hi + " " + say(Key::WxLow) + lo + pop;
+  if (wordWidth(line) > 60) line = hi + "/" + lo + pop;  // the labels do not fit next to very cold values and 100 %: plain "high/low"
+  ttWord(2, 31, line, GREY, 60);
 }
-void weatherB(const LiveWeather &w) {
-  String loc = w.loc[0] ? String(w.loc) : String("WEATHER");
-  loc.toUpperCase();
-  tt(2, 7, loc, AMBER, 60);
+void weatherB(const LiveWeather &w, bool example) {
+  if (example || !w.loc[0]) {
+    ttWord(2, 7, say(example ? Key::WxHome : Key::WxWeather), AMBER, 60);
+  } else {
+    String loc = w.loc;
+    loc.toUpperCase();
+    tt(2, 7, loc, AMBER, 60);
+  }
   String t = tempText(w.hasT, w.t);
   t += DEG6;
   t += 'C';
-  t6(centerX((int)t.length() * 12), 10, t, WHITE, 62, 2);
   String c = iconText(w.icon);
-  tt(centerX(tinyWidth(c)), 30, c, GREY, 62);  // baseline 30: the y of "Cloudy" descends to the baseline row, row 31 stays black
+  int y = paneltext::accented(c.c_str()) ? 9 : 10;  // an accent below would touch the big digits: they move up a row
+  t6(centerX((int)t.length() * 12), y, t, WHITE, 62, 2);
+  ttWord(centerX(wordWidth(c)), 30, c, GREY, 62);  // baseline 30: the y of "Cloudy" descends to the baseline row, row 31 stays black
 }
 // The three columns are labelled with the clock hour (24 h, board local time) each one refers to: now, +3 h, +6 h.
 // Capital N, M and W cannot be told apart in the 3 px font, digits and "h" can. No clock yet: "--h".
@@ -210,14 +281,16 @@ void weatherC(const LiveWeather &w, const struct tm *clock) {
 }
 
 // ---- headlines ----------------------------------------------------------------------------------------------
-int wrapLines(const String &text, int maxChars, String out[], int maxLines) {
+// `count` says how many characters a text has: bytes for a live headline, letters() for our own examples.
+int byteCount(const String &s) { return (int)s.length(); }
+int wrapLines(const String &text, int maxChars, int (*count)(const String &), String out[], int maxLines) {
   int n = 0, start = 0;
   String cur = "";
   while (start <= (int)text.length()) {
     int sp = text.indexOf(' ', start);
     String w = sp < 0 ? text.substring(start) : text.substring(start, sp);
     String cand = cur.length() ? cur + " " + w : w;
-    if ((int)cand.length() > maxChars && cur.length()) {
+    if (count(cand) > maxChars && cur.length()) {
       if (n < maxLines) out[n++] = cur;
       cur = w;
     } else {
@@ -229,47 +302,60 @@ int wrapLines(const String &text, int maxChars, String out[], int maxLines) {
   if (cur.length() && n < maxLines) out[n++] = cur;
   return n;
 }
+void newsLabel(const UiState &ui, uint16_t color) {
+  if (ui.headlineSource && ui.headlineSource[0]) tt(2, 6, ui.headlineSource, color, 60);
+  else ttWord(2, 6, say(Key::News), color, 60);
+}
 void newsA(float t, const UiState &ui) {
-  String h = ui.headline ? String(ui.headline) : String(SAMPLE_HEADLINES[(int)(t / 14) % SAMPLE_HEADLINE_COUNT]);
-  String label = (ui.headlineSource && ui.headlineSource[0]) ? String(ui.headlineSource) : String("NEWS");
+  String h = ui.headline ? String(ui.headline) : say(SAMPLE_HEADLINES[(int)(t / 14) % SAMPLE_HEADLINE_COUNT]);
   matrix.fillRect(0, 0, PANEL_W, 8, DARKBLUE);
-  tt(2, 6, label, WHITE, 60);
-  float wpx = (float)h.length() * 6;
+  newsLabel(ui, WHITE);
+  float wpx = (float)letters(h) * 6;  // only used for the example headlines
   int x = ui.headline ? (int)(PANEL_W - (ui.headlineAgeMs / 1000.0f) * 24.0f)  // live: starts at the right edge, 24 px per second
                       : (int)(PANEL_W - (fmodf(t, 14.0f) / 14.0f) * (PANEL_W + wpx));
+  if (!ui.headline) {
+    drawWord(x, 16, h, AMBER, false);
+    return;
+  }
   useDefaultFont();
   matrix.setCursor(x, 16);
   matrix.setTextColor(AMBER);
   matrix.print(h);
 }
 void newsB(float t, const UiState &ui) {
-  String h = ui.headline ? String(ui.headline) : String(SAMPLE_HEADLINES[(int)(t / 4) % SAMPLE_HEADLINE_COUNT]);
-  String label = (ui.headlineSource && ui.headlineSource[0]) ? String(ui.headlineSource) : String("NEWS");
-  tt(2, 6, label, BLUE, 60);
+  String h = ui.headline ? String(ui.headline) : say(SAMPLE_HEADLINES[(int)(t / 4) % SAMPLE_HEADLINE_COUNT]);
+  newsLabel(ui, BLUE);
   String lines[12];
-  int n = wrapLines(h, 15, lines, 12);
+  int n = wrapLines(h, 15, ui.headline ? byteCount : letters, lines, 12);
   int pages = (n + 3) / 4;
   int page = pages > 0 ? (int)(((ui.headline ? ui.headlineAgeMs / 1000.0f : t) / 4)) % pages : 0;
-  for (int i = 0; i < 4 && page * 4 + i < n; i++) tt(2, 13 + i * 6, lines[page * 4 + i], WHITE, 62);
+  for (int i = 0; i < 4 && page * 4 + i < n; i++) {
+    if (ui.headline) tt(2, 13 + i * 6, lines[page * 4 + i], WHITE, 62);
+    else ttWord(2, 13 + i * 6, lines[page * 4 + i], WHITE, 62);
+  }
 }
 
 // ---- idle ---------------------------------------------------------------------------------------------------
+// "SAT 21 NOV". Not strftime(), which only knows English names here. Portuguese and French write a day below 10 without the zero.
+String dateText(int weekday, int day, int month) {
+  auto nth = [](Key first, int i, int count) { return say((Key)((int)first + ((i % count) + count) % count)); };  // the keys follow each other
+  char num[8];
+  snprintf(num, sizeof(num), curLang == lang::Id::En ? " %02d " : " %d ", day);
+  return nth(Key::Day_0, weekday, 7) + num + nth(Key::Month_0, month, 12);
+}
 void idleClock(float t, uint32_t ms, bool h24, const struct tm *tmv) {
   unsigned hour, minute;
   String date;
   if (tmv) {
     hour = tmv->tm_hour;
     minute = tmv->tm_min;
-    char buf[20];
-    strftime(buf, sizeof(buf), "%a %d %b", tmv);
-    date = buf;
-    date.toUpperCase();
+    date = dateText(tmv->tm_wday, tmv->tm_mday, tmv->tm_mon);
   } else {
     // Demo clock: starts at 21:47 and advances with uptime.
     uint32_t minutes = 21 * 60 + 47 + ms / 60000;
     hour = (minutes / 60) % 24;
     minute = minutes % 60;
-    date = "SAT 21 NOV";
+    date = dateText(6, 21, 10);  // Saturday 21 November
   }
   bool pm = hour >= 12;
   if (!h24) hour = hour % 12 == 0 ? 12 : hour % 12;
@@ -277,7 +363,7 @@ void idleClock(float t, uint32_t ms, bool h24, const struct tm *tmv) {
   snprintf(buf, sizeof(buf), "%02u%c%02u", hour, ((int)(t * 2) % 2 == 0) ? ':' : ' ', minute);
   t6(2, 4, buf, WHITE, 64, 2);
   if (!h24) date += pm ? " PM" : " AM";
-  tt(centerX(tinyWidth(date)), 29, date, GREY, 62);
+  ttWord(centerX(wordWidth(date)), 29, date, GREY, 62);
 }
 
 // The address the portal answers at: "<display name>.local". A name that is long for the 64 px (the 4x6 font takes 4 px a character, so a
@@ -293,13 +379,13 @@ void setupScreen(const UiState &ui) {
   String ssid = ui.apSsid;
   if (ssid.length() <= 10) {
     t6(2, 0, ssid, AMBER, 62);
-    tt(2, 14, "WIFI PASSWORD", GREY, 62);
+    ttWord(2, 14, say(Key::SetupPassword), GREY, 62);
     t6(2, 16, ui.apPass, WHITE, 62);
     tt(2, 30, ui.apIp, CYAN, 62);
   } else {
     tt(2, 5, ssid.substring(0, 15), AMBER, 62);
     if (ssid.length() > 15) tt(2, 11, ssid.substring(15, 30), AMBER, 62);
-    tt(2, 18, "WIFI PASSWORD", GREY, 62);
+    ttWord(2, 18, say(Key::SetupPassword), GREY, 62);
     t6(2, 19, ui.apPass, WHITE, 62);
     tt(2, 31, ui.apIp, CYAN, 62);
   }
@@ -309,11 +395,12 @@ void setupScreen(const UiState &ui) {
 void bootScreen(float t) {
   String name = "ledmatrix";
   t6(centerX((int)name.length() * 6), 7, name, WHITE, 62);
-  String dots = String("connecting") + String("...").substring(0, 1 + (int)(t * 2) % 3);
-  tt(14, 24, dots, GREY, 50);
+  String text = say(Key::Connecting);
+  int x = centerX(wordWidth(text)) + 1;  // the word stands still in the middle while the dots after it come and go
+  ttWord(x, 24, text + String("...").substring(0, 1 + (int)(t * 2) % 3), GREY, 50);
 }
 void connectedScreen(const UiState &ui) {
-  tt(2, 8, "WIFI OK", GREEN, 60);
+  ttWord(2, 8, say(Key::WifiOk), GREEN, 60);
   tt(2, 16, ui.staIp, WHITE, 62);
   tt(2, 24, portalHost(ui), CYAN, 62);
 }
@@ -324,17 +411,17 @@ void noWifiScreen() {
     matrix.drawPixel(4 + i, 9 + i, RED);
     matrix.drawPixel(13 - i, 9 + i, RED);
   }
-  tt(20, 10, "NO WIFI", RED, 44);
-  tt(20, 17, "hold UP 5s", WHITE, 44);
-  tt(20, 24, "to set up", GREY, 44);
+  ttWord(20, 10, say(Key::Nowifi_1), RED, 44);
+  ttWord(20, 17, say(Key::Nowifi_2), WHITE, 44);
+  ttWord(20, 24, say(Key::Nowifi_3), GREY, 44);
 }
 
 // The message that points the owner to the portal, after something has failed for an hour (ticket 23). Drawn instead of
 // weather or the clock for 5 s once a minute, so like them it must keep column 63 and row 31 black for the pixel drift.
 void problemScreen(const UiState &ui) {
-  t6(2, 1, "PROBLEM", AMBER, 62);
-  tt(2, 15, "Data is failing", WHITE, 60);
-  tt(2, 22, "See the portal:", GREY, 60);
+  t6Word(2, 1, say(Key::Problem_1), AMBER, 62);
+  ttWord(2, 15, say(Key::Problem_2), WHITE, 60);
+  ttWord(2, 22, say(Key::Problem_3), GREY, 60);
   tt(2, 29, portalHost(ui), CYAN, 60);
 }
 
@@ -365,13 +452,20 @@ void ttBig(int x, int base, const String &s, uint16_t color, int size) {
   matrix.print(s);
   useDefaultFont();
 }
-// Text centred on the panel, in the 4x6 font.
-void ttCentered(int base, const String &s, uint16_t color) { tt(centerX(ttWidth(s)), base, s, color, 62); }
+
+// The title of both screens: in the 6x8 font when it has at most 6 letters, else in the 4x6 font. Returns whether it is small.
+bool updateTitle() {
+  String s = say(Key::UpdTitle);
+  bool small = letters(s) > 6;
+  if (small) ttWord(2, 6, s, AMBER, 44);
+  else t6Word(2, 0, s, AMBER, 36);
+  return small;
+}
 
 // The authorisation code. Six digits do not fit the 6x8 font doubled (72 px), so they are the 4x6 font doubled: 6x10 px
 // each, in two groups of three. The code is only ever drawn here, never logged.
 void updateCodeScreen(const UpdateView &u) {
-  t6(2, 0, "UPDATE", AMBER, 36);
+  updateTitle();
   int left = clampInt(u.secondsLeft, 0, 5999);
   char clockText[8];
   snprintf(clockText, sizeof(clockText), "%d:%02d", left / 60, left % 60);
@@ -385,7 +479,8 @@ void updateCodeScreen(const UpdateView &u) {
   ttBig(x0, 19, a, WHITE, 2);
   if (b.length()) ttBig(x0 + wa + gap, 19, b, WHITE, 2);
 
-  ttCentered(27, "Type it in portal", GREY);
+  String hint = say(Key::UpdType);
+  ttWord(centerX(wordWidth(hint)), 27, hint, GREY, 62);
 
   // Countdown bar on the last row: one pixel per three seconds, red for the last half minute.
   matrix.fillRect(2, PANEL_H - 1, 60, 1, TRACK);
@@ -396,19 +491,21 @@ void updateCodeScreen(const UpdateView &u) {
 // Download or install progress. With a version: its number in the 6x8 font, the bar, the status word. Without one (an uploaded
 // file of unknown version) the status word takes the place of the number.
 void updateProgressScreen(const UpdateView &u) {
-  t6(2, 0, "UPDATE", AMBER, 36);
   int pct = clampInt(u.percent, 0, 100);
   String p = String(pct) + "%";
-  t6(63 - (int)p.length() * 6, 0, p, WHITE, 26);  // right-aligned: its last pixel in column 61
+  if (updateTitle()) tt(62 - ttWidth(p), 6, p, WHITE, 16);  // next to a long, small title. Right-aligned: its last pixel in column 61
+  else t6(63 - (int)p.length() * 6, 0, p, WHITE, 26);
 
   bool hasVersion = u.version[0] != 0;
+  String line = say(u.line);
   int barY;
   if (hasVersion) {
     t6(2, 9, String("v") + u.version, WHITE, 60);
-    tt(2, 30, u.line, CYAN, 60);
+    ttWord(2, paneltext::accented(line.c_str()) ? 31 : 30, line, CYAN, 60);  // an accent would touch the bar: one row lower
     barY = 18;
   } else {
-    t6(2, 10, u.line, WHITE, 60);
+    if (letters(line) <= 10) t6Word(2, 10, line, WHITE, 60);
+    else ttWord(2, 16, line, WHITE, 60);  // a long word: the small font
     barY = 20;
   }
 
@@ -420,6 +517,7 @@ void updateProgressScreen(const UpdateView &u) {
 }  // namespace
 
 void drawScreen(Screen s, uint8_t layout, uint32_t ms, int flightIdx, const UiState &ui) {
+  curLang = ui.language;
   float t = ms / 1000.0f;
   const SampleFlight &sample = SAMPLE_FLIGHTS[((flightIdx % SAMPLE_FLIGHT_COUNT) + SAMPLE_FLIGHT_COUNT) % SAMPLE_FLIGHT_COUNT];
   const SampleFlight &f = ui.flight ? *ui.flight : sample;
@@ -437,7 +535,7 @@ void drawScreen(Screen s, uint8_t layout, uint32_t ms, int flightIdx, const UiSt
       break;
     case Screen::Weather:
       if (layout == 0) weatherA(w);
-      else if (layout == 1) weatherB(w);
+      else if (layout == 1) weatherB(w, !ui.wx);
       else weatherC(w, wxClock);
       break;
     case Screen::News:
@@ -453,7 +551,7 @@ void drawScreen(Screen s, uint8_t layout, uint32_t ms, int flightIdx, const UiSt
     case Screen::NoWifi: noWifiScreen(); break;
     case Screen::Problem: problemScreen(ui); break;
     case Screen::UpdateCode: if (ui.update) updateCodeScreen(*ui.update); break;
-    case Screen::Xmas: xmas::draw(layout, ms, ui.clock, ui.wx); break;
+    case Screen::Xmas: xmas::draw(layout, ms, ui.language, ui.clock, ui.wx); break;
     case Screen::UpdateProgress: if (ui.update) updateProgressScreen(*ui.update); break;
   }
 }

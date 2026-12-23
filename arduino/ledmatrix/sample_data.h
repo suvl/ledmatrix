@@ -1,6 +1,7 @@
 // Example data for the demo screens (same values as the preview page). Replaced by live data in slice 4.
 #pragma once
 #include "art.h"
+#include "panel_strings.h"
 
 struct SampleFlight {
   const char *airline;
@@ -26,9 +27,6 @@ static const SampleFlight SAMPLE_FLIGHTS[] = {
 };
 static const int SAMPLE_FLIGHT_COUNT = sizeof(SAMPLE_FLIGHTS) / sizeof(SAMPLE_FLIGHTS[0]);
 
-static const char *const SAMPLE_HEADLINES[] = {
-  "City council approves new tram line for the riverside",
-  "Local bakery wins national bread award",
-  "Heavy rain expected across the north tonight",
-};
+// The example headlines are texts of the panel, one set per language (shared/panel_strings.json).
+static const panelstr::Key SAMPLE_HEADLINES[] = {panelstr::Key::News_1, panelstr::Key::News_2, panelstr::Key::News_3};
 static const int SAMPLE_HEADLINE_COUNT = sizeof(SAMPLE_HEADLINES) / sizeof(SAMPLE_HEADLINES[0]);
