@@ -103,6 +103,7 @@ the architecture page to build a display.
 | Document | What it covers |
 | --- | --- |
 | [README.md](README.md) | This page: what the project is, what you need, where to start, where to get help. |
+| [docs/manual.md](docs/manual.md) | The user manual, for the person who lives with a working display: the buttons, how to reset the Wi-Fi (with a diagram), what the panel shows, every setting of the portal, everyday tasks, firmware updates, and what to do when something looks wrong. |
 | [docs/screens.md](docs/screens.md) | Every screen the display can show, with pictures (and animations for the thirteen Christmas scenes): the layouts, how each is switched on, which one wins when several want the panel, and what panel protection does to each. |
 | [docs/architecture.md](docs/architecture.md) | Read it later, to understand the system: who talks to whom, how a plane gets from a radio signal to the panel, how the display proves who it is, how updates and rollback work, and why it is built this way. |
 | [docs/build.md](docs/build.md) | Build the firmware: the tools, the code, compiling, and what a good result looks like. This is all you need to build for a working display. |

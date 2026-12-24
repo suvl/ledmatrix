@@ -1321,6 +1321,7 @@ Afterwards the containers and the scratch images were removed.
 
 ## Related pages
 
+- [manual.md](manual.md): the user manual: the buttons, the Wi-Fi reset with a diagram, every setting, everyday tasks.
 - [install.md](install.md): parts, wiring, first flash, setup mode, first settings, provisioning, the burn, a second board.
 - [hosting.md](hosting.md): where to run the service, and how to give it a trusted HTTPS address.
 - [security.md](security.md): what must be kept up to date, the portal's no-password model, what is private.
