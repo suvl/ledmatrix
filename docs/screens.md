@@ -186,7 +186,7 @@ These screens appear by themselves. You never pick them.
 | Screen | Picture | When |
 | --- | --- | --- |
 | Boot | ![Boot](images/screens/status-boot.png) | At power-up, and while joining Wi-Fi. |
-| Setup | ![Setup](images/screens/setup-a.png) | When no Wi-Fi network is saved: the setup network name and password, and `192.168.4.1`. |
+| Setup | ![Setup](images/screens/setup-b.png) | When no Wi-Fi network is saved: the setup network name and password, and `192.168.4.1`. |
 | Connected | ![Connected](images/screens/status-connected.png) | For 5 seconds after joining Wi-Fi: the address to open. |
 | No Wi-Fi | ![No Wi-Fi](images/screens/status-nowifi.png) | When the board has no Wi-Fi: it keeps trying by itself. |
 | Problem | ![Problem](images/screens/status-problem.png) | After data has failed for an hour: 5 seconds at the start of every minute, never over a plane or headline. |
@@ -195,7 +195,7 @@ These screens appear by themselves. You never pick them.
 | Update progress | ![Update progress](images/screens/update-downloading.png) | While an update downloads and installs. |
 | Update from a file | ![Update from a file](images/screens/update-upload.png) | An uploaded `.bin` file, whose version is not known. |
 
-The setup screen has a second form that draws the password large (shown in the preview page as "Static, big password"), and a long display name is drawn small or cut at the panel's edge: see the "Setup" and "Status" sections of `preview/index.html`.
+The setup picture is the form the firmware draws, with the password large (the preview page calls it "B · Static, big password (in use)"). The preview page also draws an earlier draft, "A · All on one screen", which is not in the firmware. A long display name is drawn small or cut at the panel's edge: see the "Setup" and "Status" sections of `preview/index.html`.
 
 A small orange dot flashing in the top-right corner of a live picture means live data is old. See [operations.md](operations.md).
 
